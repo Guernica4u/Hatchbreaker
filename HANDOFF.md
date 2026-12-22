@@ -61,10 +61,12 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Clicks a second needed**, measured: healthy arm about 3, damaged about 5, broken about 9.
 - **How often**, measured with a bot: none in round 1, about once a fight after that. A worn left arm or hiding behind your block makes it likelier.
 - **Left arm first, always.** It only goes for your right arm once the left is off (`nextArm()`). It grabs with the hand facing that arm, so breaking its right arm saves your left, and breaking its left arm saves your right.
-- **No arms left:** you ram with your shoulder. You can't rip a hatch, so you headbutt a beaten enemy instead (`JOBS.butt`, numbers in `BUTT`). One blow a click: two buckle the doors, the third smashes them off, the fourth kills the pilot in the seat. Only when both arms are gone, and only you can do it: an armless enemy still finishes you the old way. Palewoods plans more finishers.
+- **No arms left:** you ram with your shoulder. You can't rip a hatch, so you headbutt a beaten enemy instead (`JOBS.butt`, numbers in `BUTT`). One blow a click: two buckle the doors, the third smashes them off, the fourth kills the pilot in the seat. Only when both arms are gone, and only you can do it: an armless enemy still finishes you the old way.
+- **Second finisher with no arms:** two blows take the doors off, the pilot falls out onto the sand and scrabbles away, and the next click stomps them (`JOBS.stomp`). Which of the two you get is decided at the first blow (`foe.fin`).
 - **Second finisher with both arms:** toss the pilot up, and the left ram straight punches them out of the arena (`JOBS.launch`, numbers in `LAUNCH`).
 - **Second finisher with one arm:** wind up and throw the pilot out of the arena (`JOBS.hurl`).
-- **Which finisher you get is random**, until there is a cosmetic system to choose them (much later). A click with the pilot in hand picks from `FINISH`: `both` for two working arms, `one` for one. No arms is always the headbutt. To add a finisher, write its `JOBS` entry and add its name to the right list.
+- **Third finisher with one or both arms:** swing the pilot by the ankles and slam them into the ground five times (`JOBS.thrash`). It uses only the right hand, so it is in both lists.
+- **Which finisher you get is random**, until there is a cosmetic system to choose them (much later). A click with the pilot in hand picks from `FINISH`: `both` for two working arms, `one` for one, `none` for no arms. To add a finisher, write its `JOBS` entry and add its name to the right list.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 5. Enemies with a personality

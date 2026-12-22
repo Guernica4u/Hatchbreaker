@@ -140,7 +140,7 @@ The code is dense, with long lines. Search for names rather than reading top to 
 
 A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), plus events such as `[.53,'hit','L',.8]`: at .53 s the left arm hits with strength .8. `mech.idle` replaces the guard pose while set, and `mech.ease` is how fast it settles.
 
-**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`, `launch` or `hurl`, or `butt` with no arms) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
+**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`, `launch`, `hurl` or `thrash`, or `butt` and `stomp` with no arms) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
@@ -236,6 +236,8 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
 | `await launchSheet(true,'name')` | Toss the pilot up and punch them away. Says where the fist and the pilot are just before the hit |
 | `await hurlSheet(true,'name')` | The one-armed throw. Says how close the pilot comes to your eyes and to the wreck |
+| `await thrashSheet(true,'name')` | The ground slams. For three of them: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck |
+| `await stompSheet(true,'name')` | The armless stomp. `foot` = how far the ankle is from the pilot when it lands |
 | `await buttSheet(true,'name')` | The armless headbutt finisher, on a kneeling (`true`) or slumped (`false`) wreck. Lists for each blow: time, how far your hood is from the middle of their torso (the hatch is at about 1), its height, your eyes' distance, and the gap |
 | `errs` | Script errors. Should be `[]` |
 
