@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Steps 1 and 2 are finished by Palewoods on the branch `timed-block`; start step 3 from there until it is merged
+- Nobody
 
 ## Current task: better fighting
 
