@@ -233,7 +233,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
 | `await shoulderSheet('name')`, `await reachPair('name',.2)` | Your own shoulders during punches. The second one shows guard punches aimed high at full reach, with and without the shoulder mount |
 | `await tearSheet('name','L')` | Pictures of tearing the arm off, carrying it, the swing and the empty shoulder |
-| `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm: pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
+| `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
 | `errs` | Script errors. Should be `[]` |
 
 Pictures land in `shots/`, which git ignores.

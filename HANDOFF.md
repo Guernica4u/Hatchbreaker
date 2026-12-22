@@ -60,7 +60,8 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Ways out:** dash or hit it during the warning, click free (that staggers it), hit it while it carries your arm and it drops it, dash or block the swing. A timed block works on the swing too.
 - **Clicks a second needed**, measured: healthy arm about 3, damaged about 5, broken about 9.
 - **How often**, measured with a bot: none in round 1, about once a fight after that. A worn left arm or hiding behind your block makes it likelier.
-- **Only ever your left arm**, taken with its right hand. The hatch rip and the pilot grab lead with your right, so you can still finish a fight with one arm. Breaking its right arm stops the grabs.
+- **Left arm first, always.** It only goes for your right arm once the left is off (`nextArm()`). It grabs with the hand facing that arm, so breaking its right arm saves your left, and breaking its left arm saves your right.
+- **No arms left:** you ram with your shoulder. You can't rip a hatch, so a beaten enemy gets "Ram it over" instead: click, it falls, you win (`canTopple()`). This is a plain stand-in until there are new finishers; Palewoods plans to add some.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 5. Enemies with a personality
