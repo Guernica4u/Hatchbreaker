@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Step 3 is finished by Palewoods on the branch `tear-arm`; start step 4 from there until it is merged
+- Nobody
 
 ## Current task: better fighting
 
