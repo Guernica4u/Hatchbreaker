@@ -157,7 +157,7 @@ const addCrack=(k,dir)=>{if(cracks.length>13)cracks.shift();const e=rnd(.13,.015
   const full=cracks.length>12;cracks.push(c);if(full)paintCracks();else drawCrack(c)};
 
 // ---------- state
-const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,time:0};
+const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,tug:null,time:0};
 let S={...DEF},visible=true,boot=null,off=null,lastUp=-9,lastFrame=0,raf=0,rev=1,cine=0,cineOn=false,warnOn=false,T=0,hud0=0;
 let own,foe,ox,oy,rot,zm,vx,vy,vr,vz,ph,pp,pr,tight,brace,comboPop,comboN,ventT,seen,hit,marks,drops,shards,msg,pmt,fx;
 const zero=()=>{own={v:1,g:1,w:0,f:0};foe={v:1,g:1,w:0,f:0};ox=oy=rot=zm=vx=vy=vr=vz=0;ph=pp=pr=null;tight=brace=0;comboPop=0;comboN=0;ventT=0;seen={};hit={t:0,k:0,d:0};marks=[];drops=[];shards=[];msg=null;pmt=null;fx={tear:0,noise:0}};zero();
@@ -274,6 +274,10 @@ const drawMsg=dt=>{if(!msg)return;msg.t+=dt;const{t,d}=msg,i=out(P(t,0,.16)),o=1
   const hw=(w/2+30*u)*i;fillP([-hw,-s*.86,hw-14*u,-s*.86,hw,-s*.86+14*u,hw,s*.22,-hw+14*u,s*.22,-hw,s*.22-14*u],BLK,.42*o);
   rect(-hw,-s*.86,hw*.5*i,3*u,RUST,o);rect(hw*.5,s*.22-3*u,hw*.5*i,3*u,RUST,o);g.save();g.beginPath();g.rect(-hw,-s,hw*2,s*1.4);g.clip();text(msg.a,s*.025+st,0,s,t<.1?HOT:INK,o,'center',700,.05,.5);g.restore();
   if(msg.b){const q=o*P(t,.14,.3);g.font=`condensed 600 ${22*u}px ${FONT}`;g.letterSpacing='0px';const z=g.measureText(msg.b).width/2+24*u;rect(-z,s*.22+5*u,z*2,33*u,BLK,.42*q);text(msg.b,0,s*.22+29*u,22*u,INK,q,'center',600,.05)}g.restore()};
+// arm grab: your side fills from the left, the middle mark is even
+let tugA=0,tugV=.5;const drawTug=dt=>{const on=S.tug!=null;tugA=clamp(tugA+(on?dt*9:-dt*5));if(on)tugV=lerp(tugA<.2?S.tug:tugV,clamp(S.tug),min(1,dt*18));if(tugA<=0)return;
+  const w=300*u,h=13*u,x=W/2-w/2+ox*.6,y=H*.7+oy*.6,bad=tugV<.35,c=bad?(sin(now()*22)>0?HOT:'#e23422'):tugV>.5?AMB:RUST;rect(x-4*u,y-4*u,w+8*u,h+8*u,BLK,.72*tugA);rect(x,y,w,h,INK,.13*tugA);rect(x,y,w*tugV,h,c,tugA);
+  rect(x+w*tugV-1.5*u,y-7*u,3*u,h+14*u,HOT,tugA);rect(x+w/2-1*u,y+h+5*u,2*u,6*u,INK,.7*tugA)};
 const drawPrompt=dt=>{if(!pmt)return;pmt.t+=dt;if(pmt.end){pmt.e-=dt*6;if(pmt.e<=0){pmt=null;return}}else pmt.e=min(1,pmt.e+dt*6);
   const e=pmt.e,s=24*u,p=.5+.5*sin(pmt.t*6),y=H*.765+(1-e)*14*u+oy*.6;g.font=`condensed 600 ${s.toFixed(1)}px ${FONT}`;g.letterSpacing=(s*.03).toFixed(1)+'px';const tw=pmt.a?g.measureText(pmt.a).width:0;
   g.font=`condensed 700 ${(s*1.1).toFixed(1)}px ${FONT}`;const kw=max(42*u,g.measureText(pmt.k).width+22*u),kh=42*u,W0=kw+14*u+tw,x=W/2-W0/2+ox*.6,c=9*u;
@@ -305,7 +309,7 @@ const effects=dt=>{ // hurt flash, tearing, static, letterbox
   if(hit.t>0){hit.t-=dt;const e=max(0,hit.t/.32),a=min(1,e*e*1.1*hit.k**.4)*lerp(.5,1,FL),d=hit.d;if(a>.01){g.globalAlpha=a*clamp(.25+(-d+1)*.5);const w=W*(.2+.09*hit.k);g.drawImage(EDGE,0,0,w,H);g.globalAlpha=a*clamp(.25+(d+1)*.5);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(EDGE,0,0,w,H);g.restore();
       if(abs(d)<.3){g.globalAlpha=a;g.drawImage(EDGEV,0,0,W,H*.3)}}}
   if(cine>.005){const h=H*.085*out(cine);rect(0,0,W,h,'#050403');rect(0,H-h,W,h,'#050403')}
-  drawMsg(dt);drawPrompt(dt);
+  drawMsg(dt);drawTug(dt);drawPrompt(dt);
   if(fx.tear>0){fx.tear=max(0,fx.tear-dt*3.4);const k=fx.tear;if(k>.02){const n=1+(k*3|0);for(let i=0;i<n;i++){const h=rnd(H*.055,H*.006)*(.5+k);noise(0,rnd(H),W,h,.55*min(1,k)*lerp(.4,1,FL),2.4)}if(k>.12)tear(k*SH,2+(k*5|0))}}
   if(fx.noise>0){fx.noise=max(0,fx.noise-dt*2.2);noise(0,0,W,H,fx.noise*.2,2)}};
 

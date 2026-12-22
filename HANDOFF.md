@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Palewoods: step 4, they can do it to you (branch `enemy-tear`)
+- Nobody. Step 4 is finished by Palewoods on the branch `enemy-tear`; start step 5 from there until it is merged
 
 ## Current task: better fighting
 
@@ -37,9 +37,8 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
   The enemy "clicks" at a speed that grows with the round. Grabbing costs heat, and a failed grab leaves you open for a moment, so it is a choice and not a habit.
 - **Where:** a new entry in `JOBS`. Read "Adding a move that touches the other mech" first. `JOBS` only run after the fight today; pause `think()` and punches for both while it lasts. `hit(side)` returns early during a job, so count the victim's clicks before that line.
 - **Done when:** the hand really closes round the arm, both machines strain and sway, nothing clips, and getting free throws the hands apart.
-- **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning tears the arm off (step 3). When the enemy wins against you, your arm only breaks for now: see the `step 4` comment in `JOBS.arm`.
+- **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning tears the arm off, whoever wins (steps 3 and 4).
 - **Odds measured** in round 1: healthy 0 of 16, damaged 15 of 24, broken 16 of 16; staggered: healthy 11 of 24, damaged 16 of 16, broken 16 of 16.
-- **Ready for step 4:** `beginArm(foe, me, 'L')` already works, clicks and prompt included. Nothing in the enemy brain starts it yet, and there is no bar that shows who is winning.
 - **Rough:** the forearms are thicker than a hand, so the fingers clamp over the top near the wrist and do not meet underneath. Not played by hand yet, and the sounds are reused ones.
 
 ### [x] Step 3. Tear it off, swing it once
@@ -50,14 +49,19 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Done when:** the empty shoulder shows torn metal and cables, sparks and oil, not a clean hole, and the next round starts with both arms back.
 - **Built:** `tearOff()` puts a copy of the arm in the hand that grabbed it (left or right, not always right) and hides the real one: `v.gone.L/R`. `stump()` builds the ripped shoulder, `clubs()` carries the arm, `JOBS.club` is the swing, `letFly()` lets go, `regrow()` puts everything back between rounds. Numbers are in `SW`. The swing takes .2 armour, wears the hull and the eye, and staggers. Dash, block or 8 s of waiting drops the arm.
 - **Cheat to know about:** if you lose to an enemy with an arm missing, it gets the arm back while your screen is dead, because ripping your hatch and pulling you out need both hands.
-- **For step 4:** `tearOff`, `stump` and `regrow` take any mech. `clubs`, `JOBS.club` and `reel` still assume you are the one swinging.
 - **Rough:** just after the hit the flying arm may pass through the enemy's hull. Not played by hand yet, and the sounds are reused ones.
 
-### [ ] Step 4. They can do it to you
+### [x] Step 4. They can do it to you
 
 - **Owner:** the enemy can tear your arm off too.
 - **Suggested:** rare in the first rounds. Show it coming, like the eye before a punch. A clear prompt to click fast, with something on screen that shows if you are winning. After it: your arm is gone for the rest of the fight, seen from inside.
 - **Done when:** losing an arm feels like your own fault, not bad luck.
+- **Built:** `lunge()` is the warning: both hands open wide, the eye flickers, a message says what to do. Then `beginArm(foe,me,'L')`, a bar over the click prompt (`tug` in `game_hud.js`, your side fills from the left), and if you lose, the arm comes off and it swings it at you once. Enemy modes: `reach`, `hold`, `carry`, `club`. Numbers are in `SNATCH`.
+- **Ways out:** dash or hit it during the warning, click free (that staggers it), hit it while it carries your arm and it drops it, dash or block the swing. A timed block works on the swing too.
+- **Clicks a second needed**, measured: healthy arm about 3, damaged about 5, broken about 9.
+- **How often**, measured with a bot: none in round 1, about once a fight after that. A worn left arm or hiding behind your block makes it likelier.
+- **Only ever your left arm**, taken with its right hand. The hatch rip and the pilot grab lead with your right, so you can still finish a fight with one arm. Breaking its right arm stops the grabs.
+- **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 5. Enemies with a personality
 
