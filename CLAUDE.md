@@ -2,7 +2,9 @@
 
 A first-person mech brawler. You are the machine: punch, block, dash, break the other mech, tear its hatch open, pull the pilot out, crush them. Everything runs in one file, `game.html`, that works by double-clicking it.
 
-Read `HANDOFF.md` first for what is in progress, what is next, and the ideas list. Update it with every change.
+- **"Continue the last task"** means: pull, open `HANDOFF.md`, and do the first unticked step under "Current task". Don't stop to ask what the task is.
+- **First time in this repo:** read `FOR_CONTRIBUTORS.md`. It explains how the code fits together, how to test, and what has already been tried and rejected.
+- Update `HANDOFF.md` with every change.
 
 ## Build and run
 

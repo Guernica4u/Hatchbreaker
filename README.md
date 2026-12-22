@@ -16,4 +16,4 @@ You are the mech. Close the distance, break their armour, tear the hatch open an
 | F | Rip the hatch open, once their armour breaks |
 | E | Grab the pilot. Click to crush |
 
-**Helping out:** start with [`HANDOFF.md`](HANDOFF.md) for what is being worked on and what is next. [`CLAUDE.md`](CLAUDE.md) explains how the project is built, and Claude Code reads it by itself.
+**Helping out:** read [`FOR_CONTRIBUTORS.md`](FOR_CONTRIBUTORS.md), then pick up the first open step in [`HANDOFF.md`](HANDOFF.md). With Claude Code, just say: *continue the last task*.

@@ -2,42 +2,123 @@
 
 Last updated: 2026-12-22
 
-## Working now
+**Told to "continue the last task"?** Pull, then do the first unticked step under "Current task". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
 
-- Boot-up, drop-in, one enemy mech, rounds, desert map
-- Seven full punches plus a two-handed smash and guard punches, dents, blocking, dodging
-- Hatch rip (F), pilot grab (E), crush (click), and the enemy does the same to you when you lose
-- Hatch doors tear off in the direction each arm pulls
-- **Heat**: punches and dashes share one meter. Full = no dash and weak punches until it cools. Ripping a hatch clears it
-- **Limb damage** on both mechs: a dead arm hangs and can't punch or block, a dead leg drags, a dead eye loses track, a wrecked hull lets go of its hatch sooner. Lose both arms and you can only ram. Punches land where you look: arms, legs, eye. You get half back between rounds
+## Who is on what
 
-- **Cockpit interior**: seat shell, screens and gear stacked beside the shoulders, stick consoles, foot cradles, overhead rack
-- **Pilot grab**: the left hand hooks onto the wreck's shoulder and holds it up, the right goes straight in and out. The grab starts from arm's length (`gap`), which is what keeps the forearm from cutting through the hull
-- **Heat gauge** (top right) and a **mech outline** traced from the real model, one shape per part
+Write your name and step here and push it before you start. Clear it when you stop.
 
-## Being worked on right now
+- Nobody
 
-Nothing. Write here what you pick up.
+## Current task: better fighting
 
-## Waiting for the owner to decide
+The owner picked this to come first. "Owner" lines are what they asked for. "Suggested" lines are starting points: change them if they play badly, and say so here.
 
-- Whether the armour bar goes away and the mech outline does its job
+### [ ] Step 1. Timed block
 
-## Next
+- **Owner:** block a punch at just the right moment and the enemy staggers.
+- **Suggested:** counts if the block went up within .2 s before the hit, and you had not been blocking for .35 s before that, so tapping Shift over and over does not work. The enemy reels, wide open, for about 1.1 s. Blocking on time costs no arm damage. Short hit stop, bright spark, its own sound, a small message.
+- **Where:** `drive()` sets `me.block`; note the time it goes up. `onHit()` has the `blocked` branch. `game_mech.js` already exports a `STUN` pose that nothing uses. Add an `ai.mode` for it in `think()`, and make sure `hurtFoe()` does not cut it short on the first hit.
+- **Done when:** you can feel the difference between a lucky block and a timed one, and holding Shift is still just a normal block.
 
-1. The default mech is heavy: slower, less frequent enemy movement and better blocking
-2. A real reason to block instead of dash (a parry, or a payoff for a well-timed block)
-3. Mech classes: light (more dashes, quicker) and heavy (better block, slower)
+### [ ] Step 2. Grab their arm
 
-## Ideas for later
+- **Owner:** you can grab an arm at any time in the fight if you get a good grip. A stagger makes it easier. Whoever is grabbed clicks rapidly to get the other off.
+- **Suggested:** E in a fight, up close, grabs the arm on the side you look at. E keeps meaning "grab the pilot" once their armour is broken. One tug-of-war value: the grabber pulls it one way over time, every click by the victim pushes it back. How fast it goes depends on:
 
-- Grabbing a broken arm and tearing it off
-- Map: storm, rain and mud in an active war zone, ships overhead, distant gunfire, mountains as the border (no sand dust there)
+  | Their arm | Not staggered | Staggered |
+  |---|---|---|
+  | Healthy | Nearly always gets free | Fair fight |
+  | Damaged (under half) | Fair fight | Usually yours |
+  | Broken | Usually yours | Yours |
+
+  The enemy "clicks" at a speed that grows with the round. Grabbing costs heat, and a failed grab leaves you open for a moment, so it is a choice and not a habit.
+- **Where:** a new entry in `JOBS`. Read "Adding a move that touches the other mech" first. `JOBS` only run after the fight today; pause `think()` and punches for both while it lasts. `hit(side)` returns early during a job, so count the victim's clicks before that line.
+- **Done when:** the hand really closes round the arm, both machines strain and sway, nothing clips, and getting free throws the hands apart.
+
+### [ ] Step 3. Tear it off, swing it once
+
+- **Owner:** win the grab and the arm comes off. The mech we have now swings the torn arm once.
+- **Suggested:** the shoulder gives in two jerks, then goes. You hold the arm in your right hand. The next click is one huge swing with it, with a stagger, and the arm flies out of your hand. Dash, block or wait too long and you just drop it.
+- **Where:** `blowOff()` and `slab()` already turn a hatch door into a loose piece of steel; they only measure one joint, and an arm is several. `parts.armX` becomes 0. The outline should show the arm gone, not just broken. `dropAll()` and `home` put the hatch doors back between rounds; arms need the same.
+- **Done when:** the empty shoulder shows torn metal and cables, sparks and oil, not a clean hole, and the next round starts with both arms back.
+
+### [ ] Step 4. They can do it to you
+
+- **Owner:** the enemy can tear your arm off too.
+- **Suggested:** rare in the first rounds. Show it coming, like the eye before a punch. A clear prompt to click fast, with something on screen that shows if you are winning. After it: your arm is gone for the rest of the fight, seen from inside.
+- **Done when:** losing an arm feels like your own fault, not bad luck.
+
+### [ ] Step 5. Enemies with a personality
+
+- **Owner:** each enemy has its own personality, and backs off when it is hurt.
+- **Suggested:** a small table of traits per name in `NAMES`: how often it attacks, how long its combos are, how much it blocks, circles, grabs, and how it behaves when hurt. For example: one that rushes, one that waits and punishes, one that fights dirty and goes for grabs. All of them give ground when their armour gets low, then come back in.
+- **Where:** `think`, `choose`, `attack`, `strike`.
+- **Done when:** you can tell who you are fighting with the names hidden.
+
+### [ ] Step 6. Balance and tidy up
+
+- Play a few rounds by hand. Blocking, dashing and grabbing should each be the best choice at some moment.
+- Add the new keys to the title screen, the pause screen and `README.md`.
+- Move this task to "Working now", and make "Next task" the current one, with steps like these.
+
+## Next task: mech classes
+
+**Owner:**
+- Classes are not called light, medium and heavy. **The owner will name them.** Use plain placeholders such as `mech_2` until then.
+- The mech we have now is **light-medium**.
+- Every class has its own body, look, two abilities, one special (an ultimate), its own finisher, and its own way of using a torn-off arm.
+- The first new one is **a skinny, fast one**. Lean, long-legged Titans are the inspiration for the feel. The design must be our own.
+
+**Suggested order:**
+1. Move everything tied to the current body into one description per mech (list in `FOR_CONTRIBUTORS.md`). Nothing should look or play differently after it.
+2. Model the skinny one. Show the owner pictures before building moves for it. Body shape is what they reject most often.
+3. Its walk, guard and punches. Not the old ones sped up.
+4. Abilities and special for both mechs. Ask the owner first, see below.
+5. Its own finisher.
+6. Choosing a mech before the fight.
+
+## Ask the owner before building these
+
+They have not decided. Offer two or three ideas, don't guess.
+
+- The two abilities and the special, for each mech
+- The finisher for each new mech
+- Class names
+- Mechs after the skinny one
+- How hard fights should be, and how that grows
+- What the storm map needs most, and whether anything on it can hurt you
+- Several enemies at once: when, if ever
+- Whether the game keeps the name Hatchbreaker, and whether it gets its own web page to play on
+
+## Later
+
+- Fights with an objective, not just one enemy after another (owner)
+- Map: rain, storm and mud in an active war zone, ships overhead, gunfire in the distance, mountains around the edge. No sand dust there
 - Several enemy mechs at once
 - Different pilots
 
+## Decided, don't reopen
+
+- The armour bar stays. The mech outline stays next to it
+- Timed block gives a stagger, not a caught fist
+- The hatch rip is approved as it is
+- Finishers are live moves, not cutscenes
+
+## Working now
+
+- Boot-up, drop-in, one enemy mech, rounds, desert map
+- Seven full punches, a two-handed smash and guard punches, dents, blocking, dodging
+- Hatch rip (F), pilot grab (E), crush (click), and the enemy does the same to you when you lose
+- **Cockpit:** snug seat, screens and gear beside the shoulders, stick consoles, foot cradles, overhead rack
+- **Pilot grab:** the left hand holds the wreck up by the shoulder, the right goes straight in and out
+- **Heat:** punches and dashes share one gauge. Full means no dash and weak punches until it cools. Ripping a hatch clears it
+- **Limb damage** on both mechs: a dead arm hangs and can't punch or block, a dead leg drags, a dead eye loses track, a wrecked hull lets go of its hatch sooner. Lose both arms and you can only ram. Punches land where you look. You get half back between rounds
+- **Mech outline** traced from the real model, one shape per part
+
 ## Known rough edges
 
-- Fights have been tested mostly by a bot, not by many people. Balance is a first guess
-- Sound has only been checked by reading the code and by the owner playing it
-- The name "Hatchbreaker" is a placeholder
+- Fights have mostly been tested by a bot. It wins nearly every time, so the enemy is probably too easy
+- On a kneeling wreck, an arm can brush the hull by about 13 cm during the pilot grab
+- Sounds added with heat and limb damage have not been checked by ear
+- The enemy has no heat, only you do
