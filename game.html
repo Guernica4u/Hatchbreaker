@@ -6252,7 +6252,7 @@ function slab(o,d){const Q=o.o.quaternion,ax=[V3(1,0,0),V3(0,1,0),V3(0,0,1)].map
 // the toss and punch. up = when the pilot leaves your hand, air = how long they fly, at = where your fist meets them (left, up, ahead), aim = how high you punch
 const LAUNCH={up:.42,air:1.12,at:V3(-.05,7.3,5.25),aim:.6};
 // what a click does to the pilot in your hand: a random one of those your arms can still do. With no arms it is always the headbutt (canButt)
-const FINISH={both:['crush','launch'],one:['crush']},finisher=()=>{const f=FINISH[me.dead('L')||me.dead('R')?'one':'both'];return f[Math.floor(Math.random()*f.length)]};
+const FINISH={both:['crush','launch'],one:['crush','hurl']},finisher=()=>{const f=FINISH[me.dead('L')||me.dead('R')?'one':'both'];return f[Math.floor(Math.random()*f.length)]};
 // the headbutt: how far short of their hatch you stand, and how low, how far forward and how bent over you are when it lands
 const BUTT={kneel:{gap:3.15,y:-1.5,z:.55,tor:36},slump:{gap:3.0,y:-.75,z:.5,tor:30},at:.46};
 // where the left hand braces the wreck while the right one goes in: palm on the front of its right shoulder, fingers hooked over the top
@@ -6401,6 +6401,14 @@ const JOBS={
       reach(a,'R',p.addScaledVector(r,.2*u),1,.74,V3(-1.15,-.55,-.2),V3(1,-.12*(1-u),0),aim.clone().lerp(q,u));a.grip.R=GRIP+.03*Math.sin(time*4.6+2.6)}
     // nothing holds the wreck any more: it slumps
     once(1.24,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]*.5+10,4,6]};v.ease=2.2;snd.debris(.25)});return 1.62},
+  // one arm: haul the pilot back past your shoulder, step in and throw them clean out of the arena
+  hurl(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),back=smooth(0,.42,t),go=clampN((t-.5)/.17,0,1)**1.6,end=smooth(.72,1.15,t),off=.65;
+    reach(a,'R',grasp(a).addScaledVector(r,.2+1.35*back*(1-go)-.35*go).addScaledVector(f,-1*back*(1-go)+1.9*go-2.1*end).addScaledVector(UP,.35*back*(1-go)+.55*go-1.6*end),1-end,.74,V3(-1.1,-.65,-.1),LEFT);a.grip.R=t<off-.02?GRIP+.08*back:.05;
+    a.idle={...G,pel:[.12*back*(1-go),-.75-.25*back,-.4*back*(1-go)+.55*go*(1-end)],prot:[2,0,-10*back*(1-go)+10*go*(1-end)],tor:[-9*back*(1-go)+15*go*(1-end),0,-30*back*(1-go)+26*go*(1-end)],...(t>.4&&t<1.1?{fL:[1.0,1.35,0,10,0]}:{})};a.ease=t<.5?9:18;
+    once(.05,()=>{snd.struggle();if(a==me)kick([-4,5,0],[.2,0,-.5])});once(.5,()=>{snd.swing(1.6,.3);a.sp.torv[2]+=60;bump(a,.2,[10,-10,6],[0,0,1.4])});
+    once(off,()=>{a.held=null;P.grab=null;P.mode='held';P.loose={v:f.clone().multiplyScalar(42).addScaledVector(r,rnd(-2,2)).setY(18),w:r.clone().multiplyScalar(rnd(-9,-6)).addScaledVector(f,rnd(-4,4)),n:0};snd.scream(1.1);snd.step(1,0);fx.puff(P.root.position.clone(),f,1.2,'#c9c6bd');if(a==me){view.fovv+=60;follow=()=>P.J.p_chest.getWorldPosition(V3())}bump(a,.35,[16,-12,-8],[0,-.3,2]);
+      later(2.6,()=>{if(P.loose)P.mode='limp'});v.idle={...v.pose,tor:[v.pose.tor[0]+22,6,8],L:[1.6,-2.4,1.3,0],R:[1.6,-2.4,1.2,0]};v.ease=1.8;if(v==foe){snd.stagger(pan(v.pos));lamp.intensity=0}});
+    once(1.9,()=>{if(v==foe)topple(v)});return 2},
   // both arms: heave the pilot up out of the right hand, wind up under them, and meet them with the left ram straight as they come down
   launch(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),m=K.MOVES.straight,dip=smooth(0,.22,t),up=smooth(.24,LAUNCH.up,t),land=LAUNCH.up+LAUNCH.air,x=j.hit===undefined?-1:t-j.hit;a.aim=LAUNCH.aim;
     const meet=()=>a.pos.clone().addScaledVector(r,-LAUNCH.at.x).addScaledVector(f,LAUNCH.at.z).setY(LAUNCH.at.y);
@@ -6518,8 +6526,8 @@ $('go').onclick=start;$('resume').onclick=()=>setPause(false);$('vol').oninput=e
 function dash(){if(st.hot||me.gripBy||me.dodge>0||me.job||!['fight','drop','down','won'].includes(state))return;warm(.27);me.dodge=.46;let v=V3().addScaledVector(right(),inp.x).add(V3(Math.sin(view.yaw),0,Math.cos(view.yaw)).multiplyScalar(inp.z));if(v.lengthSq()<.1)v=V3(-Math.sin(view.yaw),0,-Math.cos(view.yaw));v.normalize();me.push.addScaledVector(v,22*legs(me));snd.swing(1.1,0);shake(.22);kick([inp.z*10,0,-inp.x*26],[0,-.6,0]);for(const s of['L','R']){const p=me.w('ankle'+s).setY(.1);fx.dust(p,.9);fx.puff?.(p,v.clone().negate().setY(.3),1.2,'#a8977c')}}
 
 /* ---------- one frame of the player ---------- */
-// moves that walk you up to the wreck and hold you there. Crushing and punching the pilot away leave your feet and your aim alone
-const near_=j=>!!j&&j.k!='crush'&&j.k!='launch';
+// moves that walk you up to the wreck and hold you there. What you do with the pilot in your hand (crush, launch, hurl) leaves your feet and your aim alone
+const near_=j=>!!j&&!['crush','launch','hurl'].includes(j.k);
 function drive(d){const job=me.job,held=me.held;me.dodge=Math.max(0,(me.dodge||0)-d);if(['dead','blind','lost'].includes(state)){me.block=false;me.vel.set(0,0,0);if(!view.seat){me.yaw=wrap(me.yaw+wrap(view.yaw-me.yaw)*.1);me.twist*=Math.exp(-3*d)}else me.twist*=Math.exp(-3*d);me.aim=0;return}
   inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);const on=['fight','drop','down','won'].includes(state);
   me.block=on&&!!keys.shift&&(!me.act||!!me.act.m.jab)&&!job&&!held&&!me.gripBy&&!(me.dead('L')&&me.dead('R'));if(keys.shift){if(me.openT>0){me.fresh=me.openT>=TIMED.rest;me.upT=me.openT=0}me.upT+=d}else me.openT=(me.openT||0)+d;cool(d);const lg=legs(me);me.rate=(st.hot?.7:1)*(me.act?.m.arms?.some(s=>me.parts['arm'+s]<.5)?.85:1);
