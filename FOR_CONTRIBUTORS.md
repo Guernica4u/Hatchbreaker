@@ -48,7 +48,7 @@ The repo is public. No keys, emails, real names or paths from your computer in f
 
 You are the mech, seen from inside its cockpit. Walk up, punch, block, dash, wear their armour down, tear the hatch open, pull the pilot out, crush them or punch them out of the arena. If you lose, the same thing is done to you, seen from your own seat.
 
-A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, right click to crush or left click to toss and punch, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
+A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, click for a random finisher, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
 
 ## What the owner likes and does not like
 

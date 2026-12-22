@@ -14,6 +14,6 @@ You are the mech. Close the distance, break their armour, tear the hatch open an
 | Space | Dash. Builds heat |
 | Shift | Block. Click while blocking to punch from cover |
 | F | Rip the hatch open, once their armour breaks |
-| E | Grab the pilot. Right click to crush, left click to toss them up and punch them out of the arena |
+| E | Grab the pilot. Click to finish them |
 
 **Helping out:** read [`FOR_CONTRIBUTORS.md`](FOR_CONTRIBUTORS.md), then pick up the first open step in [`HANDOFF.md`](HANDOFF.md). With Claude Code, just say: *continue the last task*.
