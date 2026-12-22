@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody
+- Palewoods: step 3, tear it off and swing it (branch `tear-arm`)
 
 ## Current task: better fighting
 
