@@ -62,6 +62,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **How often**, measured with a bot: none in round 1, about once a fight after that. A worn left arm or hiding behind your block makes it likelier.
 - **Left arm first, always.** It only goes for your right arm once the left is off (`nextArm()`). It grabs with the hand facing that arm, so breaking its right arm saves your left, and breaking its left arm saves your right.
 - **No arms left:** you ram with your shoulder. You can't rip a hatch, so you headbutt a beaten enemy instead (`JOBS.butt`, numbers in `BUTT`). One blow a click: two buckle the doors, the third smashes them off, the fourth kills the pilot in the seat. Only when both arms are gone, and only you can do it: an armless enemy still finishes you the old way. Palewoods plans more finishers.
+- **Second finisher with both arms:** holding the pilot, left click tosses them up and the left ram straight punches them out of the arena (`JOBS.launch`, numbers in `LAUNCH`). Right click is still the crush. With the left arm broken or gone, either button crushes.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 5. Enemies with a personality
@@ -124,7 +125,7 @@ They have not decided. Offer two or three ideas, don't guess.
 
 - Boot-up, drop-in, one enemy mech, rounds, desert map
 - Seven full punches, a two-handed smash and guard punches, dents, blocking, dodging
-- Hatch rip (F), pilot grab (E), crush (click), and the enemy does the same to you when you lose
+- Hatch rip (F), pilot grab (E), crush (right click) or toss and punch away (left click), and the enemy does the same to you when you lose
 - **Cockpit:** snug seat, screens and gear beside the shoulders, stick consoles, foot cradles, overhead rack
 - **Your own shoulders:** your hull isn't drawn from inside, so high punches at full reach used to end in open air. `load()` now cuts the real shoulder mounts out of the hull (`MOUNT`, `flanks`) and closes them with a bearing cover. If the torso model changes near the shoulders, check it with `reachPair`
 - **Pilot grab:** the left hand holds the wreck up by the shoulder, the right goes straight in and out

@@ -46,9 +46,9 @@ The repo is public. No keys, emails, real names or paths from your computer in f
 
 ## What the game is
 
-You are the mech, seen from inside its cockpit. Walk up, punch, block, dash, wear their armour down, tear the hatch open, pull the pilot out, crush them. If you lose, the same thing is done to you, seen from your own seat.
+You are the mech, seen from inside its cockpit. Walk up, punch, block, dash, wear their armour down, tear the hatch open, pull the pilot out, crush them or punch them out of the arena. If you lose, the same thing is done to you, seen from your own seat.
 
-A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, click to crush, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
+A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, right click to crush or left click to toss and punch, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
 
 ## What the owner likes and does not like
 
@@ -140,7 +140,7 @@ The code is dense, with long lines. Search for names rather than reading top to 
 
 A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), plus events such as `[.53,'hit','L',.8]`: at .53 s the left arm hits with strength .8. `mech.idle` replaces the guard pose while set, and `mech.ease` is how fast it settles.
 
-**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`, or `butt` with no arms) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
+**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush` or `launch`, or `butt` with no arms) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
@@ -234,6 +234,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await shoulderSheet('name')`, `await reachPair('name',.2)` | Your own shoulders during punches. The second one shows guard punches aimed high at full reach, with and without the shoulder mount |
 | `await tearSheet('name','L')` | Pictures of tearing the arm off, carrying it, the swing and the empty shoulder |
 | `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
+| `await launchSheet(true,'name')` | Toss the pilot up and punch them away. Says where the fist and the pilot are just before the hit |
 | `await buttSheet(true,'name')` | The armless headbutt finisher, on a kneeling (`true`) or slumped (`false`) wreck. Lists for each blow: time, how far your hood is from the middle of their torso (the hatch is at about 1), its height, your eyes' distance, and the gap |
 | `errs` | Script errors. Should be `[]` |
 
