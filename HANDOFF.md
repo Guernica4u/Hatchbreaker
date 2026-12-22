@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Step 4 is finished by Palewoods on the branch `enemy-tear`; start step 5 from there until it is merged
+- Nobody. Steps 1 to 4 are on `main`; step 5 is next
 
 ## Current task: better fighting
 
