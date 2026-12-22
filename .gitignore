@@ -1,0 +1,7 @@
+shots/
+*.blend1
+__pycache__/
+# baked textures: already inside mech.glb
+mech_*_color.png
+mech_*_orm.png
+p_*.png

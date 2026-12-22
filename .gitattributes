@@ -1,0 +1,6 @@
+* text=auto eol=lf
+game.html -diff
+viewer.html -diff
+*.glb binary
+*.blend binary
+*.png binary
