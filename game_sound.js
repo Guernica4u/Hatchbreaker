@@ -163,6 +163,9 @@ const makeSound=(ctxFactory)=>{
       clunk(v,t,.3,1.1,1800); noise(v,t,{g:.75,a:s*.55,d:s*1.1,bp:[170,560/k**.3,s*.6,180,s*.7],q:.9}); rumble(v,t,{g:1.1,a:s*.5,d:s,lp:240});
       noise(v,t+.03,{g:.2,a:.012,h:.05,d:.32,hp:[2600,4200,.3]}); arm(v,t,s*.7,.3,70*R(.95,1.05)); },
     hit(k,kind,pan){ impact(num(k,1,.3,2.4),kind,num(pan,0,-1,1)); },
+    // a blow thrown back: a hard, high ring over the thud, so you know it by ear
+    parry(pan){ const t=ctx.currentTime+.002, v=voice({g:.85,pan:num(pan,0,-1,1)*.5,send:.35}); duck(t,.8); crack(v,t,1.5,3200); sub(v,t,.8,92,.3);
+      play(v,t,any('plate'),{g:1.3,rate:2.1,hp:700,d:1.6}); play(v,t+.012,any('plate'),{g:.8,rate:3.1,hp:1200,d:1.1}); play(v,t+.03,B.groan,{g:.6,off:R(0,2),rate:[1.8,.7,.7],a:.03,h:.3,d:.5}); },
     hurt(k,pan){ k=num(k,1,.3,2.4); const t=ctx.currentTime+.002, v=voice({g:.72*k**.7,pan:num(pan,0,-1,1)*.5,send:.1}); duck(t,k*.9);
       sub(v,t,1.05,R(60,70),.5+.15*k); noise(v,t,{g:.8,bp:R(240,340),q:.6,d:.12,hot:1}); noise(v,t,{g:.35,bp:1400,q:.6,d:.03}); rumble(v,t,{g:1.1,lp:150,d:.5+.3*k});
       play(v,t,any('plate'),{g:1.7,rate:R(.65,.85),lp:700,d:1.2}); play(v,t+.01,any('crunch'),{g:1.7,rate:.6,lp:1100,d:.6});

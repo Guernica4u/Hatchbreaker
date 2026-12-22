@@ -150,7 +150,7 @@ A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), pl
 
 **Heat.** `st.heat`, 0 to 1. Punch .11, two-handed smash .2, guard punch .045, dash .27, ram .16. At 1 you overheat until it falls under .25: no dash, weak punches. Cools after .85 s without use. Only you have heat today; the enemy does not.
 
-**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, hurt, wait`. `tele` is the glowing eye before a punch: always keep a warning like that.
+**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, hurt, stun, wait`. `tele` is the glowing eye before a punch: always keep a warning like that.
 
 **Slow motion and hit stops.** `freeze(seconds)` stops the action, `slowTo` / `slowT` slow it. Use small amounts. The owner notices when they get in the way.
 
@@ -226,6 +226,8 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await pitShot('name')` | The open cockpit |
 | `await youRipped('name')` | The enemy ripping your hatch |
 | `hits(me,8,-.2,0)` | Which part each punch lands on |
+| `blockTry(.1)` | One punch at you, Shift pressed that many seconds before it lands. `blockTry(.1,'tap')` taps Shift first, `blockTry(.1,'ram')` uses the ram |
+| `await blockSheet('name')` | Pictures of the timed block |
 | `errs` | Script errors. Should be `[]` |
 
 Pictures land in `shots/`, which git ignores.

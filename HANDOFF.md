@@ -8,18 +8,20 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Palewoods: step 1, timed block (branch `timed-block`)
+- Palewoods: step 2, grab their arm (branch `timed-block`, which also holds step 1)
 
 ## Current task: better fighting
 
 The owner picked this to come first. "Owner" lines are what they asked for. "Suggested" lines are starting points: change them if they play badly, and say so here.
 
-### [ ] Step 1. Timed block
+### [x] Step 1. Timed block
 
 - **Owner:** block a punch at just the right moment and the enemy staggers.
 - **Suggested:** counts if the block went up within .2 s before the hit, and you had not been blocking for .35 s before that, so tapping Shift over and over does not work. The enemy reels, wide open, for about 1.1 s. Blocking on time costs no arm damage. Short hit stop, bright spark, its own sound, a small message.
 - **Where:** `drive()` sets `me.block`; note the time it goes up. `onHit()` has the `blocked` branch. `game_mech.js` already exports a `STUN` pose that nothing uses. Add an `ai.mode` for it in `think()`, and make sure `hurtFoe()` does not cut it short on the first hit.
 - **Done when:** you can feel the difference between a lucky block and a timed one, and holding Shift is still just a normal block.
+- **Built:** `TIMED` holds the numbers, `onTime()` decides, `stagger(a,p,n)` does it, `ai.mode='stun'` is the opening. It works on the ram too. The opening is 1.5 s, not 1.1: at 1.1 only one punch landed before the enemy recovered, now two do.
+- **Still to check by hand:** how the .2 s window feels with real keys, and the new sound (`snd.parry`). Only tested with the helpers and a bot so far.
 
 ### [ ] Step 2. Grab their arm
 

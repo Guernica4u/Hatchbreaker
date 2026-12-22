@@ -110,7 +110,7 @@ function happen(m,n,s,k){const mine=m==me,far=mine?1:clampN(1.2-m.pos.distanceTo
   if(n=='slam'){const p=m.w('wristL').add(m.w('wristR')).multiplyScalar(.5);if(p.y<3.2){p.y=.05;fx.dust(p,k);fx.chunks?.(p,V3(0,1,0),.6,'#6b5f4c');snd.step(1.3,mine?0:pan(p));shake(.5*far)}}}
 
 /* ---------- THE HIT: the fist is already stopped on the armour when this runs ---------- */
-function onHit(a,v,mv,s,c){const mine=a==me,front=Math.abs(wrap(Math.atan2(a.pos.x-v.pos.x,a.pos.z-v.pos.z)-v.yaw))<1.15,blocked=v.block&&(!v.act||v.act.m.jab)&&front,kind=blocked?'block':c.zone,part0=partOf(c.j,c.zone),part=a.lowN>.5&&part0=='torso'?armBy(v,c.p,s).replace('arm','leg'):part0,k=mv.k,f=c.n.clone().negate();f.y*=.4;f.normalize();
+function onHit(a,v,mv,s,c){const mine=a==me,front=Math.abs(wrap(Math.atan2(a.pos.x-v.pos.x,a.pos.z-v.pos.z)-v.yaw))<1.15,blocked=v.block&&(!v.act||v.act.m.jab)&&front,kind=blocked?'block':c.zone,timed=blocked&&!mine&&onTime(),part0=partOf(c.j,c.zone),part=a.lowN>.5&&part0=='torso'?armBy(v,c.p,s).replace('arm','leg'):part0,k=mv.k,f=c.n.clone().negate();f.y*=.4;f.normalize();
   const pw=k*({body:part[0]=='l'?.8:1,head:1.35,arm:.72,block:v.dead('L')||v.dead('R')?.34:.14}[kind])*strength(a,mv.arms);
   a.recoil(mv.arms,blocked);v.hitBy(f,c.p,k*(blocked?.4:kind=='arm'?.7:1)*(mine?1:.85));
   // contact: flash, sparks, chunks, a scar and a real dent in the plate
@@ -122,9 +122,14 @@ function onHit(a,v,mv,s,c){const mine=a==me,front=Math.abs(wrap(Math.atan2(a.pos
   if(mine){const q=c.p.clone().project(cam),side=s=='L'?-1:1;hud.land(k,clampN(q.x*.5+.5,.1,.9),clampN(.5-q.y*.5,.1,.9),kind);snd.hit(k,kind,pn);if(kind!='block')snd.debris(k);shake(.2+k*.26);kick([view.over?6:-9-k*13,side*(12+k*10),side*-(9+k*9)],[0,.3,-2.2-k*1.7]);view.fovv-=70+k*50;
     st.combo=blocked?0:st.combo+1;st.comboT=2.6;harm(v,part,pw*(blocked?.4:{a:.29,l:.26,t:.075,h:.12}[part[0]])*(mv.jab?.7:1));if(!blocked&&(part=='torso'||part=='head'))harm(v,armBy(v,c.p,s),pw*(.1+.14*Math.min(1,Math.abs(v.local(c.p).x))));hurtFoe(pw*(mv.jab?.042:.06),k,kind,mv.jab)}
   else{const dir=-Math.sign(V3().copy(c.p).sub(me.pos).applyAxisAngle(UP,-me.yaw).x||1)*clampN(Math.abs(c.p.clone().sub(me.pos).dot(right()))*1.4,.2,1);
-    if(blocked){harm(me,part[0]=='a'?part:mv.arms[0]=='L'?'armR':'armL',.05*k);snd.hit(k*.9,'block',pn);shake(.28);kick([14,dir*14,dir*10],[-dir*1.5,-.6,-2.6]);hud.hurt(.35*k,dir)}
+    if(timed)stagger(a,c.p,c.n);else if(blocked){harm(me,part[0]=='a'?part:mv.arms[0]=='L'?'armR':'armL',.05*k);snd.hit(k*.9,'block',pn);shake(.28);kick([14,dir*14,dir*10],[-dir*1.5,-.6,-2.6]);hud.hurt(.35*k,dir)}
     else{snd.hurt(k,pn);snd.hit(k*.6,kind,pn);shake(.45+k*.35);kick([-22*k,-dir*46*k,-dir*42*k],[-dir*3.6*k,-1,-5*k]);hud.hurt(k,dir);if(k>.85&&me.act&&!me.act.hit)me.stop(.45)}
-    if(!blocked)harm(me,part,k*strength(a,mv.arms)*{a:.24,l:.24,t:.08,h:.12}[part[0]]);if(!blocked&&(part=='torso'||part=='head'))harm(me,armBy(me,c.p,s),k*.1);const guard=(me.parts.armL+me.parts.armR)/2;hurtMe(k*strength(a,mv.arms)*(blocked?.02+.05*(1-guard):.085)*(kind=='arm'?.6:1)*(.85+.1*round),k)}}
+    if(!blocked)harm(me,part,k*strength(a,mv.arms)*{a:.24,l:.24,t:.08,h:.12}[part[0]]);if(!blocked&&(part=='torso'||part=='head'))harm(me,armBy(me,c.p,s),k*.1);const guard=(me.parts.armL+me.parts.armR)/2;if(!timed)hurtMe(k*strength(a,mv.arms)*(blocked?.02+.05*(1-guard):.085)*(kind=='arm'?.6:1)*(.85+.1*round),k)}}
+// a block raised just before the hit: the blow is thrown back and the attacker stands wide open for a moment.
+// It counts from the key press, and only after your guard was down a while, so holding or tapping Shift is a plain block
+const TIMED={within:.2,rest:.35,stun:1.5},onTime=()=>me.fresh&&me.upT<=TIMED.within;
+function stagger(a,p,n){fx.flash(p,2.6);fx.sparks(p,n,1.6,1.4);fx.sparks(p,UP,1,1.2);snd.parry(pan(p));freeze(.12);shake(.3);kick([7,0,0],[0,-.3,-1.2]);hud.message('Timed block',.8);
+  a.queue.length=0;a.idle=K.STUN;a.ease=8;a.sp.torv[0]-=230;a.sp.pelv[1]-=2;a.push.addScaledVector(a.facing(),-5);ai.mode='stun';ai.t=TIMED.stun;ai.left=0;ai.mad=false;ai.taken=0}
 /* ---------- limbs: every arm, leg, the hull and the eye wear out on their own, and quit when they are gone ----------
    damaged (under half): weaker and slower. broken: a dead arm can't punch or guard, a dead leg is dragged, a dead eye loses track, a wrecked hull lets go of its hatch sooner */
 const partOf=(j,z)=>/shoulder|elbow|wrist|ram/.test(j)?'arm'+j.slice(-1):/hip|knee|ankle/.test(j)?'leg'+j.slice(-1):z=='head'?'head':'torso',LIMBS={arm:['shoulder','elbow','wrist','ram'],leg:['hip','knee','ankle']},
@@ -138,14 +143,14 @@ function wreck(v,p){const q=spotOf(v,p),mine=v==me,o=v.facing();scorch(v,p);snd.
   if(p.startsWith('leg'))v.sp.pelv[1]-=5;
   hud.message(mine?PART[p]+' offline':PART[p]+' broken',1.5,mine?{a:'Use the other one',l:'Slower on your feet',t:'Your hatch is loose',h:'Aim help lost'}[p[0]]:{a:'It can only use the other one',l:'It is limping',t:'The hatch will give sooner',h:'It is losing track of you'}[p[0]]);
   if(p.startsWith('arm')&&v.dead('L')&&v.dead('R'))later(1.55,()=>{if(state=='fight')hud.message(mine?'Both arms offline':'Both arms broken',1.7,mine?'Click to ram with your shoulder':'It can only ram you')});
-  if(mine){shake(.6);snd.warn();hud.glitch(.8)}else{shake(.25);foe.stop(.7);ai.mode='hurt';ai.t=.75;ai.left=0;foe.block=false}}
+  if(mine){shake(.6);snd.warn();hud.glitch(.8)}else{shake(.25);foe.stop(.7);ai.left=0;foe.block=false;if(ai.mode=='stun')ai.t=Math.max(ai.t,.75);else{ai.mode='hurt';ai.t=.75}}}
 // scorched plate: each limb gets its own copy of the paint the first time it needs it
 function scorch(v,p){const f=v.parts[p]<=0?.36:v.parts[p]<.5?.7:1,s=p.slice(-1);for(const j of LIMBS[p.slice(0,3)]||[])for(const m of v.skin[j+s]||[]){if(!m.userData.own){if(f==1)continue;const a=m.material,c=a.clone();c.onBeforeCompile=a.onBeforeCompile;m.userData.own=a.color.clone();m.material=c}m.material.color.copy(m.userData.own).multiplyScalar(f)}}
 function repair(v,k){for(const p in v.parts){v.parts[p]=Math.min(1,v.parts[p]+k);scorch(v,p)}}
 // no arms left: throw the whole hull at them
 function ram(a,v){if(a.ram)return;a.ram={t:0};const f=V3().copy(v.pos).sub(a.pos).setY(0).normalize();a.push.addScaledVector(f,17*legs(a));a.sp.torv[0]+=150;a.sp.pelv[1]-=2;snd.swing(1.4,a==me?0:pan(a.pos));if(a==me){warm(.16);kick([12,0,0],[0,-.4,1])}}
-function ramming(d){for(const[a,v]of[[me,foe],[foe,me]]){const r=a.ram;if(!r)continue;r.t+=d;const to=V3().copy(v.pos).sub(a.pos).setY(0),l=to.length();if(!r.hit&&state=='fight'&&r.t>.06&&r.t<.5&&l<4.5&&v.height<1&&Math.abs(wrap(Math.atan2(to.x,to.z)-(a==me?view.yaw:a.yaw)))<.7&&!(v==me&&me.dodge>0)){r.hit=true;to.normalize();const n=to.clone().negate(),p=v.J.torso.localToWorld(V3(0,1.7,1)),b=v.block;fx.impact(p,n,1.2,b?'block':'body',to);fx.chunks(p,n,.6);v.hitBy(to,p,b?.6:1.25);a.sp.torv[0]-=190;a.push.multiplyScalar(-.25);snd.hit(1.2,b?'block':'body',pan(p));freeze(.09);shake(.4);
-      if(a==me){hud.land(1.1,.5,.5,b?'block':'body');harm(foe,'torso',.12);hurtFoe(b?.02:.07,1,b?'block':'body')}else{hud.hurt(b?.4:1,0);snd.hurt(b?.4:1,0);harm(me,'torso',.1);hurtMe(b?.03:.08,1)}}if(r.t>.95)a.ram=null}}
+function ramming(d){for(const[a,v]of[[me,foe],[foe,me]]){const r=a.ram;if(!r)continue;r.t+=d;const to=V3().copy(v.pos).sub(a.pos).setY(0),l=to.length();if(!r.hit&&state=='fight'&&r.t>.06&&r.t<.5&&l<4.5&&v.height<1&&Math.abs(wrap(Math.atan2(to.x,to.z)-(a==me?view.yaw:a.yaw)))<.7&&!(v==me&&me.dodge>0)){r.hit=true;to.normalize();const n=to.clone().negate(),p=v.J.torso.localToWorld(V3(0,1.7,1)),b=v.block,timed=b&&v==me&&onTime();fx.impact(p,n,1.2,b?'block':'body',to);fx.chunks(p,n,.6);v.hitBy(to,p,b?.6:1.25);a.sp.torv[0]-=190;a.push.multiplyScalar(-.25);snd.hit(1.2,b?'block':'body',pan(p));freeze(.09);shake(.4);
+      if(a==me){hud.land(1.1,.5,.5,b?'block':'body');harm(foe,'torso',.12);hurtFoe(b?.02:.07,1,b?'block':'body')}else if(timed)stagger(foe,p,n);else{hud.hurt(b?.4:1,0);snd.hurt(b?.4:1,0);harm(me,'torso',.1);hurtMe(b?.03:.08,1)}}if(r.t>.95)a.ram=null}}
 // the small constant things: sparks off dead joints, a picture that drops out when your eye is gone
 function wounds(d){for(const v of[me,foe]){if(v.rag||v.height>1)continue;for(const p in v.parts)if(v.parts[p]<=0&&p!='torso'&&rnd()<d*1.7){fx.sparks(spotOf(v,p),V3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)),rnd(.15,.5),1);if(rnd()<.35)snd.spark(v==me?.3:.22)}}if(me.parts.head<=0&&state=='fight'&&rnd()<d*.35)hud.glitch(rnd(.25,.6))}
 
@@ -154,7 +159,8 @@ function warm(x){if(st.hot)return;st.heat=Math.min(1,st.heat+x);st.rest=0;if(st.
 function cool(d){st.rest+=d;if(st.hot||st.rest>.85)st.heat=Math.max(0,st.heat-d*(st.hot?.42:.36));if(st.hot){if(st.heat<.25){st.hot=false;snd.vent(.5)}else if(rnd()<d*7){const s=rnd()<.5?'L':'R';fx.puff(me.w('shoulder'+s).addScaledVector(me.facing(),.7),V3(0,1,0),1.1,'#d8d4cc')}}}
 const jobs=[],later=(t,f)=>jobs.push({t,f});
 function hurtFoe(d,k,kind,light){if(state!='fight')return;ai.hp=Math.max(0,ai.hp-d);ai.taken+=k;ai.takenT=2.2;
-  if(kind!='block'&&!ai.mad&&light&&!foe.act){foe.stop(.3);ai.mode='hurt';ai.t=.12;ai.left=0}else if(kind!='block'&&!ai.mad&&!light){if(!foe.act||foe.act.m.swing===undefined||k>=.9||foe.act.t<foe.act.m.swing){foe.stop(.35+.3*k);ai.mode='hurt';ai.t=.2+.26*k;ai.left=0}}
+  if(ai.mode=='stun'){if(kind!='block')foe.stop(.3+.2*k)}
+  else if(kind!='block'&&!ai.mad&&light&&!foe.act){foe.stop(.3);ai.mode='hurt';ai.t=.12;ai.left=0}else if(kind!='block'&&!ai.mad&&!light){if(!foe.act||foe.act.m.swing===undefined||k>=.9||foe.act.t<foe.act.m.swing){foe.stop(.35+.3*k);ai.mode='hurt';ai.t=.2+.26*k;ai.left=0}}
   if(ai.hp<.55)fx.smoke('a',()=>foe.J.torso.localToWorld(V3(.5,2.4,-1.1)),.5);if(ai.hp<.28)fx.smoke('b',()=>foe.J.torso.localToWorld(V3(-.55,1.4,.7)),.8);
   if(ai.hp<=0){state='down';foe.vel.set(0,0,0);foe.kneelDown(k*(kind=='head'?1.2:1)>=1.15);snd.stagger(pan(foe.pos));ai.glow.emissiveIntensity=.4;freeze(.16);slowTo=.3;slowT=.8;hud.message('Armour broken',2,'Finish it')}}
 function hurtMe(d,k=1){if(state!='fight')return;const was=st.hp;st.hp=Math.max(0,st.hp-d);if(st.hp<.3){hud.warn(true);if(was>=.3)snd.warn()}
@@ -162,8 +168,9 @@ function hurtMe(d,k=1){if(state!='fight')return;const was=st.hp;st.hp=Math.max(0
 
 /* ---------- enemy brain: walk in, circle, show the punch coming, throw one to three, back off ---------- */
 function think(d){const to=V3().copy(me.pos).sub(foe.pos),dist=to.setY(0).length(),want=Math.atan2(to.x,to.z)+(foe.parts.head<=0?Math.sin(time*1.7)*.3:0),lvl=Math.min(4,round-1);ai.t-=d;ai.takenT-=d;if(ai.takenT<0)ai.taken=0;
-  const dg=foe.act?.dodged;foe.rate=(.8+lvl*.05)*(foe.act?.m.arms?.some(s=>foe.parts['arm'+s]<.5)?.85:1);const lg=legs(foe);const turn=dg?0:foe.act&&foe.act.t>.3?.8:2.4;foe.yaw=wrap(foe.yaw+clampN(wrap(want-foe.yaw),-turn*d,turn*d));let f=0,s=0;const glow=(ai.mode=='tele'?9:ai.mad?5:1.6)*(foe.parts.head>0?1:rnd()<.45?0:.6);ai.glow.emissiveIntensity+=(glow-ai.glow.emissiveIntensity)*(1-Math.exp(-14*d));
+  const dg=foe.act?.dodged;foe.rate=(.8+lvl*.05)*(foe.act?.m.arms?.some(s=>foe.parts['arm'+s]<.5)?.85:1);const lg=legs(foe);const turn=dg?0:ai.mode=='stun'?.5:foe.act&&foe.act.t>.3?.8:2.4;foe.yaw=wrap(foe.yaw+clampN(wrap(want-foe.yaw),-turn*d,turn*d));let f=0,s=0;const glow=(ai.mode=='stun'?rnd()<.5?0:3:ai.mode=='tele'?9:ai.mad?5:1.6)*(foe.parts.head>0?1:rnd()<.45?0:.6);ai.glow.emissiveIntensity+=(glow-ai.glow.emissiveIntensity)*(1-Math.exp(-14*d));
   if(foe.act){const a=foe.act;if(a.m.at&&a.t<a.m.at&&!dg)f=clampN((dist-4.35)/Math.max(.12,(a.m.at-a.t)/foe.rate),-2,8.5)}
+  else if(ai.mode=='stun'){if(ai.t<0){foe.idle=null;ai.mode='rest';ai.t=.25}}
   else if(ai.mode=='hurt'){if(ai.t<0||ai.taken>2.6){if(ai.taken>1.7){ai.mad=true;ai.taken=0;attack(.75)}else choose(.8)}}
   else if(ai.mode=='walk'){f=clampN((dist-5.4)*2,-2.5,4.2);if(dist<6.2)choose()}
   else if(ai.mode=='circle'){f=clampN((dist-5.8)*1.6,-3,3);s=ai.side*2.4;if(dist>9)ai.mode='walk';if(ai.t<0)attack()}
@@ -172,7 +179,7 @@ function think(d){const to=V3().copy(me.pos).sub(foe.pos),dist=to.setY(0).length
   else if(ai.mode=='rest'){f=dist<5?-1.4:0;if(ai.t<0)choose()}
   else if(ai.mode=='block'){f=dist<5?-1:.4;if(ai.t<0){foe.block=false;attack(.7)}}
   // sees your punch coming: sometimes gets its arms up in time, more often after taking a few
-  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&ai.mode!='hurt'&&ai.mode!='tele'&&foe.parts.head>0&&!(foe.dead('L')&&foe.dead('R'))){me.act.seen=true;if(rnd()<.12+lvl*.05+Math.min(.45,ai.taken*.13)){ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}
+  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&!['hurt','tele','stun'].includes(ai.mode)&&foe.parts.head>0&&!(foe.dead('L')&&foe.dead('R'))){me.act.seen=true;if(rnd()<.12+lvl*.05+Math.min(.45,ai.taken*.13)){ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}
   f*=lg;s*=lg;if(ai.mode!='block')foe.block=false;const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=1-Math.exp(-(foe.act?14:5)*d);foe.vel.x+=(f*n+s*c-foe.vel.x)*k;foe.vel.z+=(f*c-s*n-foe.vel.z)*k}
 // throw with whichever arm still works, now and then at your legs
 function strike(){if(foe.dead('L')&&foe.dead('R')){ai.mode='rest';ai.t=1.3;ai.left=0;return ram(foe,me)}if(foe.dead(ai.hand))ai.hand=ai.hand=='L'?'R':'L';const l=rnd()<.2;foe.low=l?1:0;foe.aim=l?-.45:0;foe.begin(ai.hand)}
@@ -380,7 +387,7 @@ function dash(){if(st.hot||me.dodge>0||me.job||!['fight','drop','down','won'].in
 /* ---------- one frame of the player ---------- */
 function drive(d){const job=me.job,held=me.held;me.dodge=Math.max(0,(me.dodge||0)-d);if(['dead','blind','lost'].includes(state)){me.block=false;me.vel.set(0,0,0);if(!view.seat){me.yaw=wrap(me.yaw+wrap(view.yaw-me.yaw)*.1);me.twist*=Math.exp(-3*d)}else me.twist*=Math.exp(-3*d);me.aim=0;return}
   inp.x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);inp.z=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);const on=['fight','drop','down','won'].includes(state);
-  me.block=on&&!!keys.shift&&(!me.act||!!me.act.m.jab)&&!job&&!held&&!(me.dead('L')&&me.dead('R'));cool(d);const lg=legs(me);me.rate=(st.hot?.7:1)*(me.act?.m.arms?.some(s=>me.parts['arm'+s]<.5)?.85:1);
+  me.block=on&&!!keys.shift&&(!me.act||!!me.act.m.jab)&&!job&&!held&&!(me.dead('L')&&me.dead('R'));if(keys.shift){if(me.openT>0){me.fresh=me.openT>=TIMED.rest;me.upT=me.openT=0}me.upT+=d}else me.openT=(me.openT||0)+d;cool(d);const lg=legs(me);me.rate=(st.hot?.7:1)*(me.act?.m.arms?.some(s=>me.parts['arm'+s]<.5)?.85:1);
   const to=V3().copy(foe.pos).sub(me.pos).setY(0),dist=to.length(),close=foe.height<1&&dist<11&&(state=='fight'||!!job&&job.k!='crush'),err=wrap(Math.atan2(to.x,to.z)-view.yaw);view.idle=(view.idle||0)+d;
   // gentle help keeping the enemy in front of you, stronger while punching
   if(close&&Math.abs(err)<1){const k=1-Math.exp(-(view.idle<.35||me.parts.head<=0&&!job?0:job?1.5:me.act?1.3:.22)*d);view.yaw=wrap(view.yaw+err*k);const tp=Math.atan2((job?(job.k=='rip'?5.5:5):6.2)-EYE,dist-(job?1:0));if(view.idle>.6&&(job||view.pitch>-.5))view.pitch+=(tp-view.pitch)*k*.5}
