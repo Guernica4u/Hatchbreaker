@@ -231,6 +231,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `armOdds(20)` | How often the arm grab wins, for every row of the odds table. Slow: about a minute |
 | `gripStat('L',me)` | How well the hands sit in the arm grab, and how deep they cut into the hull. `foe` instead of `me` turns it round |
 | `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
+| `await shoulderSheet('name')`, `await reachPair('name',.2)` | Your own shoulders during punches. The second one shows guard punches aimed high at full reach, with and without the shoulder mount |
 | `await tearSheet('name','L')` | Pictures of tearing the arm off, carrying it, the swing and the empty shoulder |
 | `errs` | Script errors. Should be `[]` |
 

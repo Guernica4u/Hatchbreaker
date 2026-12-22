@@ -97,9 +97,15 @@ async function load(){const m=await parse('glb'),p=await parse('pil');m.traverse
   me=new K.Mech(m,{guard:myGuard,block:myBlock,on:(...a)=>happen(me,...a)});foe=new K.Mech(m2,{dent:true,guard:{...GUARD,L:[1.72,-.85,1.0,0],R:[1.72,-.8,.85,0]},on:(...a)=>happen(foe,...a)});me.look=0;me.fade={};foe.fade={};S.add(me.g,foe.g);
   // you are inside this one: its body still casts a shadow but isn't drawn
   ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});for(const j of['torso','hatch_top','hatch_low','eye'])for(const o of me.skin[j]){own.push([o,o.material]);o.material=ghost}
-  {const m=new T.MeshStandardMaterial({color:'#4a4d4c',metalness:.7,roughness:.55});for(const[s,k]of[['L',1],['R',-1]])for(const[r,w,x]of[[.4,.05,-.1],[.27,.09,-.13],[.12,.13,-.16]]){const c=new T.Mesh(new T.CylinderGeometry(r,r,w,8).rotateZ(Math.PI/2),m);c.position.set(k*x,0,0);me.J['shoulder'+s].add(c)}}
+  // but its shoulder mounts are, so a raised arm hangs on something: the outer collar and cogs, cut out of the hull by position, and a bearing cover that closes the side facing you
+  S.updateMatrixWorld(true);{const inv=me.J.torso.matrixWorld.clone().invert(),p=V3();for(const o of me.skin.torso){const g=o.geometry,P=g.attributes.position,I=g.index,M=inv.clone().multiply(o.matrixWorld),ok=new Uint8Array(P.count),keep=[];for(let n=0;n<P.count;n++){p.fromBufferAttribute(P,n).applyMatrix4(M);ok[n]=Math.abs(p.x)>MOUNT.x&&Math.hypot(p.y-MOUNT.y-.14,p.z-MOUNT.z)<MOUNT.r}
+    for(let n=0;n<I.count;n+=3){const a=I.getX(n),b=I.getX(n+1),c=I.getX(n+2);if(ok[a]&&ok[b]&&ok[c])keep.push(a,b,c)}if(!keep.length)continue;const h=new T.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(keep);const m=new T.Mesh(h,own.find(q=>q[0]==o)[1]);o.add(m);flanks.push(m)}
+    const worn=canvasTex(512,512,(g,w)=>{g.fillStyle='#9a9c95';g.fillRect(0,0,w,w);for(let n=0;n<260;n++){const x=rnd(0,w),y=rnd(0,w),r=rnd(8,70),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${Math.random()<.3?'92,62,42':'38,40,38'},${rnd(.06,.3)})`);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}for(let n=0;n<240;n++){g.strokeStyle=Math.random()<.5?`rgba(215,212,200,${rnd(.1,.5)})`:`rgba(20,20,18,${rnd(.15,.5)})`;g.lineWidth=rnd(.5,2);const x=rnd(0,w),y=rnd(0,w),a=rnd(-.5,.5);g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*rnd(5,80),y+Math.sin(a)*rnd(5,80));g.stroke()}});
+    const mk=(color,metalness)=>new T.MeshStandardMaterial({color,metalness,roughness:.6,flatShading:true,map:worn}),plate=mk('#74786d',.35),dark=mk('#3c3e3c',.5);
+    for(const k of[1,-1]){const disc=(r,w,x,m,y=0,z=0,n=12)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r*1.06,w,n).rotateZ(k*Math.PI/2),m);c.position.set(k*x,MOUNT.y+y,MOUNT.z+z);me.J.torso.add(c);flanks.push(c)};
+      disc(.45,.05,.92,plate);disc(.33,.05,.89,dark);disc(.27,.06,.87,plate);disc(.12,.08,.83,dark,0,0,6);for(let n=0;n<8;n++){const a=n*Math.PI/4+.39;disc(.028,.04,.885,dark,Math.cos(a)*.39,Math.sin(a)*.39,6)}}}
   foe.J.torso.add(lamp);lamp.position.set(0,2.15,.35);const p2=p&&p.clone(true);pilot=makePilot(p);mine=makePilot(p2);S.add(pilot.root,mine.root);mine.J.p_head.traverse(o=>{if(o.isMesh)o.visible=false});foe.pilot=pilot;me.pilot=mine;place0();state='title';fx.warm?.(R,cam);R.compile(S,cam);$('go').disabled=false;$('go').textContent='Power on'}
-const own=[];let ghost=null;const inside=b=>{for(const[o,m]of own)o.material=b?ghost:m};
+const own=[],flanks=[],MOUNT={x:.93,y:1.88,z:-.05,r:.52};let ghost=null;const inside=b=>{for(const[o,m]of own)o.material=b?ghost:m;for(const m of flanks)m.visible=b};
 function place0(){me.pos.set(0,0,-7);me.yaw=view.yaw=0;me.idle=OFF;Object.assign(me.cur,K.clone(OFF));me.plant();foe.pos.set(0,0,3);foe.yaw=Math.PI;foe.height=400;foe.plant()}
 
 /* ---------- things the mechs do that make noise and dust ---------- */
@@ -504,6 +510,8 @@ function resize(){const w=innerWidth,h=innerHeight,z=R.getSize(new T.Vector2());
 function tick(rd){resize();if(state=='load')return;time+=rd;
   if(stop>0){stop-=rd;ts=.02}else{const g=slowT>0?slowTo:1;slowT-=rd;ts+=(g-ts)*(1-Math.exp(-22*rd));}const d=rd*ts;snd.slow(ts<.5?ts:1);
   for(let i=jobs.length;i--;)if((jobs[i].t-=d)<=0)jobs.splice(i,1)[0].f();
+  // in the hatch rip the arm goes overhead, out of view, and its mount would hang there alone
+  if(own[0]?.[0].material==ghost)for(const m of flanks)m.visible=me.job?.k!='rip';
   if(state=='title')view.pitch=-.2;
   if(state=='drop')dropIn(d);drive(d);if(state=='fight')think(d);else if(['dead','blind','lost'].includes(state))execute(d);else if(!foe.act){foe.vel.multiplyScalar(Math.exp(-6*d));if(state=='down'&&!foe.empty&&!me.job&&rnd()<d*3)fx.sparks(foe.J.torso.localToWorld(V3(rnd(-.8,.8),rnd(1,2.3),.8)),foe.facing(),.35,1)}
   actions(d);flexing(d);ramming(d);wounds(d);
