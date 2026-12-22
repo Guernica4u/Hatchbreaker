@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Palewoods: step 3, tear it off and swing it (branch `tear-arm`)
+- Nobody. Step 3 is finished by Palewoods on the branch `tear-arm`; start step 4 from there until it is merged
 
 ## Current task: better fighting
 
@@ -37,17 +37,21 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
   The enemy "clicks" at a speed that grows with the round. Grabbing costs heat, and a failed grab leaves you open for a moment, so it is a choice and not a habit.
 - **Where:** a new entry in `JOBS`. Read "Adding a move that touches the other mech" first. `JOBS` only run after the fight today; pause `think()` and punches for both while it lasts. `hit(side)` returns early during a job, so count the victim's clicks before that line.
 - **Done when:** the hand really closes round the arm, both machines strain and sway, nothing clips, and getting free throws the hands apart.
-- **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning breaks the arm for now: step 3 replaces that part, in the `j.tug>=1` branch. If their arm was already broken, winning only costs them some armour.
+- **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning tears the arm off (step 3). When the enemy wins against you, your arm only breaks for now: see the `step 4` comment in `JOBS.arm`.
 - **Odds measured** in round 1: healthy 0 of 16, damaged 15 of 24, broken 16 of 16; staggered: healthy 11 of 24, damaged 16 of 16, broken 16 of 16.
 - **Ready for step 4:** `beginArm(foe, me, 'L')` already works, clicks and prompt included. Nothing in the enemy brain starts it yet, and there is no bar that shows who is winning.
 - **Rough:** the forearms are thicker than a hand, so the fingers clamp over the top near the wrist and do not meet underneath. Not played by hand yet, and the sounds are reused ones.
 
-### [ ] Step 3. Tear it off, swing it once
+### [x] Step 3. Tear it off, swing it once
 
 - **Owner:** win the grab and the arm comes off. The mech we have now swings the torn arm once.
 - **Suggested:** the shoulder gives in two jerks, then goes. You hold the arm in your right hand. The next click is one huge swing with it, with a stagger, and the arm flies out of your hand. Dash, block or wait too long and you just drop it.
 - **Where:** `blowOff()` and `slab()` already turn a hatch door into a loose piece of steel; they only measure one joint, and an arm is several. `parts.armX` becomes 0. The outline should show the arm gone, not just broken. `dropAll()` and `home` put the hatch doors back between rounds; arms need the same.
 - **Done when:** the empty shoulder shows torn metal and cables, sparks and oil, not a clean hole, and the next round starts with both arms back.
+- **Built:** `tearOff()` puts a copy of the arm in the hand that grabbed it (left or right, not always right) and hides the real one: `v.gone.L/R`. `stump()` builds the ripped shoulder, `clubs()` carries the arm, `JOBS.club` is the swing, `letFly()` lets go, `regrow()` puts everything back between rounds. Numbers are in `SW`. The swing takes .2 armour, wears the hull and the eye, and staggers. Dash, block or 8 s of waiting drops the arm.
+- **Cheat to know about:** if you lose to an enemy with an arm missing, it gets the arm back while your screen is dead, because ripping your hatch and pulling you out need both hands.
+- **For step 4:** `tearOff`, `stump` and `regrow` take any mech. `clubs`, `JOBS.club` and `reel` still assume you are the one swinging.
+- **Rough:** just after the hit the flying arm may pass through the enemy's hull. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 4. They can do it to you
 

@@ -140,13 +140,13 @@ The code is dense, with long lines. Search for names rather than reading top to 
 
 A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), plus events such as `[.53,'hit','L',.8]`: at .53 s the left arm hits with strength .8. `mech.idle` replaces the guard pose while set, and `mech.ease` is how fast it settles.
 
-**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`) or the arm grab in a fight (`arm`). `mech.hands.L.w` above 0 means something else is steering that hand.
+**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
 **Punch contact.** The fist is stepped in small slices, tested against boxes (`BOX`, `LIMB`), then placed exactly on the real surface by a ray (`settle`). That is why hits look solid. `dent()` pushes the real vertices in; only the enemy is dentable.
 
-**Damage.** Armour is `st.hp` (you) and `ai.hp` (enemy), 1 to 0. Limbs are `mech.parts`, 1 to 0. Under .5 is "damaged": weaker and slower. 0 is "broken": `wreck()` runs once.
+**Damage.** Armour is `st.hp` (you) and `ai.hp` (enemy), 1 to 0. Limbs are `mech.parts`, 1 to 0. Under .5 is "damaged": weaker and slower. 0 is "broken": `wreck()` runs once. A torn-off arm is 0 and also `mech.gone.L` or `.R`.
 
 **Heat.** `st.heat`, 0 to 1. Punch .11, two-handed smash .2, guard punch .045, dash .27, ram .16. At 1 you overheat until it falls under .25: no dash, weak punches. Cools after .85 s without use. Only you have heat today; the enemy does not.
 
@@ -231,6 +231,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `armOdds(20)` | How often the arm grab wins, for every row of the odds table. Slow: about a minute |
 | `gripStat('L',me)` | How well the hands sit in the arm grab, and how deep they cut into the hull. `foe` instead of `me` turns it round |
 | `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
+| `await tearSheet('name','L')` | Pictures of tearing the arm off, carrying it, the swing and the empty shoulder |
 | `errs` | Script errors. Should be `[]` |
 
 Pictures land in `shots/`, which git ignores.
