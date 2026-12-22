@@ -23,21 +23,23 @@ python tools/serve.py     # test server on http://127.0.0.1:8137/game.html
 | `viewer.src.html` | The full-strength attack animations live here (`MOVES`, `GUARD`, `BLOCK`); the build copies them into the game. Guard punches are in `game_mech.js` |
 | `game_hud.js` | Cockpit display: boot-up, armour, heat, mech outline, damage glitches |
 | `game_fx.js` / `game_sound.js` | Sparks, dust, oil, smoke / all sound, made in code, no audio files |
-| `mech_blend.py`, `mech_parts.py`, `mech_look.py`, `mech_output.py` | The mech model, written as a Blender 5.2 script. Shapes are in `mech_parts.py` |
+| `mech_blend.py`, `mech_parts.py`, `mech_look.py`, `mech_output.py` | The mech model, written as a Blender 5.2 script. Shapes are in `mech_parts.py`, the inside of the cockpit in `mech_cockpit.py` |
 | `pilot_blend.py` | The enemy pilot model |
 | `mech.glb`, `pilot.glb` | What Blender exports and the game uses |
 | `models/lowpoly_m.glb` | The plain body the pilot is built on |
 
 Never edit `game.html` or `viewer.html` by hand; they are built.
 
-Rebuild the mech model (a graphics card helps; it took about half a minute on ours):
+Rebuild the mech model (a graphics card helps; it took about a minute and a half on ours):
 
 ```
 blender -b --factory-startup --python mech_blend.py -- final
 node build_game.js
 ```
 
-Use `-- preview` for quick pictures only; set `MECH_OUT` to a folder for them.
+Use `-- preview` for quick pictures only, or `-- pit` for just the open cockpit; set `MECH_OUT` to a folder for them.
+
+If the outside shape of the mech changes, run `python tools/outline.py` and paste the line it prints over `const BODY=` in `game_hud.js`, so the damage outline still matches.
 
 ## How things fit together
 
@@ -50,7 +52,7 @@ Use `-- preview` for quick pictures only; set `MECH_OUT` to a folder for them.
 
 ## Test helpers
 
-With the test server running, load `/tools/dev.js` into the page with a script tag. Then in the console: `bot2(1,.6)` fights a round by itself and reports, `ripSheet(true,'name')` and `limbSheet('name')` and `pitShot('name')` save picture sheets into `shots/`, `hits(me,8,-.2,0)` shows where punches land, `errs` lists errors. They step the game faster than real time, so also play it for feel.
+With the test server running, load `/tools/dev.js` into the page with a script tag. Then in the console: `bot2(1,.6)` fights a round by itself and reports, `ripSheet(true,'name')` and `limbSheet('name')` and `pitShot('name')` save picture sheets into `shots/`, `grabSheet(true,'name')` does the pilot grab and also says how many metres each arm sinks into the wreck, `hits(me,8,-.2,0)` shows where punches land, `errs` lists errors. They step the game faster than real time, so also play it for feel.
 
 ## What the owner wants
 

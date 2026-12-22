@@ -118,7 +118,7 @@ box('frame', (.92, .36, .1), (0, -.6, 4.27), bevel=.015); box('primer', (.7, .22
 ln = len(PARTS)
 for k in range(4):
     W.plate('primer', k, 5, (.06, .94), (.05, .95), .018, .008, bolts=1)
-    if k in (1, 2): W.plate('frame', k, 5, (.14, .5), (.18, .82), .03, .008); W.plate('glow', k, 5, (.56, .84), (.46, .5), .024, .002, bevel=0)
+    if k in (1, 2): W.plate('frame', k, 5, (.14, .5), (.18, .82), .03, .008)
 mirror_from(ln, same)
 roof0 = eng0 = len(PARTS)
 # engine pack
@@ -134,14 +134,7 @@ for s in (-1, 1):
 rod('steel', (-.32, 1.5, 4.55), (.32, 1.5, 4.55), .12, seg=16, bevel=.03)
 for x in (-.18, .18): ring('frame', (x, 1.5, 4.55), (1, 0, 0), .132, .11, .05, 16)
 lift(eng0, .28)
-seat0 = len(PARTS)
-box('canvas', (.52, .14, .85), (0, .3, 5.2), (-10, 0, 0), .05); box('canvas', (.52, .5, .13), (0, .02, 4.78), (5, 0, 0), .05); box('canvas', (.3, .1, .22), (0, .36, 5.72), (-10, 0, 0), .04); box('frame', (.4, .4, .5), (0, .1, 4.48), bevel=.03)
-for s in (-1, 1):
-    box('frame', (.22, .7, .3), (s * .56, -.2, 4.98), (0, s * -8, 0), .02); box('rubber', (.1, .1, .14), (s * .5, -.42, 5.18), (10, 0, 0), .02); rod('steel', (s * .5, -.42, 5.15), (s * .5, -.46, 5.34), .02)
-    for k in range(3): box('glow', (.08, .05, .02), (s * .6, -.35 + k * .16, 5.135), (0, s * -8, 0), 0)
-    rod('steel', (s * .5, -.55, 5.95), (s * .5, .4, 6.0), .025)
-
-bulk(seat0, 0, 0, .84, 1)
+exec(compile(open(os.path.join(HERE, 'mech_cockpit.py')).read(), 'mech_cockpit.py', 'exec'))
 # ===== hood: hollow, slopes back from a heavy brow; carries the eye =====
 joint('hatch_top', (0, .4, 6.6), 'torso')
 hood = Loft('paint', [rbox(.24, -.1, .3, 6.62, .06), rbox(.38, -.76, .34, 5.92, .08), rbox(.54, -1.0, .4, 5.9, .12), rbox(.56, -1.06, .42, 6.06, .12), rbox(.5, -.84, .42, 6.32, .13), rbox(.39, -.4, .44, 6.7, .11), rbox(.35, -.24, .42, 6.78, .1)], .014)

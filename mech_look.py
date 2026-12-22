@@ -7,7 +7,7 @@ def lin(h):
 #            colour    rough metal wear  bare metal under the paint
 SPEC = dict(paint=(0x50544a, .66, .0, 1, 0x9a9a94), sand=(0x80745b, .72, .0, 1, 0x77756e), primer=(0x3b3f3c, .74, .0, .8, 0x7c7e7b), oxide=(0x9a4a26, .68, .0, 1, 0x7a766e),
             frame=(0x2a2d2e, .58, .55, .5, 0x74797b), steel=(0x6c7071, .42, .85, .5, 0xa3a7a6), rubber=(0x191a1a, .85, 0, 0, 0),
-            canvas=(0x5c513d, .95, 0, 0, 0), ink=(0x1d2222, .8, 0, 0, 0))
+            canvas=(0x5c513d, .95, 0, 0, 0), ink=(0x1d2222, .8, 0, 0, 0), pad=(0x2d2b28, .92, 0, 0, 0))
 def make_materials():
     out = {}
     for name, (c, ro, me, wear, under) in SPEC.items():
@@ -89,7 +89,7 @@ def make_materials():
         if isinstance(metal, (int, float)): metal = mul(op('SUBTRACT', 1.0, soil), float(metal))
         else: metal = mul(metal, op('SUBTRACT', 1.0, soil))
         L(op('ADD', metal, 0.0, True), b.inputs['Metallic'])
-    for name, c, s in (('glow', 0xff8a1e, 5), ('lamp', 0xffe3b0, 7), ('glass', 0x0a0d0e, 0)):
+    for name, c, s in (('glow', 0xff8a1e, 5), ('lamp', 0xffe3b0, 7), ('glass', 0x0a0d0e, 0), ('scr', 0x6fe39a, 2.4), ('amb', 0xffa53a, 2.6)):
         m = out[name] = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
         b.inputs['Base Color'].default_value = lin(c); b.inputs['Emission Color'].default_value = lin(c); b.inputs['Emission Strength'].default_value = s
         if name == 'glass': b.inputs['Roughness'].default_value = .12

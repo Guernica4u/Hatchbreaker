@@ -92,8 +92,8 @@ metalnessFactor=mix(metalnessFactor,.6,dChip*.6);roughnessFactor=clamp(roughness
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float dF=1./(1.+pow(length(fwidth(vDP))*170.,2.));float h=d1.r*.9-d1.g*.7-dChip*.8;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)*.0035*dF);}`)};m.needsUpdate=true}
 async function load(){const m=await parse('glb'),p=await parse('pil');m.traverse(o=>{if(o.isMesh&&o.material.map)o.material.map.anisotropy=8});const m2=m.clone(true),mats=new Map();
-  m2.traverse(o=>{if(!o.isMesh)return;let c=mats.get(o.material);if(!c){c=o.material.clone();mats.set(o.material,c);if(c.name.startsWith('mech'))c.color.set('#c98f74');if(c.name.startsWith('glow')){c.color.set('#200400');c.emissive=new T.Color('#ff3512');ai.glow=c}}o.material=c});
-  const seen=new Set();for(const q of[m,m2])q.traverse(o=>{if(o.isMesh&&o.material.name.startsWith('mech')&&!seen.has(o.material)){seen.add(o.material);detail(o.material)}});
+  m2.traverse(o=>{if(!o.isMesh)return;let c=mats.get(o.material);if(!c){c=o.material.clone();mats.set(o.material,c);if(c.name.startsWith('mech'))c.color.set(c.name=='mech_pit'?'#e6d6c8':'#c98f74');if(c.name.startsWith('glow')){c.color.set('#200400');c.emissive=new T.Color('#ff3512');ai.glow=c}}o.material=c});
+  const seen=new Set();for(const q of[m,m2])q.traverse(o=>{if(o.isMesh&&/^(scr|amb)/.test(o.material.name))o.material.emissiveIntensity=.85;if(o.isMesh&&o.material.name.startsWith('mech')&&!seen.has(o.material)){seen.add(o.material);detail(o.material)}});
   me=new K.Mech(m,{guard:myGuard,block:myBlock,on:(...a)=>happen(me,...a)});foe=new K.Mech(m2,{dent:true,guard:{...GUARD,L:[1.72,-.85,1.0,0],R:[1.72,-.8,.85,0]},on:(...a)=>happen(foe,...a)});me.look=0;S.add(me.g,foe.g);
   // you are inside this one: its body still casts a shadow but isn't drawn
   ghost=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});for(const j of['torso','hatch_top','hatch_low','eye'])for(const o of me.skin[j]){own.push([o,o.material]);o.material=ghost}
@@ -213,7 +213,7 @@ function makePilot(src){const J={},root=new T.Group();if(src){root.add(src);src.
         const up=V3(0,1,0).applyQuaternion(root.quaternion),flat=up.clone().setY(0);if(flat.lengthSq()<.01)flat.set(1,0,0);root.quaternion.premultiply(new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(up,flat.normalize()),1-Math.exp(-9*d)));if(F.n&&F.v.lengthSq()<.002)P.loose=null}}};return P}
 
 /* ---------- hatch, pilot, crush: ordinary moves any mech can do to another. Nothing here takes your camera or your feet ---------- */
-const lamp=new T.PointLight('#ffb67c',0,3.2,1.6);
+const lamp=new T.PointLight('#ffd6ac',0,3.2,1.6);
 let follow=null;const free=[],aimYaw=a=>a==me?view.yaw:a.yaw,rightOf=a=>{const y=aimYaw(a);return V3(-Math.cos(y),0,Math.sin(y))},fwdOf=a=>{const y=aimYaw(a);return V3(Math.sin(y),0,Math.cos(y))},LEFT=V3(1,0,0);
 const bearing=()=>-wrap(Math.atan2(foe.pos.x-me.pos.x,foe.pos.z-me.pos.z)-view.yaw),near=(r,a=.85)=>me.pos.distanceTo(foe.pos)<r&&Math.abs(bearing())<a;
 let GRIP=.54;const want={f:0,e:0},settled=()=>!foe.act||foe.act.t>1,canRip=()=>state=='down'&&settled()&&!foe.open&&!me.job&&near(7.5),canGrab=()=>state=='down'&&foe.open&&!foe.empty&&!me.job&&!me.held&&near(6.2);
@@ -222,7 +222,7 @@ function begin(a,k,v){a.job={k,v,t:0,done:new Set()};a.act=null;a.queue.length=0
 // aim = where the fingers point, also in the mech's own frame. Without it the hand follows the forearm
 function reach(a,s,p,w,len=.8,pole,palm,aim){const H=a.hands[s],sh=a.w('shoulder'+s),dir=aim?aim.clone().normalize().applyAxisAngle(UP,a.yaw):p.clone().sub(sh).normalize();H.aim=aim||null;H.p.copy(p).addScaledVector(dir,-len);H.w=w;H.pole=(pole||V3(s=='L'?1.15:-1.15,-1,-.45)).normalize();H.palm=palm||null}
 const bump=(a,k,r,p)=>{if(a==me){shake(k);if(r)kick(r,p)}else shake(k*(state=='blind'?1.1:.3))};
-const RIP=3.5,POP=2.72,gap=j=>j.v.kneel?(j.k=='rip'?3.6:3.4):(j.k=='rip'?3.8:3.7);
+const RIP=3.5,POP=2.72,gap=j=>(j.v.kneel?(j.k=='rip'?3.6:5.1):(j.k=='rip'?3.8:4.6))+(j.k=='grab'?.8*smooth(.86,1.4,j.t):0);
 // one long pull made of heaves; f is how hard you are straining right now
 const heaves=(t,B)=>{let o=0,f=0;for(const[a,g]of B){o+=g*smooth(a,a+.17,t);const x=t-a;if(x>-.07&&x<.24)f=Math.max(f,Math.sin((x+.07)/.31*Math.PI))}return[o,f]};
 const H1=[.42,.64,.86,1.08].map(a=>[a,.045]),H2=[1.62,1.81,1.99,2.16,2.32,2.47,2.6].map((a,i)=>[a,.045+i*.012]);
@@ -243,6 +243,8 @@ function slab(o,d){const Q=o.o.quaternion,ax=[V3(1,0,0),V3(0,1,0),V3(0,0,1)].map
   // once it has landed it tips over and comes to rest on its flat side
   if(o.down){o.w.multiplyScalar(Math.exp(-7*d));const a=ax[o.thin],up=a.y<0?a.negate():a,x=up.clone().cross(UP),g=up.angleTo(UP);if(g>.004){o.tip=Math.min(6,(o.tip||0)+9*d);Q.premultiply(new T.Quaternion().setFromAxisAngle(x.normalize(),Math.min(g,o.tip*d*(.35+g))))}else rest=Math.hypot(o.v.x,o.v.z)<.05&&o.v.y<=0}
   o.o.position.copy(o.q).sub(o.c.clone().multiply(o.o.scale).applyQuaternion(Q));return rest}
+// where the left hand braces the wreck while the right one goes in: palm on the front of its right shoulder, fingers hooked over the top
+const HOLD={p:V3(-.8,2.5,1.1),pole:V3(1.3,-1.2,-.2),palm:V3(0,-.45,1),aim:V3(-.05,.85,.5)};
 const JOBS={
   // haul the wreck upright by its hatch: both hands dig into the seam, the right one comes over the top and hauls the top door up,
   // the left one comes from below and hauls the bottom door down. The arms stay out wide so you can see the doors go.
@@ -281,14 +283,24 @@ const JOBS={
       reach(a,'L',j.lp[0].clone().add(j.fix[0]).addScaledVector(r,-2.1*u).addScaledVector(UP,-1.3*u).addScaledVector(bk,1.1*u),w,.86,HL[3],HL[4],HL[5]);a.grip.L=a.grip.R=t<POP+.05?.7:t<POP+.5?.08:.7}
     return RIP},
   // open hand up beside the opening, straight in past the edge, fingers shut round the body one after another, a squeeze, then out
-  grab(j,t,d,once,a,v){const P=v.pilot,G=a==me?myGuard:a.guard,r=rightOf(a),fc=v.facing();
-    if(!a.held){const c=P.J.p_root.getWorldPosition(V3()).addScaledVector(UP,.1);j.seat=c.clone();const w=smooth(0,.26,t),into=smooth(.24,.5,t),shut=smooth(.52,.7,t),F=j.fix??=V3();if(into>.2)F.addScaledVector(c.clone().addScaledVector(fc,1.05*(1-into)).sub(palmAt(a)),Math.min(1,14*d)).clampLength(0,1.3);j.lean=clampN((j.lean||0)+(into>.5?clampN(palmAt(a).sub(c).dot(fc)-.05,-.2,1)*d*7:0),0,a==me?1:.4);
-      reach(a,'R',c.add(F).addScaledVector(r,.2+.1*(1-into)).addScaledVector(fc,1.05*(1-into)).addScaledVector(UP,(a==me?.2:-.5)*(1-into)),w,.74,V3(-1.2,-.5,-.2),V3(1,-.12,0));
-      a.grip.R=.02+GRIP*shut;a.fan.R=.34*Math.sin(shut*Math.PI);
-      a.idle={...G,pel:[.05,-.95-.15*into,.1+.42*into],prot:[3,0,0],tor:[8+12*into,0,5+9*into]};a.ease=9;if(v.kneel){a.idle.pel=[.05,-1.35-.3*into,.3+.42*into];a.idle.tor[0]=13+13*into}a.idle.pel[2]+=.55*j.lean;a.idle.tor[0]+=12*j.lean}
-    once(.3,()=>snd.swing(.5,.3));
-    once(.7,()=>{a.held=P;v.empty=true;j.from=j.seat.clone().add(j.fix);a.fan.R=0;S.attach(P.root);P.mode='held';P.sat=P.root.position.clone();P.satQ=P.root.quaternion.clone();P.settle=1;snd.grab(.6);snd.struggle();bump(a,.24,[-7,0,0],[0,0,-1.2]);fx.chunks(j.seat,fc,.35);if(v==foe){ai.glow.emissiveIntensity=0;snd.scream(1.1)}else view.trauma=.6;v.idle={...v.pose,tor:[v.pose.tor[0]*.5+8,4,5]};v.ease=1.6;a.idle=null;a.ease=5;if(a==me)follow=()=>P.J.p_chest.getWorldPosition(V3()).setY(a.pos.y+6.3)});
-    if(a.held)hold(a,d,smooth(.84,1.36,t),j.from);return 1.38},
+  grab(j,t,d,once,a,v){const P=v.pilot,G=a==me?myGuard:a.guard,T_=v.J.torso,r=rightOf(a),own=q=>q.applyAxisAngle(UP,-a.yaw),IN=v.kneel?.38:.3;
+    // the way in and out: straight along the open hull, from arm's length (see gap), so nothing scrapes the walls. IN = how far short of the seat the palm stops
+    const ax=T_.localToWorld(V3(0,0,1)).sub(T_.getWorldPosition(V3()));ax.y=clampN(ax.y,-.3,.3);ax.normalize();const aim=own(ax.clone().negate().addScaledVector(r,.25).normalize());j.ax=ax;
+    // left hand first: it comes up against the wreck's shoulder, hooks on and holds it upright until he is out
+    const on=smooth(0,.24,t),off=smooth(1.2,1.5,t),lift=smooth(.2,.42,t),pull=smooth(.84,1.08,t);{const p=T_.localToWorld(HOLD.p.clone().setZ(v.kneel?1.3:1.1)),F=j.fixL??=V3();if(on>.8&&off<=0)F.addScaledVector(p.clone().sub(a.J.wristL.localToWorld(V3(0,-.62,0))),Math.min(1,10*d)).clampLength(0,.9);
+      reach(a,'L',p.addScaledVector(F,1-off).addScaledVector(UP,-.35*(1-on)-.2*off).addScaledVector(r,-.5*off).addScaledVector(ax,.8*(1-on)+.9*off),Math.min(on*1.4,1)*(1-smooth(1.42,1.62,t)),.62,HOLD.pole,HOLD.palm,HOLD.aim);a.grip.L=t<.18?.02:.02+.4*smooth(.18,.32,t)*(1-off)}
+    if(t<1.2){v.idle??={...v.pose};v.ease=7;v.idle.prot=[0,0,0];v.idle.tor=[-4*lift+5*Math.sin(pull*Math.PI),2.5*Math.sin(pull*Math.PI),0]}
+    if(!a.held){const c=P.J.p_root.getWorldPosition(V3()).addScaledVector(UP,.12);j.seat=c.clone();const w=smooth(.04,.3,t),into=smooth(.38,.64,t),shut=smooth(.64,.82,t),F=j.fix??=V3(),D=IN+1.25*(1-into);if(w>.6)F.addScaledVector(c.clone().addScaledVector(ax,D).sub(palmAt(a)),Math.min(1,20*d)).clampLength(0,1.3);j.lean=clampN((j.lean||0)+(into>.5?clampN(palmAt(a).sub(c).dot(ax)-IN-.05,-.2,1)*d*7:0),0,a==me?1:.4);
+      reach(a,'R',c.add(F).addScaledVector(ax,D+.25*(1-w)).addScaledVector(r,.3*(1-w)).addScaledVector(UP,-.25*(1-w)),w,.74,V3(-1.2,-.45,-.3),V3(1,-.12,0),aim);
+      a.grip.R=.02+.26*smooth(.2,.5,t)+(GRIP-.26)*shut;a.fan.R=.34*Math.sin(shut*Math.PI);
+      a.idle={...G,pel:[.05,-.95-.15*into,.1+.1*into],prot:[3,0,0],tor:[8+12*into,0,3+9*into]};a.ease=9;if(v.kneel){a.idle.pel=[.05,-1.35-.3*into,.3+.1*into];a.idle.tor[0]=13+13*into}a.idle.pel[2]+=.55*j.lean;a.idle.pel[0]=.5*smooth(.05,.4,t);a.idle.tor[0]+=12*j.lean}
+    once(.05,()=>snd.swing(.4,-.3));once(.22,()=>{const p=a.J.wristL.localToWorld(V3(0,-.62,0));snd.hit(.7,'arm',pan(p));fx.sparks(p,UP,.35,.6);bump(a,.1,[-3,-3,0])});once(.4,()=>snd.swing(.5,.3));
+    once(.82,()=>{a.held=P;v.empty=true;j.from=j.seat.clone().add(j.fix);a.fan.R=0;S.attach(P.root);P.mode='held';P.sat=P.root.position.clone();P.satQ=P.root.quaternion.clone();P.settle=1;snd.grab(.6);snd.struggle();bump(a,.24,[-7,0,0],[0,0,-1.2]);fx.chunks(j.seat,ax,.35);if(v==foe){ai.glow.emissiveIntensity=0;snd.scream(1.1)}else view.trauma=.6;a.idle=null;a.ease=5;if(a==me)follow=()=>P.J.p_chest.getWorldPosition(V3()).setY(a.pos.y+6.3)});
+    // straight back out, and only then up in front of the glass
+    if(a.held){const o=smooth(.86,1.16,t),u=smooth(1.08,1.56,t),out=j.from.clone().addScaledVector(j.ax,1.75*o),p=grasp(a).lerp(out,1-u),sh=a.w('shoulderR'),q=p.clone().sub(sh).normalize();own(q);
+      reach(a,'R',p.addScaledVector(r,.2*u),1,.74,V3(-1.15,-.55,-.2),V3(1,-.12*(1-u),0),aim.clone().lerp(q,u));a.grip.R=GRIP+.03*Math.sin(time*4.6+2.6)}
+    // nothing holds the wreck any more: it slumps
+    once(1.24,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]*.5+10,4,6]};v.ease=2.2;snd.debris(.25)});return 1.62},
   // close the fist, then swing the arm out and let go: thrown clear, out of the way
   crush(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const u=smooth(.42,.6,t),q=smooth(.6,.78,t),G=a==me?myGuard:a.guard;
     if(t<.42)hold(a,d,1);a.grip.R=t<.09?GRIP+t*2:t<.74?.8:.05;if(t<.09)view.trauma=Math.max(view.trauma,.15);

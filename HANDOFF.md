@@ -11,14 +11,17 @@ Last updated: 2026-12-22
 - **Heat**: punches and dashes share one meter. Full = no dash and weak punches until it cools. Ripping a hatch clears it
 - **Limb damage** on both mechs: a dead arm hangs and can't punch or block, a dead leg drags, a dead eye loses track, a wrecked hull lets go of its hatch sooner. Lose both arms and you can only ram. Punches land where you look: arms, legs, eye. You get half back between rounds
 
+- **Cockpit interior**: seat shell, screens and gear stacked beside the shoulders, stick consoles, foot cradles, overhead rack
+- **Pilot grab**: the left hand hooks onto the wreck's shoulder and holds it up, the right goes straight in and out. The grab starts from arm's length (`gap`), which is what keeps the forearm from cutting through the hull
+- **Heat gauge** (top right) and a **mech outline** traced from the real model, one shape per part
+
 ## Being worked on right now
 
-Please leave these alone until they are ticked off here:
+Nothing. Write here what you pick up.
 
-- [ ] Cockpit interior: snug, built around the pilot, full of controls
-- [ ] Pilot grab: the left hand holds the wreck up while the right goes in, no clipping
-- [ ] Better looking heat meter
-- [ ] Mech outline that has one shape per body part and matches the real mech. Maybe it replaces the armour bar
+## Waiting for the owner to decide
+
+- Whether the armour bar goes away and the mech outline does its job
 
 ## Next
 

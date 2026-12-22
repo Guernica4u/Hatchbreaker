@@ -19,6 +19,7 @@ for dev in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
             for d in pr.devices: d.use = d.type == dev
             cy.device = 'GPU'; print('MECH device', dev); break
     except TypeError: pass
+PLAIN = ('glow', 'lamp', 'glass', 'scr', 'amb')
 OUT = os.environ.get('MECH_OUT', HERE)
 def studio():
     w = SC.world or bpy.data.worlds.new('w'); SC.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.55, .62, .66, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .55
@@ -40,6 +41,11 @@ def plant():
         if low('ankle.R') < low('ankle.L'): a = k
         else: b = k
     JOINTS['root'][0].location.z -= min(low('ankle.L'), low('ankle.R')); print('MECH stance', round(k, 1))
+if mode == 'pit':                      # quick look at the open cockpit; PIT=a, b or c for one angle
+    cam = studio(); cam.data.lens = 50
+    for o in MESHES: o.hide_render = o.parent.name.startswith(('hatch', 'eye', 'finger', 'thumb'))
+    for n, az, el, d in (('pit_a', 0, 8, 4.2), ('pit_b', -32, 18, 3.8), ('pit_c', 28, 22, 3.4)):
+        if os.environ.get('PIT', n[-1]) == n[-1]: shot(cam, n, az, el, d, at=(0, -.2, 6.35), res=(760, 860), spp=24)
 if mode == 'preview':
     cam = studio()
     for n, az in (('p_front', 0), ('p_side', 55), ('p_back', 155)) if not os.environ.get('CLOSE') else (): shot(cam, n, az, 6, 18.5, res=(620, 760), spp=24)
@@ -71,7 +77,7 @@ if mode == 'final':
         with bpy.context.temp_override(active_object=dup[0], object=dup[0], selected_editable_objects=dup, selected_objects=dup): bpy.ops.object.join()
         BK[g] = dup[0]
     print('MECH merged', round(time.time() - T0), flush=True)
-    size = 4096; paints = [m for k, m in MAT.items() if k not in ('glow', 'lamp', 'glass')]; imgs = {}
+    size = 4096; paints = [m for k, m in MAT.items() if k not in PLAIN]; imgs = {}
     SC.render.bake.margin = 6; SC.render.bake.use_clear = False; cy.use_denoising = False
     for m in MAT.values(): tex = m.node_tree.nodes.new('ShaderNodeTexImage'); tex.name = 'BAKE'; m.node_tree.nodes.active = tex
     for kind, spp in (('color', 12), ('orm', 6)):
@@ -102,12 +108,13 @@ if mode == 'final':
         g = PAINT[k] = bpy.data.materials.new('mech_' + k); g.use_nodes = True; nt = g.node_tree; b = nt.nodes['Principled BSDF']
         a = nt.nodes.new('ShaderNodeTexImage'); a.image = imgs[k, 'color']; nt.links.new(a.outputs[0], b.inputs['Base Color'])
         r = nt.nodes.new('ShaderNodeTexImage'); r.image = imgs[k, 'orm']; sp = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(r.outputs[0], sp.inputs[0]); nt.links.new(sp.outputs[1], b.inputs['Roughness']); nt.links.new(sp.outputs[2], b.inputs['Metallic'])
+    pit = PAINT['body'].copy(); pit.name = 'mech_pit'
     plain = {}
-    for k in ('glow', 'lamp', 'glass'):
+    for k in PLAIN:
         m = plain[MAT[k].name] = bpy.data.materials.new(k + '_'); m.use_nodes = True; q = m.node_tree.nodes['Principled BSDF']; o = MAT[k].node_tree.nodes['Principled BSDF']
         for s in ('Base Color', 'Emission Color', 'Emission Strength', 'Roughness'): q.inputs[s].default_value = o.inputs[s].default_value
     for o in MESHES:
-        g = PAINT['arms' if o in SETS['arms'] else 'body']; me = o.data; old = [m.name for m in me.materials]; new = [plain.get(n, g) for n in old]; uniq = list(dict.fromkeys(new)); idx = [uniq.index(n) for n in new]; mi = [idx[p.material_index] for p in me.polygons]
+        g = PAINT['arms' if o in SETS['arms'] else 'body']; me = o.data; old = [m.name for m in me.materials]; new = [pit if n.startswith('pit_') else plain.get(n, g) for n in old]; uniq = list(dict.fromkeys(new)); idx = [uniq.index(n) for n in new]; mi = [idx[p.material_index] for p in me.polygons]
         me.materials.clear()
         for m in uniq: me.materials.append(m)
         me.polygons.foreach_set('material_index', mi); me.attributes.remove(me.attributes['wpos'])

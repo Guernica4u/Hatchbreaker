@@ -235,7 +235,7 @@ def skin(mat, prof, x0, x1, t, gap=.012, flare=0, sub=None):
             for g0, g1 in ((x0 + w * .07, m - .008), (m + .008, x1 - w * .07)): slab(RND.choice((mat, mat, mat, mat, 'primer', 'sand')), q(g0, g1, f0, f1, t), n, RND.choice((.01, .018, .026)), .008, .003)
         bolts([a.lerp(b, f) + V((x, 0, 0)) + n * t for f in (.06, .94) for x in (x0 + .03, x1 - .03)], n, .011)
 
-from mech_look import make_materials
+from mech_look import make_materials, SPEC
 MAT = make_materials()
 exec(compile(open(os.path.join(HERE, 'mech_parts.py')).read(), 'mech_parts.py', 'exec'))
 

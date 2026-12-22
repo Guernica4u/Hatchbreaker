@@ -33,6 +33,7 @@ const radial=(stops,s=256)=>{const c=canvas(s,s),x=c.getContext('2d'),q=x.create
 const linear=(stops,w=256,h=1)=>{const c=canvas(w,h),x=c.getContext('2d'),q=x.createLinearGradient(0,0,w>h?w:0,w>h?0:h);stops.forEach(([o,k])=>q.addColorStop(o,k));x.fillStyle=q;x.fillRect(0,0,w,h);return c};
 const GLOW=radial([[0,'rgba(255,214,160,1)'],[.12,'rgba(255,176,102,.62)'],[.4,'rgba(224,102,47,.17)'],[1,'rgba(224,102,47,0)']]);
 const BLOOM=radial([[0,'rgba(255,248,234,1)'],[.5,'rgba(255,238,212,.94)'],[1,'rgba(255,205,150,.75)']]);
+const PUFF=radial([[0,'rgba(236,228,214,.9)'],[.5,'rgba(226,216,200,.4)'],[1,'rgba(226,216,200,0)']],64);
 const FOCUS=radial([[0,'rgba(6,5,4,0)'],[.35,'rgba(6,5,4,.28)'],[.72,'rgba(6,5,4,.9)'],[1,'rgba(6,5,4,1)']]);
 const EDGE=linear([[0,'rgba(236,92,34,.95)'],[.12,'rgba(224,88,34,.6)'],[.45,'rgba(190,60,22,.16)'],[1,'rgba(160,40,14,0)']]);
 const EDGEV=linear([[0,'rgba(236,92,34,.8)'],[.3,'rgba(200,70,26,.25)'],[1,'rgba(160,40,14,0)']],1,128);
@@ -188,18 +189,36 @@ const ownBlock=(a,r)=>{const w=300*u,h=17*u,low=warnOn||S.hp<.25,c=low?RUST:INK,
   text('ARMOUR',0,-26*u,16*u,c,a*r*bl,'left',700,.1);if(low)text('CRITICAL',74*u,-26*u,16*u,RUST,a*r*(sin(T*9)>-.2?1:.25),'left',700,.1);
   chip(own,clamp(S.hp),0,-20*u,w,h,12,8*u,false,1);cells(own,own.v,0,-20*u,w,h,12,8*u,c,a*bl,false,r);
   line(-11*u,-40*u,-11*u,-40*u+58*u*out(r),c,2*u,.7*a);};
-// little outline of a machine: white where it is whole, turning red as it wears, hollow and blinking where it is gone
-const BODY={torso:[[-13,-80,13,-80,20,-72,18,-52,10,-41,-10,-41,-18,-52,-20,-72],[-9,-38,9,-38,7,-31,-7,-31]],head:[[-8,-91,8,-91,11,-83,-11,-83]],arm:[[23,-82,34,-79,37,-64,24,-61],[26,-58,37,-58,40,-35,28,-35],[29,-32,39,-32,38,-24,30,-24]],leg:[[4,-28,15,-34,19,-13,9,-11],[8,-8,21,-10,23,11,10,11],[7,14,25,14,28,19,6,19]]};
+// the mech itself, traced from the model by tools/outline.py: one shape per part that can break, feet at 0, 100 tall, its own left at +x.
+// Pale where it is whole, burning through to red as it wears, hollow and blinking where it is gone
+const BODY={torso:[-10.7,-98,-9.2,-98,-7.9,-96.3,-9,-89,-7.6,-80.4,7.5,-80.4,8.9,-89,7.8,-96.3,9,-98,10.6,-98,12.9,-92.9,13.6,-79,11,-77.7,11.3,-67.7,11,-66,9.6,-65.8,11,-60.9,9.3,-60.5,8.8,-61.6,7.6,-61.6,7.3,-60.3,5.4,-59.7,5.5,-57.2,3.8,-55.8,3.8,-53.7,2.8,-53.4,3.1,-46.9,1.7,-43.2,-2.3,-43.8,-3.2,-46.6,-3,-53.4,-4,-53.7,-4,-55.8,-5.6,-57.2,-5.5,-59.7,-7.5,-60.3,-7.8,-61.6,-8.9,-61.6,-9.5,-60.5,-11.2,-60.9,-9.7,-64.1,-9.7,-65.8,-11.2,-66,-11.4,-67.7,-10.9,-75.6,-11.2,-77.7,-13.7,-79,-13.8,-81.1,-13,-92.9],head:[-2.8,-100,2.7,-100,5.9,-97,7.6,-90.5,6.4,-81.6,-6.6,-81.8,-7.8,-91.2,-5.9,-97.3],legL:[11.7,-59.6,12.9,-57.5,13,-53.8,14.7,-51.4,15,-40,14.3,-36.9,15.5,-33.6,15,-30.1,16.8,-27,17.4,-18.4,19.1,-15.5,17.4,-9.7,20.1,-6.8,21.2,-2.1,20.8,-0.7,6.1,0,5.4,-4.8,7.2,-7.5,7.8,-10.5,5.8,-13.1,6.6,-13.7,6.8,-23.7,5.2,-34.3,6.4,-38,4.8,-41.8,4.1,-52.3,5.1,-52.5,5.1,-54.7,6.8,-56.1,7.1,-59],legR:[-12.1,-59.6,-7.2,-59,-6.9,-56.1,-5.2,-54.7,-5.2,-52.5,-4.2,-52.3,-4.9,-41.8,-6.5,-38,-5.4,-34.3,-6.9,-23.7,-6.8,-13.7,-5.9,-13.1,-7.9,-10.5,-7.3,-7.5,-5.5,-4.8,-6.2,0,-20.9,-0.7,-21.3,-2.1,-20.2,-6.8,-17.5,-9.7,-19.2,-15.5,-17.5,-18.4,-17.2,-25.8,-15.3,-29.5,-15.5,-34.9,-14.4,-36.9,-15.1,-42.7,-17.7,-42.9,-17.1,-53.5,-13.1,-53.8],armL:[18.2,-91.7,21,-90.3,23.2,-87.4,23.7,-82.5,25.6,-82.3,26.7,-79.9,27.7,-72.9,27.3,-69.1,30.6,-66.8,31.9,-64.3,33.6,-47.3,35.7,-46.6,35.7,-43.8,32.1,-39.1,31.1,-39.5,30.2,-41.9,30.8,-46.2,31.8,-46.9,31.1,-52.4,28.2,-52.8,27,-50.3,27.1,-48.2,28.4,-47.7,29,-45.6,28.7,-42.1,27.1,-41.9,26.8,-43.1,23.4,-42.1,22.2,-51.4,20.1,-52.1,19.6,-53.2,18.4,-58.6,17.8,-68.8,16.2,-77.1,15.3,-77.7,16,-79.9,15.1,-80.5,14.3,-85.6,15.3,-86.4,15,-89.3,17.8,-90.5],armR:[-18.4,-91.7,-17.9,-90.5,-15.1,-89.3,-15.4,-86.4,-14.4,-85.6,-18.8,-63.4,-18.5,-58.6,-20.2,-52.1,-22.3,-51.4,-23.6,-42.1,-27,-43.1,-27.3,-41.9,-28.7,-41.9,-29.1,-45.6,-28.5,-47.7,-27.1,-48.6,-28,-52.5,-30.1,-52.7,-30.5,-54,-31.9,-53.7,-33.2,-46.2,-33.9,-46.2,-33.8,-55.6,-32.5,-62.7,-30.6,-68.1,-27.8,-71.5,-26.7,-80.5,-25.7,-82.3,-23.9,-82.5,-23.7,-86.4,-21.3,-90.1]};
 const wear=v=>{const q=clamp((1-v)*1.1);return`rgb(${lerp(243,226,q)|0},${lerp(233,52,q)|0},${lerp(216,34,q)|0})`};
-const figure=(P,id,x,y,k,a,facing)=>{if(!P)return;g.save();g.translate(x,y);g.scale(k,k);for(const n in P){const v=P[n],m=seen[id+n]??={v,f:0};if(v<m.v-.001)m.f=.16;m.v=v;
-    const side=n.endsWith('L')?-1:n.endsWith('R')?1:0,d=(facing?-1:1)*(side||1),gone=v<=0,c=m.f>0?HOT:wear(v);
-    for(const p of BODY[side?n.slice(0,3):n]){const q=p.map((z,i)=>i%2?z:z*d);if(!gone||m.f>0){fillP(q.map(z=>z+1.2),BLK,.5*a);fillP(q,c,a)}else{fillP(q,BLK,.45*a);g.globalAlpha=a*(sin(T*8)>-.3?1:.3);g.strokeStyle='#e23422';g.lineWidth=1.8;poly(g,q);g.stroke()}}}g.restore()};
-const bodyBlock=(a,r)=>figure(S.parts,'me',-48*u,-6*u,1.12*u,a*r);
-// heat, top right: fills left to right as you punch and dash
-const heatBlock=(a,r)=>{const n=14,w=250*u,h=15*u,gp=3*u,cw=(w-gp*(n-1))/n,x=W-66*u-w+ox*1.1,y=44*u+oy*1.1-cine*140*u,v=clamp(S.heat),hot=S.hot,bl=sin(T*13)>-.2?1:.35;
-  text(hot?'OVERHEATED':ventT>0?'HEAT CLEARED':'HEAT',x+w,y+h+20*u,16*u,hot?RUST:ventT>0?HOT:v>.7?AMB:INK,a*r*(hot?bl:1),'right',700,.1);
-  for(let i=0;i<n;i++){const cx=x+i*(cw+gp),on=clamp(v*n-i),f=clamp(r*2-i/n),q=i/n;fillP(slant(cx,y,cw,h,5*u),BLK,.45*a*f);if(on>0)fillP(slant(cx,y,cw*on,h,5*u),hot?RUST:q>.72?RUST:q>.4?AMB:INK,a*f*(hot?bl:1));else line(cx,y+h,cx+cw,y+h,INK,1,.35*a*f)}
-  if(ventT>0){const k=ventT/.7;g.globalCompositeOperation='lighter';rect(x,y-2*u,w*(1-k*.0),h+4*u,HOT,.55*k*k*a);g.globalCompositeOperation='source-over'}};
+const figure=(P,id,x,y,k,a,facing)=>{if(!P||a<=.01)return;g.save();g.translate(x,y);g.scale(facing?k:-k,k);g.lineJoin='miter';
+  for(const n in BODY)if(n in P){const v=P[n],m=seen[id+n]??={v,f:0};if(v<m.v-.001)m.f=.16;m.v=v;const gone=v<=0&&m.f<=0,q=BODY[n];poly(g,q);g.globalAlpha=.55*a;g.strokeStyle=BLK;g.lineWidth=2.6;g.stroke();
+    if(gone){g.fillStyle=BLK;g.fill();g.globalAlpha=a*(sin(T*8)>-.3?1:.3);g.strokeStyle='#e23422';g.lineWidth=1.5;g.stroke()}else{g.globalAlpha=a;g.fillStyle=m.f>0?HOT:wear(v);g.fill()}
+    if(n==='head'){rect(-5.6,-88.6,11.2,5,BLK,.8*a);if(!gone)rect(-2,-87.4,4,2.6,v<.35?RUST:AMB,a)}}
+  g.restore()};
+const bodyBlock=(a,r)=>figure(S.parts,'me',-52*u,14*u,1.42*u,a*r);
+// heat, top right: a bent gauge of thin fins like a radiator's. The fins grow taller and hotter toward the red end, the needle swings with your
+// heat and shakes near the limit, and an overheat shuts the whole gauge red with steam coming off it until it has cooled
+let heatN=0,steam=[];
+const FIN=[[0,[104,96,82]],[.3,[243,214,160]],[.62,[255,150,58]],[.86,[232,70,28]],[1,[255,226,190]]];
+const finC=q=>{let i=1;while(i<FIN.length-1&&q>FIN[i][0])i++;const[a,c]=FIN[i-1],[b,e]=FIN[i],f=clamp((q-a)/(b-a));return`rgb(${c.map((v,j)=>lerp(v,e[j],f)|0)})`};
+const heatBlock=(a,r)=>{const v=clamp(S.heat),hot=S.hot,al=a*r,n=30,R=150*u,A0=PI*.98,A1=PI*1.52,cx=W-52*u+ox*1.1,cy=176*u+oy*1.1-cine*240*u,at=(t,d)=>{const q=lerp(A0,A1,t);return[cx+cos(q)*d,cy+sin(q)*d]};
+  heatN+=(v-heatN)*.28;const nv=clamp(heatN+(v>.7||hot?sin(T*47)*.006+sin(T*31)*.005:0)),bl=hot?.62+.38*(sin(T*11)>-.1):1;
+  // backing plate
+  const pl=[];for(let i=0;i<=8;i++)pl.push(...at(i/8*1.04-.02,R+8*u));for(let i=8;i>=0;i--)pl.push(...at(i/8*1.04-.02,R-(30+16*i/8)*u));fillP(pl,BLK,.42*al);g.globalAlpha=.3*al;g.strokeStyle=INK;g.lineWidth=max(1,u);g.stroke();
+  for(let i=0;i<n;i++){const t=(i+.5)/n;if(t>r*1.05)break;const len=lerp(13,31,t**1.5)*u,w=.36/n,lit=clamp(nv*n-i),p=[...at(t-w,R),...at(t+w,R),...at(t+w*.86,R-len),...at(t-w*.86,R-len)];fillP(p,'#6d6252',.5*al);
+    if(lit>0){const c=hot?(i%2?'#ff4a1f':'#ffb48a'):finC(t*.62+nv*.38);fillP(p,c,al*lit*bl);if(t>.5||hot){g.globalCompositeOperation='lighter';g.globalAlpha=al*lit*bl*(hot?.34:.3*(nv-.35));const[gx,gy]=at(t,R-len*.5),z=26*u;if(g.globalAlpha>.01)g.drawImage(GLOW,gx-z,gy-z,z*2,z*2);g.globalCompositeOperation='source-over'}}}
+  // limit mark and needle
+  {const p=[];for(let i=0;i<=5;i++)p.push(...at(.8+i*.04,R+5*u));for(let i=5;i>=0;i--)p.push(...at(.8+i*.04,R+2*u));fillP(p,RUST,al)}
+  {const[x0,y0]=at(nv,R+11*u),[x1,y1]=at(nv,R-lerp(20,40,nv)*u);line(x0,y0,x1,y1,BLK,5*u,.6*al);line(x0,y0,x1,y1,hot?'#ff5a2c':HOT,2.4*u,al)}
+  // readout inside the bend
+  const deg_=Math.round(lerp(84,960,nv)),tx=W-64*u+ox*1.1,ty=cy-52*u;text(hot?'OVERHEAT':ventT>0?'VENTED':'HEAT',tx,ty+19*u,14*u,hot?'#ff5a2c':ventT>0?HOT:v>.7?AMB:INK,al*(hot?bl:.9),'right',700,.12);text(deg_+'\u00b0',tx+4*u,ty,30*u,hot?'#ff5a2c':v>.7?AMB:INK,al,'right',700,0);
+  // steam: off the hot end while overheated, and all along the fins when a rip dumps the heat
+  if((hot&&rnd()<.5)||ventT>0)for(let k=0;k<(ventT>0?3:1);k++){const t=ventT>0?rnd():rnd(1,.45),[x,y]=at(t,R+4*u),q=lerp(A0,A1,t);steam.push({x,y,vx:cos(q)*rnd(60,20)*u,vy:sin(q)*rnd(60,20)*u-16*u,t:0,s:rnd(9,5)*u})}
+  if(steam.length>70)steam.splice(0,steam.length-70);for(const s of steam){const k=1-s.t/.7;g.globalAlpha=.26*k*al;g.drawImage(PUFF,s.x-s.s,s.y-s.s,s.s*2,s.s*2)}
+  if(ventT>0){const k=ventT/.7,[x,y]=at(.5,R-20*u);g.globalCompositeOperation='lighter';g.globalAlpha=.5*k*k*al;g.drawImage(GLOW,x-150*u,y-150*u,300*u,300*u);g.globalCompositeOperation='source-over'}};
 const aim=(a,r)=>{const x=S.aimX*W+ox*.35,y=S.aimY*H+oy*.35,t=tight,b=brace,s=lerp(33,19,t)*u+(1-r)*60*u+zm*60*u,c=t>.5?AMB:INK,l=lerp(10,8,t)*u,w=max(1.4,(2+t*.8)*u),al=a*r;
   g.save();g.translate(x,y);
   for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const hx=p*lerp(s,s*1.9,b),hy=q*lerp(s,s*.95,b),lx=lerp(l,l*2.4,b);for(const[cc,o,ww]of[[BLK,1.2*u,w+2.6*u],[c,0,w]]){g.globalAlpha=al*(o?.55:1);g.strokeStyle=cc;g.lineWidth=ww;g.beginPath();g.moveTo(hx-p*lx,hy+o*.6);g.lineTo(hx-p*l*.35,hy+o*.6);g.lineTo(hx,hy-q*l*.35+o*.6);g.lineTo(hx,hy-q*l+o*.6);g.stroke()}}
@@ -270,7 +289,7 @@ const overlay=(dt,r)=>{
   if(ph!==null){tx=clamp(-wrap(S.heading-ph)*i*9,-26,26)*u;ty=clamp((S.pitch-pp)*i*10,-20,20)*u}ph=S.heading;pp=S.pitch;ty+=sin(T*8.4)*S.speed*2.6*u*SH;
   const h=min(dt,.033);vx+=((tx-ox)*150-vx*15)*h;vy+=((ty-oy)*150-vy*15)*h;vr+=((tr-rot)*130-vr*14)*h;vz+=((0-zm)*260-vz*20)*h;ox+=vx*h;oy+=vy*h;rot+=vr*h;zm+=vz*h;
   tight+=((S.inRange?1:0)-tight)*min(1,dt*16);brace+=((S.block?1:0)-brace)*min(1,dt*20);
-  for(const b of[own,foe]){b.f-=dt;if((b.w-=dt)<0&&b.g>b.v)b.g=max(b.v,b.g-dt*(.35+(b.g-b.v)*1.6));if(b.g<b.v)b.g=b.v}ventT=S.vent?.7:ventT-dt;for(const k in seen)seen[k].f-=dt;
+  for(const b of[own,foe]){b.f-=dt;if((b.w-=dt)<0&&b.g>b.v)b.g=max(b.v,b.g-dt*(.35+(b.g-b.v)*1.6));if(b.g<b.v)b.g=b.v}ventT=S.vent?.7:ventT-dt;for(const s of steam){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.s+=26*u*dt}steam=steam.filter(s=>s.t<.7);for(const k in seen)seen[k].f-=dt;
   if(S.combo>comboN){comboPop=1;comboA=1}if(S.combo>=2){comboN=S.combo;comboA=1}else if(comboN){comboA-=dt*3;if(comboA<=0)comboN=0}comboPop=max(0,comboPop-dt*5);
   const a=(1-cine)*(visible?1:0)*(1-clamp(fx.tear*.35)*(rnd()<.3?1:0));if(a>.01){
     // drawn level, then the finished picture is turned: rotating live text would re-rasterise every glyph each frame
