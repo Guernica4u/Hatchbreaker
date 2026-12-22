@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Palewoods: step 2, grab their arm (branch `timed-block`, which also holds step 1)
+- Nobody. Steps 1 and 2 are finished by Palewoods on the branch `timed-block`; start step 3 from there until it is merged
 
 ## Current task: better fighting
 
@@ -23,7 +23,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Built:** `TIMED` holds the numbers, `onTime()` decides, `stagger(a,p,n)` does it, `ai.mode='stun'` is the opening. It works on the ram too. The opening is 1.5 s, not 1.1: at 1.1 only one punch landed before the enemy recovered, now two do.
 - **Still to check by hand:** how the .2 s window feels with real keys, and the new sound (`snd.parry`). Only tested with the helpers and a bot so far.
 
-### [ ] Step 2. Grab their arm
+### [x] Step 2. Grab their arm
 
 - **Owner:** you can grab an arm at any time in the fight if you get a good grip. A stagger makes it easier. Whoever is grabbed clicks rapidly to get the other off.
 - **Suggested:** E in a fight, up close, grabs the arm on the side you look at. E keeps meaning "grab the pilot" once their armour is broken. One tug-of-war value: the grabber pulls it one way over time, every click by the victim pushes it back. How fast it goes depends on:
@@ -37,6 +37,10 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
   The enemy "clicks" at a speed that grows with the round. Grabbing costs heat, and a failed grab leaves you open for a moment, so it is a choice and not a habit.
 - **Where:** a new entry in `JOBS`. Read "Adding a move that touches the other mech" first. `JOBS` only run after the fight today; pause `think()` and punches for both while it lasts. `hit(side)` returns early during a job, so count the victim's clicks before that line.
 - **Done when:** the hand really closes round the arm, both machines strain and sway, nothing clips, and getting free throws the hands apart.
+- **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning breaks the arm for now: step 3 replaces that part, in the `j.tug>=1` branch. If their arm was already broken, winning only costs them some armour.
+- **Odds measured** in round 1: healthy 0 of 16, damaged 15 of 24, broken 16 of 16; staggered: healthy 11 of 24, damaged 16 of 16, broken 16 of 16.
+- **Ready for step 4:** `beginArm(foe, me, 'L')` already works, clicks and prompt included. Nothing in the enemy brain starts it yet, and there is no bar that shows who is winning.
+- **Rough:** the forearms are thicker than a hand, so the fingers clamp over the top near the wrist and do not meet underneath. Not played by hand yet, and the sounds are reused ones.
 
 ### [ ] Step 3. Tear it off, swing it once
 

@@ -140,7 +140,7 @@ The code is dense, with long lines. Search for names rather than reading top to 
 
 A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), plus events such as `[.53,'hit','L',.8]`: at .53 s the left arm hits with strength .8. `mech.idle` replaces the guard pose while set, and `mech.ease` is how fast it settles.
 
-**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`). `mech.hands.L.w` above 0 means something else is steering that hand.
+**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`) or the arm grab in a fight (`arm`). `mech.hands.L.w` above 0 means something else is steering that hand.
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
@@ -150,7 +150,7 @@ A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), pl
 
 **Heat.** `st.heat`, 0 to 1. Punch .11, two-handed smash .2, guard punch .045, dash .27, ram .16. At 1 you overheat until it falls under .25: no dash, weak punches. Cools after .85 s without use. Only you have heat today; the enemy does not.
 
-**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, hurt, stun, wait`. `tele` is the glowing eye before a punch: always keep a warning like that.
+**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, hurt, stun, held, wait`. `tele` is the glowing eye before a punch: always keep a warning like that.
 
 **Slow motion and hit stops.** `freeze(seconds)` stops the action, `slowTo` / `slowT` slow it. Use small amounts. The owner notices when they get in the way.
 
@@ -167,7 +167,7 @@ The pilot grab in `JOBS.grab` is the best example. What made it work, after seve
 5. **Move the victim too.** A grabbed machine should give, sway and be pulled.
 6. **Check it with `grabTry` and `grabLook`**, for a kneeling and a standing wreck, and from the enemy's side.
 
-`JOBS` run only once the fight is over today (`canRip`, `canGrab` check `state=='down'`), and nothing stops the enemy's `think()` while you hold them. A grab in the middle of a fight has to handle both.
+`rip`, `grab` and `crush` run only once the fight is over (`canRip`, `canGrab` check `state=='down'`). `arm` runs in the middle of a fight (`canGrip`): `think()` waits while `foe.gripBy` or `foe.job` is set, and a punch that lands before the hand has closed knocks the grab away.
 
 ## Adding a second mech body
 
@@ -228,6 +228,9 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `hits(me,8,-.2,0)` | Which part each punch lands on |
 | `blockTry(.1)` | One punch at you, Shift pressed that many seconds before it lands. `blockTry(.1,'tap')` taps Shift first, `blockTry(.1,'ram')` uses the ram |
 | `await blockSheet('name')` | Pictures of the timed block |
+| `armOdds(20)` | How often the arm grab wins, for every row of the odds table. Slow: about a minute |
+| `gripStat('L',me)` | How well the hands sit in the arm grab, and how deep they cut into the hull. `foe` instead of `me` turns it round |
+| `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
 | `errs` | Script errors. Should be `[]` |
 
 Pictures land in `shots/`, which git ignores.
