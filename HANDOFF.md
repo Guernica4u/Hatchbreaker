@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody
+- Palewoods: step 4, they can do it to you (branch `enemy-tear`)
 
 ## Current task: better fighting
 
