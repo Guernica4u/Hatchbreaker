@@ -38,7 +38,17 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Where:** a new entry in `JOBS`. Read "Adding a move that touches the other mech" first. `JOBS` only run after the fight today; pause `think()` and punches for both while it lasts. `hit(side)` returns early during a job, so count the victim's clicks before that line.
 - **Done when:** the hand really closes round the arm, both machines strain and sway, nothing clips, and getting free throws the hands apart.
 - **Built:** `JOBS.arm`, started by `beginArm(a, v, side)`. `TUG` holds the odds, `GRAB` where and how the hand closes, `struggle(v)` is one click, `letGo(a)` ends it, `v.gripBy` is set while an arm is held. Winning tears the arm off, whoever wins (steps 3 and 4).
-- **Odds measured** in round 1: healthy 0 of 16, damaged 15 of 24, broken 16 of 16; staggered: healthy 11 of 24, damaged 16 of 16, broken 16 of 16.
+- **Odds before the change** in round 1: healthy 0 of 16, damaged 15 of 24, broken 16 of 16; staggered: healthy 11 of 24, damaged 16 of 16, broken 16 of 16.
+- **Changed after the first playtest:** the grab felt odd because you only watched when you were the one grabbing. Now it is a click battle whichever side grabbed: your clicks pull the arm off, the enemy's pull it free. No clicks means it always gets free. The bar over the click prompt shows who is winning. Clicks do nothing for half a second after an arm comes off, so mashing doesn't waste the swing.
+- **Odds now**, measured with a bot in round 1, 8 tries each:
+
+  | Their arm | No clicks | 3 a second | 5 a second |
+  |---|---|---|---|
+  | Healthy | 0 | 0 | 5 |
+  | Damaged | 0 | 4 | 8 |
+  | Broken | 0 | 8 | 8 |
+  | Healthy, staggered | 0 | 1 | 8 |
+  | Damaged or broken, staggered | 0 | 8 | 8 |
 - **Rough:** the forearms are thicker than a hand, so the fingers clamp over the top near the wrist and do not meet underneath. Not played by hand yet, and the sounds are reused ones.
 
 ### [x] Step 3. Tear it off, swing it once
@@ -58,7 +68,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Done when:** losing an arm feels like your own fault, not bad luck.
 - **Built:** `lunge()` is the warning: both hands open wide, the eye flickers, a message says what to do. Then `beginArm(foe,me,'L')`, a bar over the click prompt (`tug` in `game_hud.js`, your side fills from the left), and if you lose, the arm comes off and it swings it at you once. Enemy modes: `reach`, `hold`, `carry`, `club`. Numbers are in `SNATCH`.
 - **Ways out:** dash or hit it during the warning, click free (that staggers it), hit it while it carries your arm and it drops it, dash or block the swing. A timed block works on the swing too.
-- **Clicks a second needed**, measured: healthy arm about 3, damaged about 5, broken about 9.
+- **Clicks a second needed**, measured: healthy arm about 3, damaged about 5, broken about 7 (was 9).
 - **How often**, measured with a bot: none in round 1, about once a fight after that. A worn left arm or hiding behind your block makes it likelier.
 - **Left arm first, always.** It only goes for your right arm once the left is off (`nextArm()`). It grabs with the hand facing that arm, so breaking its right arm saves your left, and breaking its left arm saves your right.
 - **No arms left:** you ram with your shoulder. You can't rip a hatch, so you headbutt a beaten enemy instead (`JOBS.butt`, numbers in `BUTT`). One blow a click: two buckle the doors, the third smashes them off, the fourth kills the pilot in the seat. Only when both arms are gone, and only you can do it: an armless enemy still finishes you the old way.

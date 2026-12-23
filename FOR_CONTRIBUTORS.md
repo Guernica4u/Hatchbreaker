@@ -229,7 +229,8 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `hits(me,8,-.2,0)` | Which part each punch lands on |
 | `blockTry(.1)` | One punch at you, Shift pressed that many seconds before it lands. `blockTry(.1,'tap')` taps Shift first, `blockTry(.1,'ram')` uses the ram |
 | `await blockSheet('name')` | Pictures of the timed block |
-| `armOdds(20)` | How often the arm grab wins, for every row of the odds table. Slow: about a minute |
+| `armOdds(5,20)` | How often you win the arm grab at 5 clicks a second, 20 tries for every row of the odds table |
+| `await battleSheet('name',5,.4,me)` | Pictures of the click battle: clicks a second, how whole the arm is, who grabs |
 | `gripStat('L',me)` | How well the hands sit in the arm grab, and how deep they cut into the hull. `foe` instead of `me` turns it round |
 | `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
 | `await shoulderSheet('name')`, `await reachPair('name',.2)` | Your own shoulders during punches. The second one shows guard punches aimed high at full reach, with and without the shoulder mount |
