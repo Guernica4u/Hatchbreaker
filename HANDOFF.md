@@ -9,7 +9,7 @@ Last updated: 2026-12-22
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
-- Nobody on the rest. The new cockpit display is built on the branch `new-hud`, waiting for the owner to play it
+- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
