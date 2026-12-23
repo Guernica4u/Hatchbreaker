@@ -9,7 +9,7 @@ Last updated: 2026-12-22
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
-- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab is on the branch `smash-grab`, waiting for the owner to play it
+- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab and the reworked ground slams are on the branch `smash-grab`, waiting for the owner to play them
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
@@ -92,7 +92,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Second finisher with no arms:** two blows take the doors off, the pilot falls out onto the sand and scrabbles away, and the next click stomps them (`JOBS.stomp`). Which of the two you get is decided at the first blow (`foe.fin`).
 - **Second finisher with both arms:** toss the pilot up, and the left ram straight punches them out of the arena (`JOBS.launch`, numbers in `LAUNCH`).
 - **Second finisher with one arm:** wind up and throw the pilot out of the arena (`JOBS.hurl`).
-- **Third finisher with one or both arms:** swing the pilot by the ankles and slam them into the ground five times (`JOBS.thrash`). It uses only the right hand, so it is in both lists.
+- **Third finisher with one or both arms:** drop the pilot, snatch them by one ankle, slam them into the ground six times and throw them across the arena, landing inside it (`JOBS.thrash`, beats in `SLAM`). Reworked because the body was stiff: now `whipped()` hangs the hips and chest from the fist as two weights, and the limbs flop. No mech uses it yet, see "One finisher per mech". To see it in a round, type `FINISH.hand='thrash'` in the console. It uses only the right hand, so it is in both lists.
 - **Which finisher you get is random**, until there is a cosmetic system to choose them (much later). A click with the pilot in hand picks from `FINISH`: `both` for two working arms, `one` for one, `none` for no arms. To add a finisher, write its `JOBS` entry and add its name to the right list.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 

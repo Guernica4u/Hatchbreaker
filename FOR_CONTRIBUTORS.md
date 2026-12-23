@@ -239,7 +239,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
 | `await launchSheet(true,'name')` | Toss the pilot up and punch them away. Says where the fist and the pilot are just before the hit |
 | `await hurlSheet(true,'name')` | The one-armed throw. Says how close the pilot comes to your eyes and to the wreck |
-| `await thrashSheet(true,'name')` | The ground slams. For three of them: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck |
+| `await thrashSheet(true,'name')` | The ground slams and the throw. For the slams among the pictured moments: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck. A list of times as the fourth argument picks the moments |
 | `await stompSheet(true,'name')` | The armless stomp. `foot` = how far the ankle is from the pilot when it lands |
 | `loseTo(1)` | You lose to an enemy with that many arms: the sounds in order, how dark the screen stays, and whether R still works |
 | `await stumpSheet('name')`, `await bootSheet(true,'name')` | The torn shoulder close up; the one-armed kick, on a kneeling (`true`) or slumped wreck |

@@ -248,8 +248,6 @@ function makePilot(src){const J={},root=new T.Group();if(src){root.add(src);src.
   const A={sit:t=>({thighL:[-86,0,5],thighR:[-86,0,-5],shinL:[84,0,0],shinR:[84,0,0],upperL:[-38,0,8],upperR:[-38,0,-8],foreL:[-52,0,0],foreR:[-52,0,0],head:[4,0,0],chest:[0,0,0]}),
     fear:t=>({thighL:[-92+Math.sin(t*9)*5,0,6],thighR:[-84-Math.sin(t*10)*6,0,-6],shinL:[78,0,0],shinR:[88,0,0],upperL:[-118+Math.sin(t*13)*6,0,18],upperR:[-112+Math.sin(t*12)*7,0,-18],foreL:[-62,0,-20],foreR:[-66,0,20],head:[-16,Math.sin(t*7)*9,0],chest:[-9,0,Math.sin(t*8)*3]}),
     held:t=>({thighL:[-24+Math.sin(t*8)*28,0,8],thighR:[-24+Math.sin(t*8+2.8)*28,0,-8],shinL:[42+Math.sin(t*8-1.1)*30,0,0],shinR:[42+Math.sin(t*8+1.7)*30,0,0],footL:[20,0,0],footR:[20,0,0],upperL:[-58+Math.sin(t*12)*26,0,34],upperR:[-50+Math.sin(t*11+1)*28,0,-30],foreL:[-74+Math.sin(t*13)*22,0,-26],foreR:[-80+Math.sin(t*12+2)*22,0,26],head:[34+Math.sin(t*4.6)*4,Math.tanh(Math.sin(t*1.7)*3)*15,Math.sin(t*2.3)*3],chest:[11-5*(P.strain||0),Math.sin(t*2.3)*2,Math.sin(t*1.9)*1.2]}),
-    // swung by the ankles: legs straight in the fist, arms thrown out past the head
-    whip:t=>({thighL:[0,0,1],thighR:[0,0,-1],shinL:[2,0,0],shinR:[2,0,0],footL:[30,0,0],footR:[30,0,0],upperL:[-150+Math.sin(t*15)*16,0,16],upperR:[-158+Math.sin(t*14+1)*16,0,-16],foreL:[-18+Math.sin(t*17)*14,0,0],foreR:[-22+Math.sin(t*16+2)*14,0,0],head:[-14,Math.sin(t*9)*10,0],chest:[-8,0,0]}),
     // on his back in the sand, propped on his elbows, heels digging to get away
     crawl:t=>({thighL:[-62+Math.sin(t*8)*20,0,7],thighR:[-62-Math.sin(t*8)*20,0,-7],shinL:[84-Math.sin(t*8)*26,0,0],shinR:[84+Math.sin(t*8)*26,0,0],upperL:[52+Math.sin(t*8)*8,0,16],upperR:[52-Math.sin(t*8)*8,0,-16],foreL:[-58,0,0],foreR:[-58,0,0],head:[26,Math.sin(t*3)*6,0],chest:[30,0,0]}),
     limp:t=>({thighL:[-7+Math.sin(t*2.3)*4,0,3],thighR:[5+Math.sin(t*2.1+1)*4,0,-4],shinL:[16,0,0],shinR:[9,0,0],footL:[34,0,0],footR:[34,0,0],upperL:[6+Math.sin(t*2)*5,0,9],upperR:[-4+Math.sin(t*2.2)*5,0,-7],foreL:[-10,0,0],foreR:[-14,0,0],head:[46,14,17],chest:[12,0,6]})};
@@ -264,13 +262,16 @@ function makePilot(src){const J={},root=new T.Group();if(src){root.add(src);src.
   // small plates on a small head: letting them shadow each other only makes them crawl
   J.p_head?.traverse(o=>{if(o.isMesh){const m=o.material=o.material.clone();m.side=T.DoubleSide;m.envMapIntensity=.6;if(m.roughnessMap)m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=max(roughnessFactor,.62);')};m.normalScale?.set(.6,.6);if(m.map)m.map.anisotropy=8}});
   let cast=null;const shade=b=>{if(b===cast)return;cast=b;root.traverse(o=>{if(o.isMesh)o.castShadow=b});J.p_head?.traverse(o=>{if(o.isMesh)o.castShadow=false})};
+  const aim=(o,rest,to,m)=>{o.parent.getWorldQuaternion(Qi).invert();Q.setFromUnitVectors(rest.clone().normalize(),to.clone().normalize().applyQuaternion(Qi));o.quaternion.slerp(Q,m);o.updateMatrixWorld(true)};
+  // the leg he hangs by: hip to knee to the hand, the knee giving when there is slack
+  const hang=g=>{root.updateMatrixWorld(true);const t=J.p_thighR,s=J.p_shinR,f=J.p_footR;if(!t||!s||!f)return;const l1=s.position.length(),l2=f.position.length(),dir=g.clone().sub(t.getWorldPosition(V3())),l=clampN(dir.length(),.1,(l1+l2)*.998);dir.normalize();root.getWorldQuaternion(Q);const pole=V3(0,0,1).applyQuaternion(Q);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
+    const x=(l1*l1-l2*l2+l*l)/(2*l),e=dir.clone().multiplyScalar(x).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-x*x)));aim(t,s.position,e,1);aim(s,f.position,dir.multiplyScalar(l).sub(e),1)};
   // both hands flat on the metal that holds him, elbows out, shoving down on it
   const shove=()=>{root.updateMatrixWorld(true);const g=P.grab,sx=J.p_upperL.getWorldPosition(V3()),dx=J.p_upperR.getWorldPosition(V3()).sub(sx),flip=g[0].clone().sub(g[1]).dot(dx)>0?1:0;P.arms=Math.min(1,(P.arms||0)+.06);
     for(const[s,i,k]of[['L',flip,1],['R',1-flip,-1]]){const U_=J['p_upper'+s],F_=J['p_fore'+s],H_=J['p_hand'+s];if(!U_||!F_||!H_)continue;const l1=F_.position.length(),l2=H_.position.length(),A0=U_.getWorldPosition(V3()),T0=g[i].clone(),dir=T0.sub(A0);let l=dir.length();dir.normalize();l=clampN(l,.16,(l1+l2)*.985);
       root.getWorldQuaternion(Q);const pole=V3(k*1,.15,-.75).applyQuaternion(Q);pole.addScaledVector(dir,-pole.dot(dir)).normalize();const x=(l1*l1-l2*l2+l*l)/(2*l),y=Math.sqrt(Math.max(0,l1*l1-x*x)),e=dir.clone().multiplyScalar(x).addScaledVector(pole,y),w=dir.clone().multiplyScalar(l).sub(e);
-      const aim=(o,rest,to,m)=>{o.parent.getWorldQuaternion(Qi).invert();Q.setFromUnitVectors(rest.clone().normalize(),to.clone().normalize().applyQuaternion(Qi));o.quaternion.slerp(Q,m);o.updateMatrixWorld(true)};
       aim(U_,F_.position,e,P.arms);aim(F_,H_.position,w,P.arms);root.getWorldQuaternion(Q);aim(H_,V3(0,-1,0),V3(-k*.35,-.15,1).applyQuaternion(Q),P.arms*.75)}};
-  P.update=(d,t)=>{if(!root.visible){P.tip={};P.lp=null;return}shade(!!P.loose||P.mode=='crawl'||P.mode=='limp'&&root.position.y<1);if(P.mode!='limp')P.tip={};const a=A[P.mode](t),f=1-Math.exp(-(P.mode=='limp'?8:16)*d);if(P.mode=='limp')flop(d);else for(const n of['chest','head','upperL','upperR','foreL','foreR','thighL','thighR','shinL','shinR','footL','footR']){const c=P.cur[n]??=[0,0,0],g=a[n]||[0,0,0];for(let i=0;i<3;i++)c[i]+=(g[i]-c[i])*f;J['p_'+n]?.rotation.set(c[0]*D,c[1]*D,c[2]*D)}
+  P.update=(d,t)=>{if(!root.visible){P.tip={};P.lp=null;return}shade(!!P.loose||P.mode=='crawl'||P.mode=='limp'&&root.position.y<1);if(P.mode!='limp')P.tip={};const a=A[P.mode](t),f=1-Math.exp(-(P.mode=='limp'?8:16)*d);if(P.mode=='limp'){flop(d);if(P.whip?.leg)hang(P.whip.leg)}else for(const n of['chest','head','upperL','upperR','foreL','foreR','thighL','thighR','shinL','shinR','footL','footR']){const c=P.cur[n]??=[0,0,0],g=a[n]||[0,0,0];for(let i=0;i<3;i++)c[i]+=(g[i]-c[i])*f;J['p_'+n]?.rotation.set(c[0]*D,c[1]*D,c[2]*D)}
     if(P.mode=='held'&&P.grab)shove();else P.arms=0;
     const F=P.loose;if(F){F.v.y-=11*d;root.position.addScaledVector(F.v,d);const l=F.w.length();if(l>.01)root.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(F.w.clone().divideScalar(l),l*d));
       if(root.position.y<.24){root.position.y=.24;if(F.v.y<-1.5){snd.drop();fx.dust(root.position,.4);F.v.y*=-.28;F.n++}else F.v.y=0;const k=Math.exp(-5*d);F.v.x*=k;F.v.z*=k;F.w.multiplyScalar(Math.exp(-7*d));
@@ -311,6 +312,8 @@ function slab(o,d){const Q=o.o.quaternion,ax=[V3(1,0,0),V3(0,1,0),V3(0,0,1)].map
   if(o.down){o.w.multiplyScalar(Math.exp(-7*d));const a=ax[o.thin],up=a.y<0?a.negate():a,x=up.clone().cross(UP),g=up.angleTo(UP);if(g>.004){o.tip=Math.min(6,(o.tip||0)+9*d);Q.premultiply(new T.Quaternion().setFromAxisAngle(x.normalize(),Math.min(g,o.tip*d*(.35+g))))}else rest=Math.hypot(o.v.x,o.v.z)<.05&&o.v.y<=0}
   o.o.position.copy(o.q).sub(o.c.clone().multiply(o.o.scale).applyQuaternion(Q));return rest}
 // the toss and punch. up = when the pilot leaves your hand, air = how long they fly, at = where your fist meets them (left, up, ahead), aim = how high you punch
+// top = how high each swing goes, fwd = how far out it lands, edge and far = the throw stops this far from the middle of the arena, or from you
+const SLAM={lead:.07,snatch:.34,hits:[.86,1.27,1.61,1.93,2.24,2.89],top:[1,.85,.75,.8,.7,1.12],fwd:[-.1,.15,-.2,.1,-.15,.1],wind:3.4,off:3.68,edge:29,far:22};
 const LAUNCH={up:.42,air:1.12,at:V3(-.05,7.3,5.25),aim:.6};
 // how this mech finishes a pilot: in the hand it is always the crush and throw, with no arms the headbutt (see actions).
 // Kept for the classes to come, all working: 'launch' (toss and punch), 'thrash' (ground slams), 'hurl' (one-armed throw), 'stomp' (after the headbutts, set foe.fin)
@@ -498,24 +501,31 @@ const JOBS={
     // grinds the heel in before stepping off
     once(at+.28,()=>{snd.debris(.5);snd.squish();bump(a,.15,[4,5,0],[0,-.4,0]);fx.blood(Q.clone().setY(.1),UP,.4)});
     once(at+1.05,()=>{follow=null;if(v==foe){lamp.intensity=0;snd.stagger(pan(v.pos));topple(v)}});return at+1.15},
-  // one hand: take them by the ankles and beat the ground with them, right, left, right, left, and once more from as high as the arm goes
-  thrash(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),S_=[.98,1.42,1.84,2.24,2.98],last=S_.at(-1),i=S_.findIndex(x=>t<x),n=i<0?S_.length:i,sd=k=>k%2?-1:1;
-    // where the fist is on its way from one side to the other: x = side, h = height, both 0 to 1
-    const T0=n?S_[n-1]:.3,T1=S_[n]??last+.1,w=n>=S_.length?1:clampN((t-T0-(n?.07:0))/(T1-T0-(n?.07:0)),0,1),e=w<.5?.5*(1-(1-2*w)**2):.5+.5*(2*w-1)**2.2,top=n==4?1.12:1;
-    const side=n>=S_.length?sd(4):n?sd(n-1)+(sd(n)-sd(n-1))*e:.25+.75*e,h=n>=S_.length?0:n?Math.sin(Math.PI*e)*top:t<.3?.6:Math.cos(Math.PI/2*Math.max(0,2*e-1))*(.6+.4*Math.min(1,2*e)),soon=n&&n<S_.length?Math.max(1-h,smooth(-.17,-.05,t-T1)):1-h,low=n>=S_.length?1:clampN(soon,0,1),off=smooth(last+.35,last+.7,t);
+  // one hand: let them drop, snatch them out of the air by one ankle, beat the ground with them, right, left, right, left, and throw what is left across the arena. SLAM has the beats
+  thrash(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),{hits:S_,top,fwd,snatch,wind,off:OFF}=SLAM,N=S_.length,last=S_.at(-1),tt=t+SLAM.lead,i=S_.findIndex(x=>tt<x),n=i<0?N:i,sd=k=>k%2?-1:1;
+    // where the fist is on its way from one side to the other: x = side, h = height, both 0 to 1. tt runs ahead of t: arm and body lag behind what they are told. It hangs back at the top and comes down hard
+    const T0=n?S_[n-1]+SLAM.lead+.03:.36,T1=S_[n]??last+.1,w=n>=N?1:clampN((tt-T0)/(T1-T0),0,1),e=w<.5?.5*(1-(1-2*w)**2):.5+.5*(2*w-1)**2.4;
+    const side=n>=N?sd(N-1):n?sd(n-1)+(sd(n)-sd(n-1))*e:.25+.75*e,h=n>=N?0:n?Math.sin(Math.PI*e)*top[n]:w<=0?.6:Math.cos(Math.PI/2*Math.max(0,2*e-1))*(.6+.4*Math.min(1,2*e)),low=n>=N?1:clampN(n?Math.max(1-h,smooth(-.15,-.04,tt-T1)):1-h,0,1);
+    // the throw: dragged up off the ground and back past the shoulder, then flung
+    const up=smooth(last+.16,wind,t),go=clampN((t-OFF+.17)/.17,0,1)**1.6,done=smooth(OFF+.12,OFF+.6,t),L=low*(1-up);
     // room to swing: back away from the wreck first
     if(t<.75){const g=7.4-a.pos.distanceTo(v.pos);if(g>0)a.vel.copy(f).multiplyScalar(-Math.min(5,g*6))}else a.vel.multiplyScalar(Math.exp(-14*d));
-    const C=a.pos.clone().addScaledVector(r,.25+.95*side).addScaledVector(f,3-.6*h).setY(.35+6.9*h),on=smooth(0,.3,t);
-    if(on<1)C.lerp(grasp(a).addScaledVector(r,.2),1-on);reach(a,'R',C,1-off,.74,V3(-1.1,-.5,-.3),LEFT);a.grip.R=t<last+.3?GRIP+.12*on:.05;
-    a.idle={...G,pel:[-.25*side,-.7-1.35*low*on*(1-off),.1+.3*low],prot:[4*low,0,8*side],tor:[(-6+42*low)*on*(1-off),0,20*side*on*(1-off)],fL:[1.35,.75,0,16,0],fR:[-1.35,-.55,0,-22,8]};a.ease=t<.5?9:22;
-    once(.12,()=>{P.whip={to:UP.clone(),k:16};P.mode='whip';P.grab=null;snd.grab(.8);snd.scream(1.1);if(a==me)follow=Object.assign(()=>a.pos.clone().addScaledVector(fwdOf(a),4).setY(.8),{k:3.2,min:-.85})});
-    // the body trails out from the shoulder on the way over, and lies down along the ground as it lands
-    if(P.whip&&t<last){const o=palmAt(a).sub(a.w('shoulderR')).normalize(),k=smooth(.55,1,w)*(n?1:e);P.whip.k=16+16*k;P.whip.to.copy(o).lerp(r.clone().multiplyScalar(sd(n)*.55).addScaledVector(f,.8).setY(-1.3),k)}
-    S_.forEach((x,k)=>{const big=k==4;once(x-.16,()=>snd.swing(big?1.6:1.1,sd(k)*.4));once(x,()=>{const p=P.root.position.clone().addScaledVector(r,sd(k)*.4).setY(.08);snd.hit(big?2.1:1.35,'body',sd(k)*.4);snd.step(big?1.6:1,sd(k)*.4);snd.drop();fx.dust(p,big?2.8:1.7);fx.chunks(p,UP,big?1:.5,'#6b5f4c');
-      if(k)fx.blood(p,UP,.35+.15*k);if(k==1||big)snd.squish();if(a==me){view.fovv+=big?80:30;if(big)hud.splat(.6)}freeze(big?.13:.05);bump(a,big?.85:.42,[big?-24:-13,sd(k)*-5,sd(k)*7],[sd(k)*.3,big?-1.8:-1.1,0]);
-      if(big){a.held=null;P.whip=null;P.mode='limp';P.loose={v:r.clone().multiplyScalar(1.6).setY(1.2),w:V3(),n:0};if(v==foe){ai.glow.emissiveIntensity=0;lamp.intensity=0}}})});
-    once(last+.25,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]+22,6,8],L:[1.6,-2.4,1.3,0],R:[1.6,-2.4,1.2,0]};v.ease=1.8;if(v==foe)snd.stagger(pan(v.pos))});
-    once(last+.95,()=>{if(v==foe)topple(v)});return last+1},
+    const F_=n>=N?fwd[N-1]:n?fwd[n-1]+(fwd[n]-fwd[n-1])*e:fwd[0],at=(x,y,z)=>a.pos.clone().addScaledVector(r,x).addScaledVector(f,z).setY(y),C=at(.25+(side>0?.95:.7)*side,.35+6.9*h,3.1+F_-.6*h).lerp(at(2.1,6.6,-.3),up).lerp(at(.4,6.3,3.2),go),on=smooth(.08,.36,t);
+    if(on<1)C.lerp(grasp(a).addScaledVector(r,.2),1-on);reach(a,'R',C,1-done,.74,V3(-1.1,-.5,-.3),LEFT);a.grip.R=t<snatch-.1?GRIP-(GRIP-.1)*smooth(.02,.08,t):t<OFF-.02?.1+(GRIP+.02)*smooth(snatch-.1,snatch,t):.05;
+    a.idle={...G,pel:[-.25*side*(1-up),-.7-(1.35+.35*Math.max(0,-side))*L*on,.1+.3*L-.25*up*(1-go)+.35*go*(1-done)],prot:[4*L,0,8*Math.abs(side)*(1-up)],tor:[(-6+(42+6*Math.max(0,-side))*L)*on*(1-up)+(-8*(1-go)+20*go)*up*(1-done),0,(side>0?20:-30)*side*on*(1-up)+(-30*(1-go)+34*go)*up*(1-done)],fL:[1.35,.75,0,16,0],fR:[-1.35,-.55,0,-22,8]};a.ease=t<.5?9:24;
+    once(.06,()=>{P.whip={to:V3(),k:0,len:0};P.mode='limp';P.grab=null;P.settle=0;snd.scream(1.1);if(a==me){const f0=f.clone();follow=Object.assign(()=>a.pos.clone().addScaledVector(f0,4.6).setY(.9+.3*P.root.position.y),{k:4,min:-.8})}});
+    once(snatch,()=>{snd.grab(1);snd.struggle();bump(a,.2,[-5,0,4],[0,-.4,0])});
+    // on the way over he is dead weight on a leash. Only the last bit of the way down is helped, so he lands when the sound does, out in front where you can see it
+    if(P.whip){P.whip.to.copy(f).multiplyScalar(.9).addScaledVector(r,-.4).setY(-.35);const x=S_.find(x=>t<x+(x==last?.12:.04));P.whip.k=x?95*smooth(-.15,-.06,t-x):0}
+    S_.forEach((x,k)=>{const big=k==N-1;once(x-.15,()=>snd.swing(big?1.7:1.2,sd(k)*.4));once(x,()=>{const p=P.root.position.clone().addScaledVector(f,.3).setY(.08);snd.hit(big?2.2:1.35+.12*k,'body',sd(k)*.4);snd.step(big?1.6:1,sd(k)*.4);snd.drop();fx.dust(p,big?3:1.7);fx.chunks(p,UP,big?1.2:.5,'#6b5f4c');
+      if(k)fx.blood(p,UP,.35+.12*k);if(k==1||k==3||big)snd.squish();if(a==me){view.fovv+=big?85:32;if(big)hud.splat(.6)}freeze(big?.12:.04);bump(a,big?.9:.42+.05*k,[big?-26:-14,sd(k)*-6,sd(k)*8],[sd(k)*.3,big?-1.9:-1.1,0])})});
+    once(OFF-.2,()=>snd.swing(1.8,.3));
+    // across the arena, not out of it: past the wreck on whichever side leaves more room, and down well short of the edge
+    once(OFF,()=>{const q=P.root.position,run=u=>{const b=q.x*u.x+q.z*u.z;return clampN(-b+Math.sqrt(Math.max(0,b*b-q.x*q.x-q.z*q.z+SLAM.edge**2)),6,SLAM.far)},D_=[-.85,.85].map(x=>f.clone().applyAxisAngle(UP,x)).sort((x,y)=>run(y)-run(x))[0],vy=3.2,T_=(vy+Math.sqrt(vy*vy+22*Math.max(.1,q.y-.24)))/11;
+      a.held=null;P.whip=null;P.loose={v:D_.clone().multiplyScalar(run(D_)/T_).setY(vy),w:D_.clone().cross(UP).multiplyScalar(-9).addScaledVector(UP,rnd(-4,4)),n:0};if(v==foe){ai.glow.emissiveIntensity=0;lamp.intensity=0}snd.step(1.1,0);bump(a,.4,[15,-10,-9],[0,-.3,2]);if(a==me){view.fovv+=60;follow=Object.assign(()=>P.root.position.clone(),{k:5,min:-.8})}});
+    if(!j.down&&t>OFF&&P.loose?.n){j.down=1;const p=P.root.position.clone().setY(.1);snd.hit(1,'body',pan(p));fx.dust(p,2.2);fx.chunks(p,UP,.6,'#6b5f4c');fx.blood(p,UP,.6);if(a==me)shake(.15)}
+    once(OFF+.7,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]+22,6,8],L:[1.6,-2.4,1.3,0],R:[1.6,-2.4,1.2,0]};v.ease=1.8;if(v==foe)snd.stagger(pan(v.pos))});
+    once(OFF+1.75,()=>{if(v==foe)topple(v)});return OFF+1.8},
   // one arm: haul the pilot back past your shoulder, step in and throw them clean out of the arena
   hurl(j,t,d,once,a,v){const P=a.held||j.P;j.P=P;const G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),back=smooth(0,.42,t),go=clampN((t-.5)/.17,0,1)**1.6,end=smooth(.72,1.15,t),off=.65;
     reach(a,'R',grasp(a).addScaledVector(r,.2+1.35*back*(1-go)-.35*go).addScaledVector(f,-1*back*(1-go)+1.9*go-2.1*end).addScaledVector(UP,.35*back*(1-go)+.55*go-1.6*end),1-end,.74,V3(-1.1,-.65,-.1),LEFT);a.grip.R=t<off-.02?GRIP+.08*back:.05;
@@ -588,12 +598,19 @@ const JOBS={
     once(.6,()=>{snd.swing(1,.4);if(a==me)kick([0,-16,-10],[.4,0,0])});
     once(.72,()=>{a.held=null;P.loose={v:rightOf(a).multiplyScalar(10.5).addScaledVector(fwdOf(a),4).setY(3.2),w:V3(rnd(-5,-3),rnd(-2,2),rnd(4,7)),n:0};snd.debris(.3)});
     once(.2,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]+22,6,8],L:[1.6,-2.4,1.3,0],R:[1.6,-2.4,1.2,0]};v.ease=1.8;if(v==foe){snd.stagger(pan(v.pos));lamp.intensity=0}});once(.75,()=>{if(v==foe)topple(v)});return 1.18}};
+const LEG=.84,TRUNK=.55;
 // where a held pilot is carried: up in front of the glass, a little to the right
 const grasp=a=>a!=me?a.w('eye').add(V3(0,-.75,0)).addScaledVector(fwdOf(a),2.35):a.pos.clone().add(V3(0,(a==me?6.45:6.15)+a.sp.pel[1]*.6,0)).addScaledVector(rightOf(a),a==me?.12:.1).addScaledVector(fwdOf(a),2.3),PALM=V3(.19,-.78,.02),palmAt=a=>a.J.wristR.localToWorld(PALM.clone());
-// held by the ankles and swung: the body streams away from the fist along h.to (feet to head), and never goes through the ground
-function whipped(a,P,d){const h=P.whip,W=palmAt(a),r=P.root,u=h.to.clone().normalize(),low=(.2-W.y)/1.62;if(u.y<low)u.setY(0).normalize().multiplyScalar(Math.sqrt(Math.max(.02,1-Math.min(.98,low*low)))).setY(low);
-  const z=V3(0,-1,0).addScaledVector(fwdOf(a),.6);z.addScaledVector(u,-z.dot(u)).normalize();r.quaternion.slerp(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(u.clone().cross(z),u,z)),1-Math.exp(-h.k*d));
-  h.in=Math.min(1,(h.in||0)+d*3.4);h.from??=r.position.clone();const up=V3(0,1,0).applyQuaternion(r.quaternion);r.position.copy(W).addScaledVector(up,.84);if(h.in<1)r.position.lerp(h.from,1-smooth(0,1,h.in));r.position.y=Math.max(r.position.y,.2)}
+// hanging from the fist by one ankle: hips and chest are two weights on a leash, so the body lags, folds and cracks like a whip. h.k above 0 drags him toward h.to
+function whipped(a,P,d){const h=P.whip,W1=palmAt(a),r=P.root;h.leg=W1;if(d<1e-5)return;
+  if(!h.H){const u=V3(0,1,0).applyQuaternion(r.quaternion),b=fwdOf(a);h.W=W1.clone();h.H={p:r.position.clone(),v:V3()};h.K={p:r.position.clone().addScaledVector(u,TRUNK),v:b.multiplyScalar(3.5)};h.len=Math.max(.2,h.H.p.distanceTo(W1))}
+  const n=Math.max(3,Math.ceil(d/.004)),q=d/n,{H,K}=h,W=V3(),e=V3(),far=(p,o,min,max)=>{e.copy(p).sub(o);const l=Math.max(e.length(),1e-4),g=clampN(l,min,max);return e.multiplyScalar((g-l)/l)};
+  for(let i=1;i<=n;i++){W.copy(h.W).lerp(W1,i/n);h.len=Math.min(LEG,h.len+3.4*q);const u=h.to.clone().normalize(),was=[H.p.clone(),K.p.clone()];
+    for(const[b,l]of[[H,LEG],[K,LEG+TRUNK]]){b.v.y-=17*q;b.v.multiplyScalar(Math.exp(-.7*q));b.p.addScaledVector(b.v,q);if(h.k>0)b.p.lerp(W.clone().addScaledVector(u,l).setY(Math.max(.2,W.y+u.y*l)),1-Math.exp(-h.k*q))}
+    for(let k=0;k<4;k++){const x=far(K.p,H.p,TRUNK,TRUNK);K.p.addScaledVector(x,.5);H.p.addScaledVector(x,-.5);if(h.len>=LEG)K.p.add(far(K.p,W,.8,9));H.p.y=Math.max(H.p.y,.2);K.p.y=Math.max(K.p.y,.2);H.p.add(far(H.p,W,h.len*.8,h.len))}
+    [H,K].forEach((b,k)=>{b.v.copy(b.p).sub(was[k]).divideScalar(q).clampLength(0,45);if(b.p.y<.21){b.v.x*=Math.exp(-9*q);b.v.z*=Math.exp(-9*q)}})}
+  h.W.copy(W1);const u=K.p.clone().sub(H.p).normalize(),z=V3(0,0,1).applyQuaternion(r.quaternion);z.addScaledVector(u,-z.dot(u));if(z.lengthSq()<.01)z.copy(rightOf(a)).addScaledVector(u,-rightOf(a).dot(u));z.normalize();
+  r.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u.clone().cross(z),u,z));r.position.copy(H.p)}
 // keep the pilot's chest in the palm, facing whoever holds them
 function carry(a,d){const P=a.held;if(P.whip)return whipped(a,P,d);const W=palmAt(a),R_=n=>a.J[n+'R'].getWorldPosition(V3()),lp=P.lp??=W.clone(),V=W.clone().sub(lp).divideScalar(Math.max(d,1e-3)).setY(0);P.lp.copy(W);const c=a==me?cam.position:a.w('eye'),q=new T.Quaternion().setFromAxisAngle(UP,Math.atan2(c.x-W.x,c.z-W.z)),r=P.root;
   // a dead weight trails behind the hand and hangs crooked in it
