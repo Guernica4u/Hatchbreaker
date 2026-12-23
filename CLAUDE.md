@@ -4,6 +4,7 @@ A first-person mech brawler. You are the machine: punch, block, dash, break the 
 
 - **"Continue the last task"** means: pull, open `HANDOFF.md`, and do the first unticked step, going down the "Roadmap". Don't stop to ask what the task is.
 - **First time in this repo:** read `FOR_CONTRIBUTORS.md`. It explains how the code fits together, how to test, and what has already been tried and rejected.
+- **Making or changing a mech:** read `MAKING_A_MECH.md` first. It has what the owner liked, rejected, and what every new mech needs.
 - Update `HANDOFF.md` with every change.
 
 ## Build and run
@@ -24,6 +25,7 @@ python tools/serve.py     # test server on http://127.0.0.1:8137/game.html
 | `game_mech.js` | `Mech` class: posing, legs that plant and step, punches, hit boxes, dents, limp limbs, falling body |
 | `viewer.src.html` | The full-strength attack animations live here (`MOVES`, `GUARD`, `BLOCK`); the build copies them into the game. Guard punches are in `game_mech.js` |
 | `game_hud.js` | Cockpit display: boot-up, armour, heat, mech outline, damage glitches |
+| `game_hangar.js` | The hangar where you pick your mech and your opponent |
 | `game_fx.js` / `game_sound.js` | Sparks, dust, oil, smoke / all sound, made in code, no audio files |
 | `mech_blend.py`, `mech_parts.py`, `mech_look.py`, `mech_output.py` | The mech model, written as a Blender 5.2 script. Shapes are in `mech_parts.py`, the inside of the cockpit in `mech_cockpit.py` |
 | `pilot_blend.py` | The enemy pilot model |
@@ -48,7 +50,7 @@ The damage display takes its picture from the model when the game loads, so it f
 - One shared world: `me` and `foe` are both `Mech`s. Anything one can do, the other can: the enemy rips *your* hatch with the same `JOBS.rip`.
 - Mech space: x is the mech's own left, y up, z forward. About 7.7 m tall. Joints are named (`shoulderL`, `elbowR`, `hatch_top`, ...). In Blender it is z up, facing -y.
 - `reach(mech, side, point, weight, ...)` puts a hand on a point in the world. Use it for anything the hands touch.
-- `state` runs: title, boot, drop, fight, down (their armour broke), won; or dead, blind, lost for you.
+- `state` runs: title, pick and enter (the hangar), ready, boot, drop, fight, down (their armour broke), won; or dead, blind, lost for you.
 - Limb health is `mech.parts` = `armL armR legL legR torso head`, each 1 to 0. `harm()` wears them, `wreck()` is the moment one breaks.
 - Heat is `st.heat`. Punches and dashes add to it, `warm()`; ripping a hatch clears it.
 

@@ -32,7 +32,7 @@ const [steel,rustT]=(()=>{const n=512,r=seeded(21),v=new Float32Array(n*n);let a
 const scan=(()=>{const c=canvas(4,4),x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,4,1.6);return c})();
 const radial=(stops,s=256)=>{const c=canvas(s,s),x=c.getContext('2d'),q=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);stops.forEach(([o,k])=>q.addColorStop(o,k));x.fillStyle=q;x.fillRect(0,0,s,s);return c};
 const linear=(stops,w=256,h=1)=>{const c=canvas(w,h),x=c.getContext('2d'),q=x.createLinearGradient(0,0,w>h?w:0,w>h?0:h);stops.forEach(([o,k])=>q.addColorStop(o,k));x.fillStyle=q;x.fillRect(0,0,w,h);return c};
-const GLOW=radial([[0,'rgba(255,214,160,1)'],[.12,'rgba(255,176,102,.62)'],[.4,'rgba(224,102,47,.17)'],[1,'rgba(224,102,47,0)']]);
+const GLOW=radial(LT?[[0,'rgba(226,244,255,1)'],[.12,'rgba(140,212,255,.62)'],[.4,'rgba(52,130,190,.17)'],[1,'rgba(52,130,190,0)']]:[[0,'rgba(255,214,160,1)'],[.12,'rgba(255,176,102,.62)'],[.4,'rgba(224,102,47,.17)'],[1,'rgba(224,102,47,0)']]);
 const BLOOM=radial([[0,'rgba(255,248,234,1)'],[.5,'rgba(255,238,212,.94)'],[1,'rgba(255,205,150,.75)']]);
 const FOCUS=radial([[0,'rgba(6,5,4,0)'],[.35,'rgba(6,5,4,.28)'],[.72,'rgba(6,5,4,.9)'],[1,'rgba(6,5,4,1)']]);
 const FOCUS_=radial([[0,'rgba(8,6,5,.75)'],[.55,'rgba(8,6,5,.4)'],[1,'rgba(8,6,5,0)']]);
@@ -339,7 +339,7 @@ const selfTest=(t,yC)=>{const o=t<2.09?1:0,narrow=W/H<1.25,cols=narrow?3:6,m=max
     const ny=y+(narrow?146:192)*u;text(n,x,ny,26*u,INK,1,'left',700,.02,0);text(bad?'STUCK':done?v:'· · ·',x,ny+30*u,23*u,bad?RED:INK,bad?(rnd()<.8?1:.3):.66,'left',500,.01,0);
     if(done){const f=1-P(t,t0+d,t0+d+.18);fillP(slant(x+w-20*u,y+13*u,16*u,11*u,4*u),f>0?HOT:AMB);if(f>0)rect(x,y,w,46*u,AMB,.3*f*FL)}});g.restore()};
 // boot is drawn on its own clock; this stretches it: self test, reactor, shutters, left arm, right arm, power
-const BA=[0,2.09,3.7,4.6,5,5.6,6.2],BB=[0,2.6,5.7,6.8,8.5,10.3,10.95],warp=x=>{let i=0;while(i<5&&x>BB[i+1])i++;return BA[i]+(x-BB[i])*(BA[i+1]-BA[i])/(BB[i+1]-BB[i])};
+const BA=[0,2.09,3.7,4.6,5,5.6,6.2],BB=[0,2.6,5.7,6.8,8.5,10.3,10.95],warp=x=>{if(LT)return x;let i=0;while(i<5&&x>BB[i+1])i++;return BA[i]+(x-BB[i])*(BA[i+1]-BA[i])/(BB[i+1]-BB[i])};
 const power=t=>{const q=P(t,2.15,3.5);return q*q*(3-2*q)};
 const polyAt=(p,f)=>{const n=p.length-1,q=f*n,i=min(n-1,q|0),r=q-i;return[lerp(p[i][0],p[i+1][0],r),lerp(p[i][1],p[i+1][1],r)]};
 const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>=3.5&&t<3.68?22*(1-(t-3.5)/.18):0))*u*SH,inn=out(P(t,2.08,2.26)),lock=io(P(t,3.52,3.68));
@@ -399,6 +399,51 @@ const drawBoot=t=>{const yC=H*(.5-.036);
     if(t<3.82)seamLight(1,1-P(t,3.76,3.82));
     armCheck(t,4.6,-1);armCheck(t,5,1);
     if(t>5.6){const f=(1-P(t,5.6,5.95))**2;rect(0,0,W,H,'#ffe9c8',.6*f*FL);g.globalCompositeOperation='lighter';g.globalAlpha=f;g.drawImage(GLOW,-W*.4,yC-H*.12*f,W*1.8,H*.24*f);g.globalCompositeOperation='source-over'}}};
+// ---------- the light mech wakes up another way: no reactor, no shutters. One eye. Its lens rings turn and lock, the iris opens, the picture hunts for focus, then the line and the jets report in.
+// runs in plain seconds
+const LB={lock:[1.0,1.65,2.3],open:2.9,wide:3.75,sharp:4.7,armL:5.1,armR:7.0,on:9.1,end:9.75};
+const irisR=t=>{const M=Math.hypot(W,H)*.56,a=min(W,H);return a*.055*out(P(t,LB.open,LB.open+.16))+a*.12*io(P(t,LB.open+.3,LB.open+.5))+(M-a*.1)*P(t,LB.wide,LB.wide+.62)**2.2};
+const ringL=(t,i,a)=>{const L=LB.lock[i],k=out(P(t,.28+i*.16,.75+i*.16));if(k<=0)return;const R0=min(W,H)*[.40,.315,.235][i],seg=[5,3,8][i],gap=[.16,.34,.12][i],wd=[15,26,9][i]*u,done=t>=L,f=done?1-P(t,L,L+.3):0,left=max(0,L-t);
+  // each one turns, overshoots a notch and drops home
+  const rot=(i%2?-1:1)*(left*left*2.1+left*1.3)+(done?Math.sin((t-L)*46)*.03*Math.exp(-(t-L)*13):0);
+  g.save();g.rotate(rot-PI/2);for(let n=0;n<seg;n++){const s0=2*PI/seg*n+gap/2,s1=s0+(2*PI/seg-gap)*k;g.globalAlpha=a*(done?.85:.34);g.strokeStyle=f>.02?HOT:done?AMB:INK;g.lineWidth=wd*(1+.5*f);g.lineCap='butt';g.beginPath();g.arc(0,0,R0,s0,s1);g.stroke();
+    if(i===1){g.globalAlpha=a*.5;g.strokeStyle=BLK;g.lineWidth=2*u;for(let q=1;q<6;q++){const z=lerp(s0,s1,q/6);g.beginPath();g.moveTo(cos(z)*(R0-wd/2),sin(z)*(R0-wd/2));g.lineTo(cos(z)*(R0+wd/2),sin(z)*(R0+wd/2));g.stroke()}}}g.restore();
+  // the fixed mark it has to line up with
+  g.globalAlpha=a*k;for(const q of[0,PI]){g.save();g.rotate(q);rect(-2.5*u,-R0-wd/2-13*u,5*u,9*u,done?AMB:INK,a*k*(done?1:.4));g.restore()}
+  if(f>0){g.globalCompositeOperation='lighter';g.globalAlpha=.5*f*f*a*FL;const z=R0*1.7;g.drawImage(GLOW,-z,-z,z*2,z*2);g.globalCompositeOperation='source-over'}};
+const irisDraw=t=>{const r=irisR(t),N=9,M=Math.hypot(W,H),tw=.55*P(t,LB.open,LB.wide+.62)+.35,sh=t>LB.open&&t<LB.open+.2?rnd(1.5,-1.5)*u*SH:0;if(r>M*.56)return;g.save();g.translate(W/2+sh,H*.464+sh);
+  // nine steel leaves, each laid over the next, their inner edges making the hole
+  const pt=(i,R,o=0)=>{const a=2*PI*i/N+tw+o;return[cos(a)*R,sin(a)*R]};for(let i=0;i<N;i++){const[ax,ay]=pt(i,r),[bx,by]=pt(i+1,r),m=2*PI*(i+.5)/N+tw,dir=n=>{const z=2*PI*(n+.5)/N+tw;return[-sin(z),cos(z)]},e=dir(i),q=dir(i-1),F=M*1.3,p=[ax,ay,bx,by,bx+e[0]*F,by+e[1]*F,ax+q[0]*F,ay+q[1]*F],lit=.5+.5*cos(m+2.2),gr=g.createLinearGradient(ax,ay,ax+cos(m)*M*.6,ay+sin(m)*M*.6),v=Math.round(16+lit*30);
+    gr.addColorStop(0,`rgb(${v+16},${v+22},${v+27})`);gr.addColorStop(.12,`rgb(${v},${v+4},${v+8})`);gr.addColorStop(1,'#05080a');g.globalAlpha=1;g.fillStyle=gr;poly(g,p);g.fill();line(bx,by,bx+e[0]*F,by+e[1]*F,'#010203',5*u,.9);line(bx-e[1]*3*u,by+e[0]*3*u,bx+e[0]*F-e[1]*3*u,by+e[1]*F+e[0]*3*u,'#8fa0a9',1.3*u,.28+.3*lit);
+    if(r>1)line(ax,ay,bx,by,'#dfeaee',2.4*u,.75)}
+  if(r>1){g.globalCompositeOperation='lighter';g.globalAlpha=.55*(1-P(t,LB.wide,LB.wide+.5));const z=r*2.4+60*u;g.drawImage(GLOW,-z,-z,z*2,z*2);g.globalCompositeOperation='source-over'}g.restore()};
+// the two things this mech really has. Left: the jets on its back, for the slam. Right: the harpoon line in the forearm
+const kitCheck=(t,t0,side)=>{const a=P(t,t0,t0+.08)*(1-P(t,LB.on-.22,LB.on));if(a<=0)return;const k=P(t,t0+.15,t0+1.3),ok=k>=1,q=out(P(t,t0,t0+.22)),x=side<0?W*.045:W*.955,y=H*.93,S=1.25*u,f=1-P(t,t0+1.3,t0+1.6),c=ok?f>.02?HOT:AMB:INK;g.save();g.translate(x+side*(1-q)*60*u,y);
+  const w=330*S;fillP(side<0?[0,-6*S,w,-6*S,w-14*S,0,0,0]:[0,-6*S,-w,-6*S,-w+14*S,0,0,0],INK,a*.16);fillP(side<0?[0,-6*S,w*k,-6*S,max(0,w*k-14*S),0,0,0]:[0,-6*S,-w*k,-6*S,-max(0,w*k-14*S),0,0,0],c,a);
+  text(side<0?'JETS':'GUTLINE',0,-52*S,40*S,INK,a,side<0?'left':'right',700,.01);text(ok?side<0?'Slam ready':'24 m, hook set':side<0?'Pressure '+Math.floor(k*100)+'%':'Winding '+(24*k).toFixed(1)+' m',0,-20*S,23*S,ok?AMB:INK,a,side<0?'left':'right',600,.01);
+  g.translate(-side*(side<0?238:262)*S,-66*S);g.scale(S,S);
+  if(side<0)for(const m of[-1,1]){g.save();g.translate(m*34,0);g.strokeStyle=INK;g.lineWidth=2.2;g.globalAlpha=a;poly(g,[-15,-46,15,-46,15,-14,24,16,-24,16,-15,-14]);g.stroke();line(-15,-14,15,-14,INK,2,a);line(-15,-36,15,-36,INK,1.3,a*.6);const j=clamp((k-.25)/.75),fl=(ok?34+26*f:j*rnd(26,8));if(j>0){fillP([-19,18,19,18,7,18+fl*.7,0,18+fl,-7,18+fl*.7],AMB,a*.65);fillP([-10,18,10,18,0,18+fl*.62],HOT,a)}g.restore()}
+  else{const th=k*26;g.globalAlpha=a;g.strokeStyle=INK;g.lineWidth=2.2;g.beginPath();g.arc(0,-14,34,0,2*PI);g.stroke();for(let i=0;i<Math.ceil(k*6);i++){g.globalAlpha=a*.9;g.strokeStyle=c;g.lineWidth=2.6;g.beginPath();g.arc(0,-14,11+i*3.7,th+i,th+i+5.2);g.stroke()}g.save();g.translate(0,-14);g.rotate(th);for(let i=0;i<3;i++){g.rotate(2*PI/3);rect(-1.5,0,3,10,INK,a)}g.restore();
+    const e=back(P(t,t0+1.05,t0+1.3)),bx=-48-(1-e)*70;line(-30,2,bx,2,c,2.2,a);fillP([bx+4,-6,bx-20,-6,bx-46,2,bx-20,10,bx+4,10],c,a*(.35+.65*e));fillP([bx-14,-6,bx+2,-19,bx,-6],c,a*e);fillP([bx-14,10,bx+2,23,bx,10],c,a*e)}g.restore()};
+let blurOn=-1;const setBlur=b=>{b=Math.round(b*2)/2;if(b!==blurOn){blurOn=b;cLive.style.backdropFilter=b>0?`blur(${b}px)`:''}};
+const drawLight=t=>{const cy=H*.464,open=t>=LB.open;
+  if(!open)rect(0,0,W,H,'#020405');
+  // the picture hunts: past sharp, back, then holds
+  setBlur(open&&t<LB.sharp+.3?18*u*abs(cos(P(t,LB.open,LB.sharp)*PI*1.5))*(1-P(t,LB.open,LB.sharp)**2):0);
+  if(open){const s=1-P(t,LB.wide,LB.sharp+.6);if(s>0){noise(0,0,W,H,.2*s,2);scans(.12*s)}
+    // one level sweep across the new picture, and the machine knows where it stands
+    const w=P(t,LB.wide+.5,LB.sharp+.45);if(w>0&&w<1){const x=W*(1.1*io(w)-.05),al=sin(w*PI);const gr=g.createLinearGradient(x-W*.16,0,x,0);gr.addColorStop(0,'rgba(99,200,255,0)');gr.addColorStop(1,'rgba(99,200,255,.26)');g.globalAlpha=al;g.fillStyle=gr;g.fillRect(x-W*.16,0,W*.16,H);rect(x,0,2*u,H,HOT,.85*al)}}
+  if(t<LB.wide+.7)irisDraw(max(t,LB.open-.001));
+  if(!open){const d=1-P(t,LB.open-.45,LB.open);rect(0,0,W,H,'#020405',clamp(.3+.7*(1-P(t,1.2,2.9))))}
+  // rings, and the filament in the middle that the light comes from
+  const ra=t<LB.wide?1:1-P(t,LB.wide,LB.wide+.3);if(ra>0){g.save();g.translate(W/2,cy);const z=1+1.5*P(t,LB.wide,LB.wide+.35)**2;g.scale(z,z);for(let i=0;i<3;i++)ringL(t,i,ra);
+    if(!open){const n=LB.lock.filter(l=>t>=l).length,p=P(t,.1,.4),fk=t<.7&&rnd()<.35?.25:1;g.globalCompositeOperation='lighter';g.globalAlpha=clamp((.18+.24*n)*p*fk);const q=min(W,H)*(.10+.09*n+.35*P(t,LB.open-.25,LB.open));g.drawImage(GLOW,-q,-q,q*2,q*2);g.globalCompositeOperation='source-over';g.globalAlpha=p*fk;g.fillStyle=n?HOT:AMB;g.beginPath();g.arc(0,0,(3+3.5*n)*u,0,2*PI);g.fill();
+      const e=out(P(t,.1,.5))*W*.5;line(-e,0,-min(e,min(W,H)*.47),0,INK,1.4*u,.4*p);line(min(e,min(W,H)*.47),0,e,0,INK,1.4*u,.4*p)}g.restore();
+    const L=LB.lock,n=L.findIndex(l=>t<l),nm=['Outer ring','Focus ring','Iris drive'],x=W/2+min(W,H)*.47+22*u;if(t>.5&&W>900&&!open)nm.forEach((s_,i)=>{const on=t>=L[i],now_=n===i;text(s_,x,cy+(i-1)*42*u-14*u,25*u,on?AMB:INK,on?1:now_?.85:.3,'left',600,.01);if(on)rect(x-14*u,cy+(i-1)*42*u-34*u,5*u,25*u,AMB,1)})}
+  if(t>.5&&t<LB.open)text(NAME,W/2-min(W,H)*.47-22*u,cy-9*u,52*u,INK,P(t,.5,.7)*(1-P(t,LB.open-.15,LB.open)),'right',700,0);
+  const hit=P(t,LB.open,LB.open+.12);if(open&&hit<1)rect(0,0,W,H,HOT,.35*(1-hit)*FL);
+  if(t>LB.wide+.55){kitCheck(t,LB.armL,-1);kitCheck(t,LB.armR,1)}
+  if(t>LB.on){const f=(1-P(t,LB.on,LB.on+.4))**2;rect(0,0,W,H,HOT,.4*f*FL);const y=H*io(P(t,LB.on,LB.on+.35));rect(0,y,W,3*u,HOT,.8*f)}};
 const drawOff=t=>{const a=P(t,0,.8),c=io(P(t,.95,1.28)),l=P(t,1.3,1.85);
   if(t<.95){noise(0,0,W,H,.12+.5*a*(rnd()<.7?1:.5),2.4);rect(0,0,W,H,BLK,.55*a);const r=(t*2.2%1)*H*1.2-H*.1;rect(0,r,W,H*.1,BLK,.6);for(let i=0;i<4;i++)noise(0,rnd(H),W,rnd(H*.08,H*.01),.8,3);tear((.6+a)*SH+.05,4+(a*6|0));
     if(t>.15){const s=min(66*u,W*.1);text('SIGNAL LOST',W/2+rnd(3,-3)*u*SH,H*.5+s*.3,s,HOT,rnd()<.85?1:.5,'center',700,.06)}}
@@ -406,16 +451,18 @@ const drawOff=t=>{const a=P(t,0,.8),c=io(P(t,.95,1.28)),l=P(t,1.3,1.85);
 
 // ---------- frame
 let darkA=0,darkL='',darkT=0,darkHold=false;
-const EV=[[3.7,'shutters'],[4.6,'armL'],[5,'armR'],[5.6,'online']];
+const EV=LT?[[LB.open,'shutters'],[LB.armL,'armL'],[LB.armR,'armR'],[LB.on,'online']]:[[3.7,'shutters'],[4.6,'armL'],[5,'armR'],[5.6,'online']];
+// when the picture appears, when the display comes on, when it is over
+const FEED=LT?LB.open:3.72,ON=LT?LB.on:5.6,END=LT?LB.end:6.2;
 const setFeed=o=>{if(cGlass._o!==o){cGlass._o=o;cGlass.style.opacity=o}};
 const fit=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight,d=min(window.devicePixelRatio||1,1.5);if(w===W&&h===H&&d===D&&grainPat)return;W=w;H=h;D=d;u=clamp(min(W/1600,H/900),.66,1.7);cLive.width=W*D;cLive.height=H*D;grainPat=g.createPattern(grain,'repeat');scanPat=g.createPattern(scan,'repeat');drawGlass();paintCracks();bakeSoon();if(boot)bakeAll()};
-const endBoot=()=>{const b=boot;boot=null;rev=1;b.done()};
-const frame=dt=>{fit();const t=boot?warp(now()-boot.t0):0;if(fx.tear>.12||off&&now()-off.t0<.95||boot&&boot.skip==null&&t>=5.6&&t<5.72)beginTear();try{draw(dt)}finally{if(cuts)endTear()}};
+const endBoot=()=>{setBlur(0);const b=boot;boot=null;rev=1;b.done()};
+const frame=dt=>{fit();const t=boot?warp(now()-boot.t0):0;if(fx.tear>.12||off&&now()-off.t0<.95||boot&&boot.skip==null&&t>=ON&&t<ON+.12)beginTear();try{draw(dt)}finally{if(cuts)endTear()}};
 const draw=dt=>{T+=dt;g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
   cine+=((cineOn?1:0)-cine)*min(1,dt*7);if(abs(cine-(cineOn?1:0))<.004)cine=cineOn?1:0;
-  if(boot){let t=warp(now()-boot.t0);if(boot.skip!=null){const q=now()-boot.skip;t=max(boot.at,5.6)+q/.22*(6.2-max(boot.at,5.6))}
+  if(boot){let t=warp(now()-boot.t0);if(boot.skip!=null){const q=now()-boot.skip;t=max(boot.at,ON)+q/.22*(END-max(boot.at,ON))}
     for(;boot.e<EV.length&&t>=EV[boot.e][0];boot.e++)if(boot.skip==null||EV[boot.e][1]==='online')try{boot.on&&boot.on(EV[boot.e][1])}catch(e){console.error(e)}
-    if(!boot)return;setFeed(t>3.72?1:0);if(t>=6.2){endBoot()}else{drawBoot(t);if(t>5.6){rev=P(t,5.6,6.15);overlay(dt,rev);if(boot.skip==null&&t<5.72)tear(.5*SH*(1-P(t,5.6,5.72)),3);effects(dt)}return}}
+    if(!boot)return;setFeed(t>FEED?1:0);if(t>=END){endBoot()}else{(LT?drawLight:drawBoot)(t);if(t>ON){rev=P(t,ON,END-.05);overlay(dt,rev);if(boot.skip==null&&t<ON+.12)tear(.5*SH*(1-P(t,ON,ON+.12)),3);effects(dt)}return}}
   if(off){const q=now()-off.t0,t=q<2.1?q*.945/2.1:.95+(q-2.1)*.75;if(t<.95)overlay(dt,1);drawOff(t);if(q>3.5){const cb=off.cb;off=null;visible=false;darkA=1;darkT=T;darkL='SIGNAL LOST';cCrack.style.opacity=0;setFeed(0);cb&&cb()}return}
   setFeed(visible?1:0);overlay(dt,1);if(darkA>.002){rect(0,0,W,H,'#030202',darkA);if(darkL)text(darkL,W/2,H*.47,min(44*u,W*.08),INK,.6*P(T,darkT+.2,darkT+1)*(1-(darkHold?0:P(T,darkT+2,darkT+3.2))),'center',600,.14,0)}if(drops.length)drawDrops(dt);for(const m of marks){drawMark(m);m.t+=dt}marks=marks.filter(m=>m.t<.25);effects(dt)};
 // keeps boot and shutdown running when the game is not calling update()
@@ -424,7 +471,7 @@ const kick=()=>{lastFrame=now();if(!opts.now&&!raf)raf=requestAnimationFrame(loo
 
 const api={
   boot(on){if(boot)endBoot();api.reset();fit();bakeAll();return new Promise(done=>{boot={t0:now(),on,done,e:0,skip:null};rev=0;setFeed(0);frame(.001);kick()})},
-  skipBoot(){if(boot&&boot.skip==null){boot.at=warp(now()-boot.t0);if(boot.at<6)boot.skip=now()}},
+  skipBoot(){if(boot&&boot.skip==null){boot.at=warp(now()-boot.t0);if(boot.at<END-.2)boot.skip=now()}},
   update(dt,s){if(s)Object.assign(S,s);lastUp=lastFrame=now();frame(clamp(dt||0,0,.1))},
   hurt(k=1,dirX=0){hit={t:.32,k,d:clamp(dirX,-1,1)};vx-=dirX*760*k*u*SH;vy+=rnd(420,-420)*k*u*SH+140*k*u*SH;vr+=(-dirX*.9+rnd(.5,-.5))*k*SH;vz+=.9*k*SH;fx.tear=max(fx.tear,.45+.4*k);fx.noise=max(fx.noise,.4*k);addCrack(k,dirX)},
   land(k=1,x=.5,y=.5,kind='body'){const n=kind==='head'?22:kind==='arm'?11:16,a0=rnd(2*PI),s=[];if(kind==='block')for(let i=0;i<9;i++)s.push({l:rnd(1,.35),b:rnd(.75,.05),c:rnd()<.5});else for(let i=0;i<n;i++)s.push({a:a0+i/n*2*PI+rnd(.3,-.3),l:i%4?rnd(.7,.28):rnd(1.3,.9),w:rnd(.02,.008),c:rnd()<.4});

@@ -151,8 +151,22 @@ const makeSound=(ctxFactory)=>{
   };
 
   // ---------- one-shot sounds ----------
+  // the light mech wakes up without a reactor: thin current, three rings locking, an iris, then the jets and the line. Times are LB in game_hud.js
+  const lightBoot=(T,v,P)=>{ P.cancelScheduledValues(0); P.setValueAtTime(0,T); P.setValueAtTime(0,T+3.6); P.linearRampToValueAtTime(1,T+9.2);
+    noise(v,T+.08,{g:.3,a:.004,d:.05,hp:2600}); for(const m of [1,1.004,2.5]) tone(v,T+.1,'sine',[620*m,1180*m,2.6],{g:.035/m,a:.5,h:2.2,d:.5}); rumble(v,T+.2,{g:.45,a:1.2,h:1.8,d:.6,lp:130});
+    [1,1.65,2.3].forEach((L,i)=>{ const c=T+L; tone(v,c-.6,'sawtooth',[150+i*55,60+i*20,.58],{g:.13,a:.1,h:.42,d:.06,bp:[1500,600,.58],q:1.2}); for(let k=0;k<7;k++) click(v,c-.55*(1-(k/7)**.6),.22,2400+i*400);
+      duck(c,.3); clunk(v,c,.6+i*.16,1.7-i*.3); play(v,c,any('plate'),{g:.42,rate:2.3-i*.35,hp:500,d:.8}); });
+    const o=T+2.9; duck(o,.9); crack(v,o,.6,2400); sub(v,o,.9,80,.5); play(v,o+.01,B.tear,{g:.12,off:.4,rate:[1.5,2.2,.14],a:.01,h:.1,d:.08,hp:1200}); play(v,o+.3,B.tear,{g:.12,off:.9,rate:[1.4,1.9,.2],a:.02,h:.14,d:.08,hp:1200}); clunk(v,o+.5,.4,1.6);
+    noise(v,o+.1,{g:.12,a:.2,h:.9,d:.7,bp:[700,2600,.5,900,.5],q:1.5});
+    const w=T+3.75; duck(w,.7); play(v,w,B.tear,{g:.2,off:1.3,rate:[1.2,2.5,.55],a:.02,h:.5,d:.12,hp:700}); noise(v,w,{g:.5,a:.3,h:.1,d:.6,bp:[300,1900,.4,500,.6],q:.8}); clunk(v,w+.6,.8,.9); sub(v,w+.6,.7,70,.5);
+    const l=voice({g:.8,pan:-.65,send:.25}), r=voice({g:.8,pan:.65,send:.25}); v.also=[l,r];
+    arm(l,T+5.1,.55,.7,150); clunk(l,T+6.33,.4,1.5); noise(l,T+5.3,{g:.5,a:1.05,h:.1,d:.7,bp:[380,2400,1.1,700,.7],q:.9}); rumble(l,T+5.4,{g:1,a:.9,h:.15,d:.7,lp:260});
+    arm(r,T+7,.55,.7,162); for(let k=0;k<26;k++) click(r,T+7.15+1.12*(k/26)**.8,.3,1500+k*50); tone(r,T+7.15,'sawtooth',[90,310,1.1],{g:.14,a:.05,h:1.02,d:.08,bp:[700,2100,1.1],q:1.1}); clunk(r,T+8.3,.85,1.3); play(r,T+8.3,any('plate'),{g:.6,rate:2,hp:600,d:.7});
+    const p=T+9.1; duck(p,.7); crack(v,p,.5,1800); sub(v,p,1.05,74,.7); noise(v,p,{g:.6,a:.02,h:.12,d:.9,bp:[2600,400,.9],q:.6});
+    for(const [f,g] of [[55,.28],[82.4,.22],[164.8,.12],[246.9,.07]]) for(const det of [-6,6]) tone(v,p,'sawtooth',f,{g:g*.5,det,a:.02,h:.3,d:1.4,lp:[400,2600,.14,320,1.2],hot:1}); };
   const S={
-    boot(){ S.stopBoot(); const T=ctx.currentTime+.004, v=bootV=voice({g:.8,send:.25}), P=N.power.gain;
+    boot(kind){ S.stopBoot(); const T=ctx.currentTime+.004, v=bootV=voice({g:.8,send:.25}), P=N.power.gain;
+      if(kind==='light') return lightBoot(T,v,P);
       P.cancelScheduledValues(0); P.setValueAtTime(0,T); P.setValueAtTime(0,T+6.0); P.linearRampToValueAtTime(1,T+10.6);
       clunk(v,T+.35,1.1,.8); clunk(v,T+.41,.35,1.5);                                                     // main relay
       tone(v,T+.5,'sawtooth',50,{g:.16,a:1.8,h:5.2,d:1.8,lp:[180,420,3]}); tone(v,T+.5,'square',100.4,{g:.035,a:1.7,h:5,d:1.6,bp:900,q:.8});
