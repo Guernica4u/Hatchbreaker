@@ -14,7 +14,7 @@ You need:
 |---|---|---|
 | Git, and write access to this repo | Getting and sharing changes | Yes |
 | Node.js | Building `game.html` | Yes. Nothing to install with npm |
-| Python 3 | The test server | Yes. `tools/outline.py` also wants `numpy` and `pillow` |
+| Python 3 | The test server | Yes. |
 | Blender 5.2 | Changing the shape of a mech or the pilot | Only for models |
 
 ```
@@ -46,9 +46,9 @@ The repo is public. No keys, emails, real names or paths from your computer in f
 
 ## What the game is
 
-You are the mech, seen from inside its cockpit. Walk up, punch, block, dash, wear their armour down, tear the hatch open, pull the pilot out, crush them or punch them out of the arena. If you lose, the same thing is done to you, seen from your own seat.
+You are the mech, seen from inside its cockpit. Walk up, punch, block, dash, wear their armour down, tear the hatch open, pull the pilot out, crush them and throw them aside. If you lose, the same thing is done to you, seen from your own seat.
 
-A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, click for a random finisher, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
+A fight goes: boot-up, the enemy drops out of the sky, fight, "Armour broken", F to rip the hatch, E to grab the pilot, click to finish. With an arm gone, F kicks them down instead, R for the next enemy. Losing: the screen dies, you hear them come, they rip your hatch and pull you out, R to reboot.
 
 ## What the owner likes and does not like
 
@@ -94,7 +94,7 @@ Learned the hard way. Read it before you design anything.
 | `mech_parts.py` / `mech_cockpit.py` | The shapes: hull, arms, legs / the inside |
 | `mech_look.py` / `mech_output.py` | Paint and wear / lighting, baking, export |
 | `pilot_blend.py` | The pilot |
-| `tools/` | Test server, syntax check, test helpers, outline tracer |
+| `tools/` | Test server, syntax check, test helpers |
 
 ### Map of `game.src.html`
 
@@ -140,7 +140,7 @@ The code is dense, with long lines. Search for names rather than reading top to 
 
 A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), plus events such as `[.53,'hit','L',.8]`: at .53 s the left arm hits with strength .8. `mech.idle` replaces the guard pose while set, and `mech.ease` is how fast it settles.
 
-**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`, `launch`, `hurl` or `thrash`, or `butt` and `stomp` with no arms) or a move in a fight: the arm grab (`arm`) and the swing with a torn-off arm (`club`). `mech.hands.L.w` above 0 means something else is steering that hand.
+**Order of things.** `mech.act` is the punch being played. `mech.job` is a finisher (`rip`, `grab`, `crush`, `launch`, `hurl` or `thrash`, or `butt` and `stomp` with no arms) or a move in a fight: the arm grab (`arm`). `boot` is the one-armed kick. `mech.hands.L.w` above 0 means something else is steering that hand.
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
@@ -150,11 +150,11 @@ A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), pl
 
 **Heat.** `st.heat`, 0 to 1. Punch .11, two-handed smash .2, guard punch .045, dash .27, ram .16. At 1 you overheat until it falls under .25: no dash, weak punches. Cools after .85 s without use. Only you have heat today; the enemy does not.
 
-**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, back, reach, hold, carry, club, hurt, stun, held, wait`. How often it does what comes from `way()`: to change or add an enemy, edit its line in `WAYS` and put its name in `NAMES`. `tele` is the glowing eye before a punch: always keep a warning like that.
+**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, back, reach, hold, hurt, stun, held, wait`. How often it does what comes from `way()`: to change or add an enemy, edit its line in `WAYS` and put its name in `NAMES`. `tele` is the glowing eye before a punch: always keep a warning like that.
 
 **Slow motion and hit stops.** `freeze(seconds)` stops the action, `slowTo` / `slowT` slow it. Use small amounts. The owner notices when they get in the way.
 
-**The display.** `hud.update(dt, state)` once a frame. Also `hud.message(big, seconds, small)`, `hud.prompt(key, text)`, `hud.hurt`, `hud.land`, `hud.glitch`. The mech outline is `BODY`, traced by `tools/outline.py`.
+**The display.** `hud.update(dt, state)` once a frame. Also `hud.message(big, seconds, small)`, `hud.prompt(key, text)`, `hud.hurt`, `hud.land`, `hud.glitch`. The mech display is a set of pictures `portrait()` takes of the real model at load. Messages are short machine readouts, never advice.
 
 ## Adding a move that touches the other mech
 
@@ -176,7 +176,7 @@ Nothing here is ready for two different bodies yet. These are tied to the curren
 - `load()`: one `mech.glb`, cloned for the enemy
 - `game_mech.js`: `BOX`, `LIMB`, `HULL`, `PROBE`, the guard and block poses, arm and leg lengths taken in `rig()`
 - `game.src.html`: `EYE=7` and the camera point in `camera()`, `HOLD`, `RP` (hands on the doors), `GRIP`, `PALM`, `grasp`, `gap`, the pilot's seat position in `begin()` and `blackout()`, smoke and lamp positions, `spotOf`
-- `game_hud.js`: `BODY`
+- `hud.setBody(portrait(model))`: once per mech model
 - `build_game.js`: packs a single `GLB`
 
 Keep the joint names the same in every mech (`shoulder.L`, `elbow.L`, `wrist.L`, `ram.L`, `hatch_top`, `hatch_low`, `eye`, ...). Every finisher finds its parts by those names. Do this move first with the current mech only, and check that nothing changed, before adding a new one.
@@ -195,7 +195,6 @@ blender -b --factory-startup --python mech_blend.py -- final     # bakes texture
 - The model is written in code. `mech.blend` is written by the script, so changes made by hand in Blender are lost.
 - Pictures lie less than descriptions. Render, look, fix, repeat, before showing anything.
 - `mech_rng.json` fixes the random panel pattern, so changing the torso does not reshuffle the arms and legs the owner likes.
-- After changing the outside shape, run `tools/outline.py` and paste its line over `const BODY=` in `game_hud.js`.
 
 ## Testing
 
@@ -234,12 +233,13 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `gripStat('L',me)` | How well the hands sit in the arm grab, and how deep they cut into the hull. `foe` instead of `me` turns it round |
 | `await armSheet('name',.4,true,'L',me)` | Pictures of the arm grab: how whole the arm is, staggered or not, which arm, who grabs |
 | `await shoulderSheet('name')`, `await reachPair('name',.2)` | Your own shoulders during punches. The second one shows guard punches aimed high at full reach, with and without the shoulder mount |
-| `await tearSheet('name','L')` | Pictures of tearing the arm off, carrying it, the swing and the empty shoulder |
+| `await tearSheet('name','L')` | Pictures of tearing the arm off, throwing it away and the empty shoulder |
 | `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
 | `await launchSheet(true,'name')` | Toss the pilot up and punch them away. Says where the fist and the pilot are just before the hit |
 | `await hurlSheet(true,'name')` | The one-armed throw. Says how close the pilot comes to your eyes and to the wreck |
 | `await thrashSheet(true,'name')` | The ground slams. For three of them: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck |
 | `await stompSheet(true,'name')` | The armless stomp. `foot` = how far the ankle is from the pilot when it lands |
+| `await stumpSheet('name')`, `await bootSheet(true,'name')` | The torn shoulder close up; the one-armed kick, on a kneeling (`true`) or slumped wreck |
 | `await buttSheet(true,'name')` | The armless headbutt finisher, on a kneeling (`true`) or slumped (`false`) wreck. Lists for each blow: time, how far your hood is from the middle of their torso (the hatch is at about 1), its height, your eyes' distance, and the gap |
 | `errs` | Script errors. Should be `[]` |
 

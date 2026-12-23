@@ -10,7 +10,7 @@ button{font:inherit;font-weight:700;font-size:20px;color:#17130d;background:#ffb
 label{display:flex;gap:16px;align-items:center;margin:0 0 14px;min-width:330px;justify-content:space-between}input[type=range]{accent-color:#ffb066;width:190px}
 </style></head><body><canvas id="c"></canvas><div id="hud"></div>
 <div class="panel" id="title"><h1>Hatch&shy;breaker</h1><p>You are the mech. Close the distance, break their armour, then tear the hatch open.</p>
-<dl><dt>Mouse</dt><dd>Look and aim. Punches land where you look: arms, legs, eye</dd><dt>Left / right click</dt><dd>Left arm / right arm</dd><dt>W A S D</dt><dd>Walk</dd><dt>Space</dt><dd>Dash. You can't be hit mid-dash, but it builds heat</dd><dt>Shift</dt><dd>Block (hold). Click while blocking to punch from cover</dd><dt>F</dt><dd>Rip the hatch open, once their armour breaks</dd><dt>E</dt><dd>Grab the pilot. Click to finish them</dd></dl>
+<dl><dt>Mouse</dt><dd>Look and aim. Punches land where you look: arms, legs, eye</dd><dt>Left / right click</dt><dd>Left arm / right arm</dd><dt>W A S D</dt><dd>Walk</dd><dt>Space</dt><dd>Dash. You can't be hit mid-dash, but it builds heat</dd><dt>Shift</dt><dd>Block (hold). Click while blocking to punch from cover</dd><dt>F</dt><dd>Once their armour breaks: rip the hatch open. With an arm gone: kick them down</dd><dt>E</dt><dd>Grapple an arm, then click fast to tear it off. After the hatch: grab the pilot</dd></dl>
 <button id="go" disabled>Loading</button></div>
 <div class="panel" id="pause" hidden><h2>Paused</h2><label>Sound<input type="range" id="vol" min="0" max="1" step=".05" value=".8"></label><label>Mouse speed<input type="range" id="sens" min=".3" max="2.5" step=".05" value="1"></label><label>Field of view<input type="range" id="fov" min="60" max="100" step="1" value="80"></label><button id="resume">Back to the fight</button></div>
 <script>/*THREE*/</script><script>/*LOADER*/</script><script>/*FX*/</script><script>/*SOUND*/</script><script>/*HUD*/</script><script>/*KIT*/</script>
@@ -91,7 +91,17 @@ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.5+.05,dScr*.55);diffuse
 metalnessFactor=mix(metalnessFactor,.6,dChip*.6);roughnessFactor=clamp(roughnessFactor+(d2.r-.5)*.5+(d1.r-.5)*.3-dScr*.15-dChip*.08,.24,1.);`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {float dF=1./(1.+pow(length(fwidth(vDP))*170.,2.));float h=d1.r*.9-d1.g*.7-dChip*.8;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)*.0035*dF);}`)};m.needsUpdate=true}
-async function load(){const m=await parse('glb'),p=await parse('pil');m.traverse(o=>{if(o.isMesh&&o.material.map)o.material.map.anisotropy=8});const m2=m.clone(true),mats=new Map();
+// pictures of the real mech for the cockpit display, one per part that can break: seen from the front, arms a little out, plain shading and dark seams.
+// The display tints them, so it always matches the model
+function portrait(src){const W=384,H=512,m=src.clone(true),sc=new T.Scene(),J={},P={};sc.add(m);m.traverse(o=>{if(o.name)J[o.name]??=o});for(const[n,a]of[['shoulderL',10],['shoulderR',-10],['hipL',2],['hipR',-2]])J[n]?.rotateZ(a*Math.PI/180);
+  const mat=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:'varying vec3 n,q;void main(){n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);q=p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader:'varying vec3 n,q;void main(){vec3 N=normalize(n);if(N.z<0.)N=-N;float l=.16+.62*max(0.,dot(N,normalize(vec3(-.35,.75,.6))))+.3*pow(max(0.,N.z),3.);l*=1.-.75*smoothstep(.12,.7,length(fwidth(N)));l*=1.-.6*smoothstep(.03,.2,fwidth(q.z)-.02);gl_FragColor=vec4(vec3(clamp(l,0.,1.)),1.);}'});
+  const all=[];m.traverse(o=>{if(!o.isMesh)return;let q=o;while(q&&!/^mesh_/.test(q.name))q=q.parent;const n=(q||o).name.replace('mesh_',''),s=(n.match(/_?([LR])(_\d+)?$/)||[])[1],k=/^(shou|elbo|wris|fing|thum|ram)/.test(n)?'arm'+s:/^(hip|knee|ankle)/.test(n)?'leg'+s:/^(hatch_top|eye)/.test(n)?'head':'torso';o.material=mat;o.visible=true;all.push(o);(P[k]??=[]).push(o)});
+  m.updateMatrixWorld(true);const b=new T.Box3().setFromObject(m,true),h=(b.max.y-b.min.y)*1.03,w=h*W/H,cy=(b.max.y+b.min.y)/2,c=new T.OrthographicCamera(-w/2,w/2,h/2,-h/2,.1,60);c.position.set(0,cy,30);c.updateMatrixWorld();
+  const rt=new T.WebGLRenderTarget(W*2,H*2),px=new Uint8Array(W*H*16),old=R.getClearColor(new T.Color()),oa=R.getClearAlpha(),sh=R.shadowMap.enabled,out={w:W,h:H,parts:{}};R.shadowMap.enabled=false;R.setRenderTarget(rt);R.setClearColor(0,0);
+  for(const k in P){for(const o of all)o.visible=P[k].includes(o);R.clear();R.render(sc,c);R.readRenderTargetPixels(rt,0,0,W*2,H*2,px);const cv2=document.createElement('canvas');cv2.width=W*2;cv2.height=H*2;const g=cv2.getContext('2d'),d=g.createImageData(W*2,H*2);for(let y=0;y<H*2;y++)d.data.set(px.subarray((H*2-1-y)*W*8,(H*2-y)*W*8),y*W*8);g.putImageData(d,0,0);const s=document.createElement('canvas');s.width=W;s.height=H;const z=s.getContext('2d');z.imageSmoothingQuality='high';z.drawImage(cv2,0,0,W,H);out.parts[k]=s}
+  R.setRenderTarget(null);R.setClearColor(old,oa);R.shadowMap.enabled=sh;rt.dispose();mat.dispose();return out}
+async function load(){const m=await parse('glb'),p=await parse('pil');m.traverse(o=>{if(o.isMesh&&o.material.map)o.material.map.anisotropy=8});hud.setBody?.(portrait(m));const m2=m.clone(true),mats=new Map();
   m2.traverse(o=>{if(!o.isMesh)return;let c=mats.get(o.material);if(!c){c=o.material.clone();mats.set(o.material,c);if(c.name.startsWith('mech'))c.color.set(c.name=='mech_pit'?'#e6d6c8':'#c98f74');if(c.name.startsWith('glow')){c.color.set('#200400');c.emissive=new T.Color('#ff3512');ai.glow=c}}o.material=c});
   const seen=new Set();for(const q of[m,m2])q.traverse(o=>{if(o.isMesh&&/^(scr|amb)/.test(o.material.name))o.material.emissiveIntensity=.85;if(o.isMesh&&o.material.name.startsWith('mech')&&!seen.has(o.material)){seen.add(o.material);detail(o.material)}});
   me=new K.Mech(m,{guard:myGuard,block:myBlock,on:(...a)=>happen(me,...a)});foe=new K.Mech(m2,{dent:true,guard:{...GUARD,L:[1.72,-.85,1.0,0],R:[1.72,-.8,.85,0]},on:(...a)=>happen(foe,...a)});me.look=0;me.fade={};foe.fade={};S.add(me.g,foe.g);
@@ -105,7 +115,7 @@ async function load(){const m=await parse('glb'),p=await parse('pil');m.traverse
     for(const k of[1,-1]){const disc=(r,w,x,m,y=0,z=0,n=12)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r*1.06,w,n).rotateZ(k*Math.PI/2),m);c.position.set(k*x,MOUNT.y+y,MOUNT.z+z);c.userData.cover=k>0?'L':'R';me.J.torso.add(c);flanks.push(c)};
       disc(.45,.05,.92,plate);disc(.33,.05,.89,dark);disc(.27,.06,.87,plate);disc(.12,.08,.83,dark,0,0,6);for(let n=0;n<8;n++){const a=n*Math.PI/4+.39;disc(.028,.04,.885,dark,Math.cos(a)*.39,Math.sin(a)*.39,6)}
       // what you see there instead once that arm has been torn off
-      const g=stump(-k,.75);g.position.set(k*(MOUNT.x+.2),MOUNT.y,MOUNT.z);g.scale.set(.6,.85,.85);g.userData.torn=k>0?'L':'R';me.J.torso.add(g);flanks.push(g)}}
+      const g=stump(-k,.75);g.position.set(k*(MOUNT.x+.12),MOUNT.y,MOUNT.z);g.scale.set(.7,.85,.85);g.userData.torn=k>0?'L':'R';me.J.torso.add(g);flanks.push(g)}}
   foe.J.torso.add(lamp);lamp.position.set(0,2.15,.35);const p2=p&&p.clone(true);pilot=makePilot(p);mine=makePilot(p2);S.add(pilot.root,mine.root);mine.J.p_head.traverse(o=>{if(o.isMesh)o.visible=false});foe.pilot=pilot;me.pilot=mine;place0();state='title';fx.warm?.(R,cam);R.compile(S,cam);$('go').disabled=false;$('go').textContent='Power on'}
 const own=[],flanks=[],MOUNT={x:.93,y:1.88,z:-.05,r:.52};let ghost=null;const inside=b=>{for(const[o,m]of own)o.material=b?ghost:m;for(const m of flanks)m.visible=b};
 function place0(){me.pos.set(0,0,-7);me.yaw=view.yaw=0;me.idle=OFF;Object.assign(me.cur,K.clone(OFF));me.plant();foe.pos.set(0,0,3);foe.yaw=Math.PI;foe.height=400;foe.plant()}
@@ -152,8 +162,8 @@ function harm(v,p,x){if(state!='fight')return;const P=v.parts,was=P[p];if(was<=0
 function wreck(v,p){const q=spotOf(v,p),mine=v==me,o=v.facing();scorch(v,p);snd.snap(mine?0:pan(q));freeze(.09);v.jit=.08;for(const n of[UP,o,o.clone().negate()])fx.sparks(q,n,1.1,1.1);fx.chunks(q,o,mine?.5:1.3);fx.oil(q,o,.9);if(p!='head')fx.puff(q,UP,1.6,'#c9c6bd');
   if(p.startsWith('arm')){const s=p.slice(-1);v.queue=v.queue.filter(x=>x[0]!=s);if(v.act?.m.arms?.includes(s))v.stop(.45);v.sway[s][3]=mine?2:-4;v.sway[s][2]=(s=='L'?1:-1)*3}
   if(p.startsWith('leg'))v.sp.pelv[1]-=5;
-  hud.message(mine?PART[p]+' offline':PART[p]+' broken',1.5,mine?{a:'Use the other one',l:'Slower on your feet',t:'Your hatch is loose',h:'Aim help lost'}[p[0]]:{a:'It can only use the other one',l:'It is limping',t:'The hatch will give sooner',h:'It is losing track of you'}[p[0]]);
-  if(p.startsWith('arm')&&v.dead('L')&&v.dead('R'))later(1.55,()=>{if(state=='fight')hud.message(mine?'Both arms offline':'Both arms broken',1.7,mine?'Click to ram with your shoulder':'It can only ram you')});
+  hud.message(mine?PART[p]+' offline':'Hostile '+PART[p].toLowerCase()+' down',1.5,{l:'Mobility reduced',t:'Hatch seal weak',h:'Tracking lost'}[p[0]]);
+  if(p.startsWith('arm')&&v.dead('L')&&v.dead('R'))later(1.55,()=>{if(state=='fight')hud.message(mine?'Both arms offline':'Hostile arms down',1.7,'Ram only')});
   if(mine){shake(.6);snd.warn();hud.glitch(.8)}else{shake(.25);foe.stop(.7);ai.left=0;foe.block=false;if(ai.mode=='stun')ai.t=Math.max(ai.t,.75);else{ai.mode='hurt';ai.t=.75}}}
 // scorched plate: each limb gets its own copy of the paint the first time it needs it
 function scorch(v,p){const f=v.parts[p]<=0?.36:v.parts[p]<.5?.7:1,s=p.slice(-1);for(const j of LIMBS[p.slice(0,3)]||[])for(const m of v.skin[j+s]||[]){if(!m.userData.own){if(f==1)continue;const a=m.material,c=a.clone();c.onBeforeCompile=a.onBeforeCompile;m.userData.own=a.color.clone();m.material=c}m.material.color.copy(m.userData.own).multiplyScalar(f)}}
@@ -169,14 +179,14 @@ function ramming(d){for(const[a,v]of[[me,foe],[foe,me]]){const r=a.ram;if(!r)con
 function wounds(d){for(const v of[me,foe]){if(v.rag||v.height>1)continue;for(const p in v.parts)if(v.parts[p]<=0&&p!='torso'&&rnd()<d*1.7){fx.sparks(spotOf(v,p),V3(rnd(-1,1),rnd(-.4,1),rnd(-1,1)),rnd(.15,.5),1);if(rnd()<.35)snd.spark(v==me?.3:.22)}}if(me.parts.head<=0&&state=='fight'&&rnd()<d*.35)hud.glitch(rnd(.25,.6))}
 
 /* ---------- heat: punching and dashing share one budget. Fill it and the machine is slow, weak and can't dash until it has cooled ---------- */
-function warm(x){if(st.hot)return;st.heat=Math.min(1,st.heat+x);st.rest=0;if(st.heat>=1){st.hot=true;snd.warn();snd.vent(1);hud.message('Overheated',1.3,'No dash, weak punches')}}
+function warm(x){if(st.hot)return;st.heat=Math.min(1,st.heat+x);st.rest=0;if(st.heat>=1){st.hot=true;snd.warn();snd.vent(1);hud.message('Overheated',1.3,'Dash locked. Power reduced')}}
 function cool(d){st.rest+=d;if(st.hot||st.rest>.85)st.heat=Math.max(0,st.heat-d*(st.hot?.42:.36));if(st.hot){if(st.heat<.25){st.hot=false;snd.vent(.5)}else if(rnd()<d*7){const s=rnd()<.5?'L':'R';fx.puff(me.w('shoulder'+s).addScaledVector(me.facing(),.7),V3(0,1,0),1.1,'#d8d4cc')}}}
 const jobs=[],later=(t,f)=>jobs.push({t,f});
 function hurtFoe(d,k,kind,light){if(state!='fight')return;ai.hp=Math.max(0,ai.hp-d);ai.taken+=k;ai.takenT=2.2;
   if(ai.mode=='stun'){if(kind!='block')foe.stop(.3+.2*k)}
   else if(kind!='block'&&!ai.mad&&light&&!foe.act){foe.stop(.3);ai.mode='hurt';ai.t=.12;ai.left=0}else if(kind!='block'&&!ai.mad&&!light){if(!foe.act||foe.act.m.swing===undefined||k>=.9||foe.act.t<foe.act.m.swing){foe.stop(.35+.3*k);ai.mode='hurt';ai.t=.2+.26*k;ai.left=0}}
   if(ai.hp<.55)fx.smoke('a',()=>foe.J.torso.localToWorld(V3(.5,2.4,-1.1)),.5);if(ai.hp<.28)fx.smoke('b',()=>foe.J.torso.localToWorld(V3(-.55,1.4,.7)),.8);
-  if(ai.hp<=0){state='down';quit(foe);foe.vel.set(0,0,0);foe.kneelDown(k*(kind=='head'?1.2:1)>=1.15);snd.stagger(pan(foe.pos));ai.glow.emissiveIntensity=.4;freeze(.16);slowTo=.3;slowT=.8;hud.message('Armour broken',2,'Finish it')}}
+  if(ai.hp<=0){state='down';quit(foe);foe.vel.set(0,0,0);foe.kneelDown(k*(kind=='head'?1.2:1)>=1.15);snd.stagger(pan(foe.pos));ai.glow.emissiveIntensity=.4;freeze(.16);slowTo=.3;slowT=.8;hud.message('Hostile armour breached',2)}}
 function hurtMe(d,k=1){if(state!='fight')return;const was=st.hp;st.hp=Math.max(0,st.hp-d);if(st.hp<.3){hud.warn(true);if(was>=.3)snd.warn()}
   if(st.hp<=0){state='dead';me.vel.set(0,0,0);me.kneelDown(k>=.9);freeze(.16);slowTo=.35;slowT=1;snd.down();hud.prompt(null);hud.warn(false);ai.mode='wait';ai.end=0;hud.offline(blackout)}}
 
@@ -184,7 +194,7 @@ function hurtMe(d,k=1){if(state!='fight')return;const was=st.hp;st.hp=Math.max(0
 // out of the way, sideways and back; not again for a moment, so the second punch can catch it
 function hop(){if(ai.hopT>time)return;ai.hopT=time+1.3;ai.side=rnd()<.5?-1:1;ai.mode='circle';ai.t=rnd(.4,.8);const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=legs(foe),v=V3(c*ai.side*15-n*13,0,-n*ai.side*15-c*13).multiplyScalar(k);foe.push.add(v);foe.sp.pelv[1]-=2;snd.swing(1.1,pan(foe.pos));for(const s of['L','R'])fx.dust(foe.w('ankle'+s).setY(.1),.9)}
 function think(d){const w=way(),hands=!(foe.dead('L')&&foe.dead('R')),to=V3().copy(me.pos).sub(foe.pos),dist=to.setY(0).length(),want=Math.atan2(to.x,to.z)+(foe.parts.head<=0?Math.sin(time*1.7)*.3:0),lvl=Math.min(4,round-1);ai.t-=d;ai.grabT-=d;if(ai.reach&&ai.mode!='reach'){ai.reach=false;if(foe.idle==REACH)foe.idle=null;foe.grip.L=foe.grip.R=1}ai.takenT-=d;if(ai.takenT<0)ai.taken=0;
-  const dg=foe.act?.dodged;foe.rate=(.8+lvl*.05)*(foe.act?.m.arms?.some(s=>foe.parts['arm'+s]<.5)?.85:1);const lg=legs(foe);const turn=dg?0:ai.mode=='stun'?.5:foe.act&&foe.act.t>.3?.8:2.4;foe.yaw=wrap(foe.yaw+clampN(wrap(want-foe.yaw),-turn*d,turn*d));let f=0,s=0;const glow=(ai.mode=='stun'?rnd()<.5?0:3:ai.mode=='tele'||ai.mode=='carry'&&ai.t<.5?9:ai.mode=='reach'?Math.sin(time*42)>0?12:.5:ai.mad?5:1.6)*(foe.parts.head>0?1:rnd()<.45?0:.6);ai.glow.emissiveIntensity+=(glow-ai.glow.emissiveIntensity)*(1-Math.exp(-14*d));
+  const dg=foe.act?.dodged;foe.rate=(.8+lvl*.05)*(foe.act?.m.arms?.some(s=>foe.parts['arm'+s]<.5)?.85:1);const lg=legs(foe);const turn=dg?0:ai.mode=='stun'?.5:foe.act&&foe.act.t>.3?.8:2.4;foe.yaw=wrap(foe.yaw+clampN(wrap(want-foe.yaw),-turn*d,turn*d));let f=0,s=0;const glow=(ai.mode=='stun'?rnd()<.5?0:3:ai.mode=='tele'?9:ai.mode=='reach'?Math.sin(time*42)>0?12:.5:ai.mad?5:1.6)*(foe.parts.head>0?1:rnd()<.45?0:.6);ai.glow.emissiveIntensity+=(glow-ai.glow.emissiveIntensity)*(1-Math.exp(-14*d));
   if(foe.gripBy||foe.job){const v=foe.job?clampN((dist-gap(foe.job))*6,-3,5):0,k=1-Math.exp(-8*d);foe.block=false;foe.vel.x+=(Math.sin(want)*v-foe.vel.x)*k;foe.vel.z+=(Math.cos(want)*v-foe.vel.z)*k;return}
   if(foe.act){const a=foe.act;if(a.m.at&&a.t<a.m.at&&!dg)f=clampN((dist-4.35)/Math.max(.12,(a.m.at-a.t)/foe.rate),-2,8.5);else if(w.leave>3&&a.m.at&&a.t>a.m.at+.1)f=dist<w.near?-w.leave:0}
   else if(ai.mode=='stun'){if(ai.t<0){foe.idle=null;ai.mode='rest';ai.t=.25}}
@@ -195,14 +205,12 @@ function think(d){const w=way(),hands=!(foe.dead('L')&&foe.dead('R')),to=V3().co
   else if(ai.mode=='swing'){if(ai.left>0){ai.left--;ai.hand=ai.hand=='L'?'R':'L';strike()}else{ai.mad=false;ai.mode='rest';ai.t=(rnd(.5,.9)-lvl*.08)*w.rest}}
   // both hands open and wide, eye flickering: it wants your arm. Dash, or hit it, and it gets nothing
   else if(ai.mode=='reach'){f=clampN((dist-4.8)*2.5,-1,4.5);foe.idle=REACH;foe.grip.L=foe.grip.R=.02;if(ai.t<0){if(canTake()&&dist<6.2&&!(me.dodge>0)){ai.mode='hold';beginArm(foe,me,nextArm())}else{ai.mode='rest';ai.t=1.1}}}
-  else if(ai.mode=='hold'){ai.mode=foe.club?'carry':'rest';ai.t=foe.club?1.5:.9;ai.told=false}
-  else if(ai.mode=='carry'){f=clampN((dist-5.8)*2,-3,3.4);if(!foe.club){ai.mode='rest';ai.t=.8}else{if(ai.t<.5&&!ai.told){ai.told=true;snd.telegraph(pan(foe.pos))}if(ai.t<0&&dist<7.5){ai.mode='club';begin(foe,'club',me)}}}
-  else if(ai.mode=='club'){ai.mode='rest';ai.t=1.1}
+  else if(ai.mode=='hold'){ai.mode='rest';ai.t=1.2}
   else if(ai.mode=='rest'){f=dist<w.near-.8?-w.leave:0;if(ai.t<0)choose()}
   else if(ai.mode=='back'){foe.block=hands;f=dist<11?-4.4:0;s=ai.side*1.2;if(ai.t<0)ai.mode='walk'}
   else if(ai.mode=='block'){f=dist<5?-1:.4;if(ai.t<0){foe.block=false;attack(.7)}}
   // sees your punch coming: sometimes gets its arms up in time, more often after taking a few
-  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&!['hurt','tele','stun','reach','hold','carry','club','back'].includes(ai.mode)&&foe.parts.head>0&&hands){me.act.seen=true;if(rnd()<w.guard+.12+lvl*.05+Math.min(.45,ai.taken*.13)){if(w.hop)hop();else{ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}}
+  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&!['hurt','tele','stun','reach','hold','back'].includes(ai.mode)&&foe.parts.head>0&&hands){me.act.seen=true;if(rnd()<w.guard+.12+lvl*.05+Math.min(.45,ai.taken*.13)){if(w.hop)hop();else{ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}}
   // you swung and hit nothing, or hit its guard: some of them answer straight away
   const m=me.act;if(m?.m.at&&!m.told&&(m.hit?foe.block:m.t>m.m.at+.12)){m.told=true;if(dist<w.near+1.5&&['circle','block','rest'].includes(ai.mode)&&rnd()<w.punish)attack(.8)}
   f*=lg;s*=lg;if(!['block','back'].includes(ai.mode)&&!(ai.mode=='circle'&&w.shield))foe.block=false;const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=1-Math.exp(-(foe.act?14:5)*d);foe.vel.x+=(f*n+s*c-foe.vel.x)*k;foe.vel.z+=(f*c-s*n-foe.vel.z)*k}
@@ -220,14 +228,15 @@ const BASE={go:.55,answer:.8,wait:1,near:5.8,orbit:2.4,run:4.2,dart:3.5,leave:1.
   'OLD THUNDER':{go:.96,near:5.4,run:6,dart:5.5,leave:.3,chain:[.95,.8,.5],rest:2,guard:-.3,low:.08,grab:.3,back:[.25],sore:{chain:[1,.9,.7],rest:1.3}},
   'BLACK ANVIL':{go:.5,answer:.6,near:5.3,orbit:1.7,chain:[.45],low:.55,grab:2.6,grabWait:6,back:[.4],sore:{grab:4,grabWait:4}},
   'WIDOWMAKER':{go:.2,answer:.1,near:7.6,orbit:4.4,run:5,dart:8,leave:4.4,chain:[.45],rest:.6,guard:.4,hop:true,punish:.85,grab:.5,back:[.6,.35,.15],sore:{near:8.2}}};
-const way=()=>{const w={...BASE,...WAYS[NAMES[(Math.max(1,round)-1)%NAMES.length]]};return ai.hp<w.back[0]?{...w,...w.sore}:w};
+// the styles belong to mech classes. Until there are classes every enemy is the same mech, so they all fight like BASE
+const STYLES=false,way=()=>{const w={...BASE,...STYLES?WAYS[NAMES[(Math.max(1,round)-1)%NAMES.length]]:null};return ai.hp<w.back[0]?{...w,...w.sore}:w};
 // badly hurt: guard up, walk backwards, then come in again
 function giveGround(w){if(!(ai.hp<w.back[ai.backs]))return false;ai.backs++;ai.mode='back';ai.t=rnd(1.6,2.1);ai.side=rnd()<.5?-1:1;ai.mad=false;ai.taken=0;return true}
 // the left one first; the right one only once the left is off
 const nextArm=()=>me.gone.L?me.gone.R?null:'R':'L';
-const canTake=()=>state=='fight'&&!!nextArm()&&!foe.dead(facingArm(nextArm()))&&!foe.club&&!me.job&&!me.gripBy&&!me.ram&&!foe.ram&&Math.abs(bearing())<1;
+const canTake=()=>state=='fight'&&!!nextArm()&&!foe.dead(facingArm(nextArm()))&&!foe.ripped&&!me.job&&!me.gripBy&&!me.ram&&!foe.ram&&Math.abs(bearing())<1;
 const wantArm=()=>{const p=me.parts['arm'+nextArm()];return!(ai.grabT>0)&&canTake()&&rnd()<((p<=0?SNATCH.dead:p<.5?SNATCH.hurt:SNATCH.ok)+(me.block?SNATCH.block:0))*way().grab*(.6+.2*Math.min(4,round-1))};
-function lunge(){ai.mode='reach';ai.t=SNATCH.warn-.05*Math.min(4,round-1);ai.grabT=way().grabWait;ai.reach=true;ai.mad=false;foe.ease=9;snd.telegraph(pan(foe.pos));snd.grab(.4);hud.message('It wants your arm',.9,'Dash or hit it')}
+function lunge(){ai.mode='reach';ai.t=SNATCH.warn-.05*Math.min(4,round-1);ai.grabT=way().grabWait;ai.reach=true;ai.mad=false;foe.ease=9;snd.telegraph(pan(foe.pos));snd.grab(.4);hud.message('Grapple incoming',.9)}
 function choose(p){const w=way();if(giveGround(w))return;if(wantArm())return lunge();if(rnd()<Math.max(p||0,w.go))return attack();ai.mode='circle';ai.t=(rnd(.5,1.5)-Math.min(6,round)*.06)*w.wait;ai.side=rnd()<.5?-1:1}
 function attack(q=1){if(q<1&&wantArm())return lunge();ai.mode='tele';ai.t=(.5-Math.min(.16,round*.03))*q;ai.left=0;for(const c of way().chain)if(rnd()<c)ai.left++;else break;snd.telegraph(pan(foe.pos))}
 
@@ -272,13 +281,13 @@ function makePilot(src){const J={},root=new T.Group();if(src){root.add(src);src.
 const lamp=new T.PointLight('#ffd6ac',0,3.2,1.6);
 let follow=null;const free=[],aimYaw=a=>a==me?view.yaw:a.yaw,rightOf=a=>{const y=aimYaw(a);return V3(-Math.cos(y),0,Math.sin(y))},fwdOf=a=>{const y=aimYaw(a);return V3(Math.sin(y),0,Math.cos(y))},LEFT=V3(1,0,0);
 const bearing=()=>-wrap(Math.atan2(foe.pos.x-me.pos.x,foe.pos.z-me.pos.z)-view.yaw),near=(r,a=.85)=>me.pos.distanceTo(foe.pos)<r&&Math.abs(bearing())<a;
-let GRIP=.54;const want={f:0,e:0,b:0},settled=()=>!foe.act||foe.act.t>1,canRip=()=>state=='down'&&!me.gone.R&&settled()&&!foe.open&&!me.job&&near(7.5),canGrab=()=>state=='down'&&!me.gone.R&&foe.open&&!foe.empty&&!me.job&&!me.held&&near(6.2);
+let GRIP=.54;const want={f:0,e:0,b:0},settled=()=>!foe.act||foe.act.t>1,oneArm=()=>me.dead('L')||me.dead('R'),canEnd=()=>state=='down'&&settled()&&!foe.open&&foe.falling==null&&!me.job&&near(7.5),canRip=()=>canEnd()&&!oneArm(),canBoot=()=>canEnd()&&oneArm()&&!armless(),canGrab=()=>state=='down'&&!me.gone.R&&foe.open&&!foe.empty&&!me.job&&!me.held&&near(6.2);
 function begin(a,k,v){a.job={k,v,t:0,done:new Set()};a.act=null;a.queue.length=0;a.block=false;if(k=='rip'||k=='butt'&&!v.butts){const P=v.pilot;P.root.visible=true;P.mode='sit';P.loose=null;v.J.torso.add(P.root);P.root.position.set(0,1.27,-.03);P.root.quaternion.identity()}}
 // put a hand on a point in the world. palm = which way the palm faces, in the mech's own frame
 // aim = where the fingers point, also in the mech's own frame. Without it the hand follows the forearm
 function reach(a,s,p,w,len=.8,pole,palm,aim){const H=a.hands[s],sh=a.w('shoulder'+s),dir=aim?aim.clone().normalize().applyAxisAngle(UP,a.yaw):p.clone().sub(sh).normalize();H.aim=aim||null;H.p.copy(p).addScaledVector(dir,-len);H.w=w;H.pole=(pole||V3(s=='L'?1.15:-1.15,-1,-.45)).normalize();H.palm=palm||null}
 const bump=(a,k,r,p)=>{if(a==me){shake(k);if(r)kick(r,p)}else shake(k*(state=='blind'?1.1:.3))};
-const RIP=3.5,POP=2.72,gap=j=>j.k=='arm'?GRAB.gap:j.k=='butt'?j.gap||4.6:j.k=='club'?j.far?me.pos.distanceTo(foe.pos):SW.gap:(j.v.kneel?(j.k=='rip'?3.6:5.1):(j.k=='rip'?3.8:4.6))+(j.k=='grab'?.8*smooth(.86,1.4,j.t):0);
+const RIP=3.5,POP=2.72,gap=j=>j.k=='arm'?GRAB.gap:j.k=='butt'?j.gap||4.6:j.k=='boot'?j.v.kneel?4.3:4.7:(j.v.kneel?(j.k=='rip'?3.6:5.1):(j.k=='rip'?3.8:4.6))+(j.k=='grab'?.8*smooth(.86,1.4,j.t):0);
 // one long pull made of heaves; f is how hard you are straining right now
 const heaves=(t,B)=>{let o=0,f=0;for(const[a,g]of B){o+=g*smooth(a,a+.17,t);const x=t-a;if(x>-.07&&x<.24)f=Math.max(f,Math.sin((x+.07)/.31*Math.PI))}return[o,f]};
 const H1=[.42,.64,.86,1.08].map(a=>[a,.045]),H2=[1.62,1.81,1.99,2.16,2.32,2.47,2.6].map((a,i)=>[a,.045+i*.012]);
@@ -302,22 +311,25 @@ function slab(o,d){const Q=o.o.quaternion,ax=[V3(1,0,0),V3(0,1,0),V3(0,0,1)].map
   o.o.position.copy(o.q).sub(o.c.clone().multiply(o.o.scale).applyQuaternion(Q));return rest}
 // the toss and punch. up = when the pilot leaves your hand, air = how long they fly, at = where your fist meets them (left, up, ahead), aim = how high you punch
 const LAUNCH={up:.42,air:1.12,at:V3(-.05,7.3,5.25),aim:.6};
-// what a click does to the pilot in your hand: a random one of those your arms can still do. With no arms the pick is made at the first headbutt (see actions): both start by breaking the doors in
-const FINISH={both:['crush','launch','thrash'],one:['crush','hurl','thrash'],none:['butt','stomp']},finisher=()=>{const f=FINISH[me.dead('L')&&me.dead('R')?'none':me.dead('L')||me.dead('R')?'one':'both'];return f[Math.floor(Math.random()*f.length)]};
+// how this mech finishes a pilot: in the hand it is always the crush and throw, with no arms the headbutt (see actions).
+// Kept for the classes to come, all working: 'launch' (toss and punch), 'thrash' (ground slams), 'hurl' (one-armed throw), 'stomp' (after the headbutts, set foe.fin)
+const FINISH={hand:'crush',none:'butt'},finisher=()=>me.held?FINISH.hand:FINISH.none;
 // the headbutt: how far short of their hatch you stand, and how low, how far forward and how bent over you are when it lands
 const BUTT={kneel:{gap:3.15,y:-1.5,z:.55,tor:36},slump:{gap:3.0,y:-.75,z:.5,tor:30},at:.46};
 // where the left hand braces the wreck while the right one goes in: palm on the front of its right shoulder, fingers hooked over the top
 const HOLD={p:V3(-.8,2.5,1.1),pole:V3(1.3,-1.2,-.2),palm:V3(0,-.45,1),aim:V3(-.05,.85,.5)};
 /* ---------- grabbing an arm in the fight: a click battle. j.tug runs from 0 (the victim is free) to 1 (the arm comes off). Your clicks pull it your way, whichever side grabbed ---------- */
-// steady pull per second for the grabber, by how worn the arm is and whether the victim is staggered: `mine` when you grab, `its` when it does.
+// steady pull per second for the grabber, by how worn the arm is (whole, 40% left, broken; pullOf slides between them) and whether the victim is staggered: `mine` when you grab, `its` when it does.
 // click: what one click is worth. rate: how often the enemy clicks per second, a little more each round
 const TUG={mine:{ok:.04,hurt:.13,dead:.22,open:.09},its:{ok:.16,hurt:.385,dead:.55,open:0},click:{pull:.06,free:.085,foe:.1},rate:()=>4+.2*Math.min(4,round-1)};
 // where on the forearm the hand closes (1 = the wrist), how deep the palm sits, how tight the fist
 const GRAB={at:.92,sink:.06,fist:.55,gap:4.3};
+const pullOf=(U,p)=>p>.4?U.hurt+(U.ok-U.hurt)*(p-.4)/.6:U.dead+(U.hurt-U.dead)*p/.4;
+const lerp=(a,b,t)=>a+(b-a)*t;
 const palmOf=(a,s)=>a.J['wrist'+s].localToWorld(V3(s=='R'?.19:-.19,-.78,.02)),facingArm=s=>s=='L'?'R':'L';
 // the arm nearest to where you look, out of those your hand on that side can still take
 const armAt=()=>['L','R'].filter(s=>!foe.gone[s]&&!me.dead(facingArm(s))).map(s=>[s,Math.abs(foe.w('elbow'+s).project(cam).x)]).sort((x,y)=>x[1]-y[1])[0]?.[0];
-const canGrip=()=>state=='fight'&&foe.height<1&&!me.job&&!me.act&&!me.club&&!me.gripBy&&!foe.job&&!foe.ram&&!me.ram&&!st.hot&&near(6.4,.7)&&!!armAt();
+const canGrip=()=>state=='fight'&&foe.height<1&&!me.job&&!me.act&&!me.ripped&&!me.gripBy&&!foe.job&&!foe.ram&&!me.ram&&!st.hot&&near(6.4,.7)&&!!armAt();
 function beginArm(a,v,vs){const open=v==foe&&ai.mode=='stun';begin(a,'arm',v);Object.assign(a.job,{vs,s:facingArm(vs),tug:.5,open,next:.2,luck:rnd(.92,1.08)});if(a==me)warm(.2)}
 // one click by m, who is either hauling on the arm or trying to get loose
 function struggle(m){const j=m.gripBy||m.job,v=j.v,a=j.a,pull=m==a,k=v==me?1:-1,e=(j.vs=='L'?1:-1)*k;j.tug+=pull?TUG.click.pull:-TUG.click[v==me?'free':'foe'];v.sp.torv[2]+=e*(pull?-55:70);v.sp.torv[0]+=pull?35:-30;if(pull){a.sp.torv[0]-=45;a.sp.pelv[2]-=.5}v.jit=Math.max(v.jit,.03);const p=palmOf(a,j.s);fx.sparks(p,UP,.2,.9);snd.step(.35,pan(p));
@@ -325,52 +337,64 @@ function struggle(m){const j=m.gripBy||m.job,v=j.v,a=j.a,pull=m==a,k=v==me?1:-1,
 function letGo(a){const j=a.job,v=j.v;if(v.gripBy==j){v.gripBy=null;v.idle=v==(state=='dead'?me:state=='down'?foe:null)?v.pose:null;v.ease=8}j.over??=j.t}
 // drop whatever the hands were doing
 function quit(a){const j=a.job;if(!j)return;if(j.k=='arm')letGo(a);a.job=null;a.idle=null;for(const s of['L','R']){a.fade[s]=a.hands[s].w;a.hands[s].turn=0}}
-/* ---------- a torn-off arm: a copy of it is what you hold and throw, the real one is only hidden, so the next round just shows it again ---------- */
-const torn=[],SW={meet:18,gap:5.5,keep:8};
-// ripped metal round a dark socket, broken struts and cables. k = which way it faces along x, long = how far the cables hang
-const stumpMat={dark:new T.MeshStandardMaterial({color:'#0c0b0a',metalness:.4,roughness:.9}),bare:new T.MeshStandardMaterial({color:'#8b8a85',metalness:.9,roughness:.38,side:T.DoubleSide}),rust:new T.MeshStandardMaterial({color:'#4b3226',metalness:.6,roughness:.75,side:T.DoubleSide}),rubber:new T.MeshStandardMaterial({color:'#141414',roughness:.8}),copper:new T.MeshStandardMaterial({color:'#b8692f',metalness:.9,roughness:.35})};
-function stump(k,long){const g=new T.Group(),add=(geo,m)=>{const o=new T.Mesh(geo,m);o.castShadow=o.receiveShadow=true;g.add(o);return o},O=V3(k,0,0);
-  add(new T.CylinderGeometry(.4,.46,.2,9).rotateZ(Math.PI/2),stumpMat.dark);
-  for(let i=0;i<20;i++){const a=i/20*6.283+rnd(-.12,.12),R_=rnd(.34,.52),l=rnd(.16,.52),o=add(new T.BoxGeometry(rnd(.1,.22),l,rnd(.015,.04)),i%3?stumpMat.rust:stumpMat.bare),out=V3(0,Math.sin(a),Math.cos(a)),dir=O.clone().multiplyScalar(rnd(.6,1.3)).addScaledVector(out,rnd(-.35,.75)).normalize();const p=o.geometry.attributes.position;for(let n=0;n<p.count;n++)if(p.getY(n)>0)p.setX(n,p.getX(n)*rnd(0,.35)+rnd(-.05,.05));o.geometry.computeVertexNormals();
-    const z=out.clone().addScaledVector(dir,-out.dot(dir)).normalize();o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V3().crossVectors(dir,z),dir,z));o.position.copy(out).multiplyScalar(R_).addScaledVector(dir,l*.4)}
-  for(const[y,z,l]of[[.12,.1,.5],[-.14,-.12,.34],[.02,-.2,.62]]){const o=add(new T.CylinderGeometry(.045,.06,l,7).rotateZ(Math.PI/2),stumpMat.bare);o.position.set(k*l/2,y,z);o.rotation.set(0,rnd(-.25,.25),rnd(-.3,.3))}
-  for(let i=0;i<7;i++){const y=rnd(-.25,.2),z=rnd(-.28,.28),l=rnd(.45,1)*long,x=rnd(.25,.5),e=V3(k*(x+rnd(-.05,.15)),y-l,z+rnd(-.2,.2)),c=new T.CatmullRomCurve3([V3(-k*.05,y,z),V3(k*x*.8,y+.06,z),V3(k*(x+.08),y-l*.45,z+rnd(-.08,.08)),e]),w=rnd(.018,.038);add(new T.TubeGeometry(c,14,w,6),stumpMat.rubber);for(let n=0;n<3;n++){const q=add(new T.CylinderGeometry(.006,.006,.14,4),stumpMat.copper);q.position.copy(e).add(V3(rnd(-.02,.02),-.05,rnd(-.02,.02)));q.rotation.set(rnd(-.5,.5),0,rnd(-.5,.5))}}
-  return g}
+/* ---------- a torn-off arm: a copy of it is what comes away in the hand and gets thrown aside, the real one is only hidden, so the next round just shows it again ---------- */
+const torn=[];
+// what is left where an arm came off: a burst collar with torn lips, the snapped shaft in its bearing, sheared pistons and ribs, hoses and frayed looms.
+// k = which way it faces along x, long = how far the cables hang. Built once per shape and shared
+const wreckMat={steel:new T.MeshStandardMaterial({vertexColors:true,metalness:.78,roughness:.46,side:T.DoubleSide}),plate:new T.MeshStandardMaterial({vertexColors:true,metalness:.38,roughness:.62,side:T.DoubleSide}),rubber:new T.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.78})},stumps={};detail(wreckMat.plate);detail(wreckMat.steel);
+function stump(k,long){return(stumps[k+'/'+long]??=buildStump(k,long)).clone(true)}
+function buildStump(k,long){const G={steel:[],plate:[],rubber:[]},col=new T.Color(),tint=(g,f)=>{const P=g.attributes.position,C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){f(P.getX(i),P.getY(i),P.getZ(i),i).toArray(C,i*3)}g.setAttribute('color',new T.BufferAttribute(C,3));return g},hex=(h,l=1)=>new T.Color(h).multiplyScalar(l);
+  // everything sinks into soot toward the bottom of the socket
+  const add=(kind,g,c,l=1)=>{const base=typeof c=='string'?hex(c):null;tint(g,(x,y,z,i)=>{const r=Math.hypot(y,z),deep=smooth(-.12,.2,x+(r>.5?.2:0));return col.copy(base||c(x,y,z,i)).multiplyScalar(l*(.22+.78*deep)*rnd(.86,1.08))});G[kind].push(g)};
+  // a ragged edge round the ring: tall splinters and deep notches at uneven spacing
+  const rag=n=>{const q=[];for(let i=0,a=0;i<n;i++)q.push([a,i%2?rnd(.55,1):rnd(0,.35)]),a+=rnd(.6,1.4);const T_=q.at(-1)[0]+1;for(const e of q)e[0]/=T_;q.push([1,q[0][1]]);return u=>{let i=1;while(q[i][0]<u)i++;const[a,h]=q[i-1],[b,g]=q[i],x=(u-a)/(b-a);return h+(g-h)*x}};
+  const wave=()=>{const p=[rnd(0,6.28),rnd(0,6.28),rnd(0,6.28)];return a=>Math.sin(a*2+p[0])*.5+Math.sin(a*5+p[1])*.3+Math.sin(a*11+p[2])*.2};
+  // a tube of plate torn open: outside, inside and the raw edge between them
+  const shell=(r,x0,len,n,flare,thick,paint)=>{const N=132,M=9,e=rag(n),w=wave(),w2=wave(),pos=[],cs=[],idx=[],dent=Array.from({length:N*(M+1)},()=>rnd(-.011,.011)),bare=hex('#8f8b82'),in_=hex('#2b2521'),burnt=hex('#4a3a30');
+    for(let side=0;side<2;side++)for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,u=i%N/N,L=len*(.25+.75*e(u))+rnd(-.008,.008);for(let j=0;j<=M;j++){const v=j/M,x=x0+L*v,b=v**2.4,R_=r+flare*b*(.7+.45*w(a))+dent[(i%N)*(M+1)+j]*v-(side?thick*(1-.35*v):0);pos.push(x-(flare>0?1:0)*b*.05*Math.max(0,w(a)),Math.sin(a)*R_,Math.cos(a)*R_);const q=side?in_.clone().lerp(burnt,v*.8):paint.clone().lerp(burnt,smooth(.35,.8,v)*.75);q.lerp(bare,smooth(.9,1,v)*.85);cs.push(q)}}
+    const at=(s,i,j)=>s*(N+1)*(M+1)+i*(M+1)+j;for(let i=0;i<N;i++){for(let j=0;j<M;j++)for(let s=0;s<2;s++){const A=at(s,i,j),B=at(s,i+1,j),C=at(s,i+1,j+1),D_=at(s,i,j+1);s?idx.push(A,C,B,A,D_,C):idx.push(A,B,C,A,C,D_)}const A=at(0,i,M),B=at(0,i+1,M),C=at(1,i+1,M),D_=at(1,i,M);idx.push(A,B,C,A,C,D_)}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);const F=g.toNonIndexed();F.computeVertexNormals();add('plate',F,(x,y,z,i)=>cs[idx[i]])};
+  const cyl=(r0,r1,l,x,y,z,n=28,c='#6a6761',kind='steel',l_=1)=>{const g=new T.CylinderGeometry(r1,r0,l,n).rotateZ(-Math.PI/2);g.translate(x+l/2,y,z);add(kind,g,c,l_)};
+  // a pipe along a curve; ribs = corrugation, and every end is cut at a slant and frayed
+  const pipe=(pts,r,kind,c,{seg=26,n=9,ribs=0,l=1}={})=>{const C=new T.CatmullRomCurve3(pts),g=new T.TubeGeometry(C,seg,r,n);if(ribs){const P=g.attributes.position,Q=g.attributes.normal;for(let i=0;i<P.count;i++){const s=(i/(n+1)|0)%2?1:-1;P.setXYZ(i,P.getX(i)+Q.getX(i)*r*ribs*s,P.getY(i)+Q.getY(i)*r*ribs*s,P.getZ(i)+Q.getZ(i)*r*ribs*s)}g.computeVertexNormals()}add(kind,g,c,l);return C};
+  shell(.49,-.2,.44,34,.075,.05,hex('#6b5141'));shell(.4,-.2,.33,24,-.045,.035,hex('#4a4845'));
+  // the back wall, the bearing race with its rollers, and a toothed ring
+  cyl(.48,.48,.04,-.2,0,0,40,'#1a1715');for(const[r,w,x]of[[.36,.035,-.14],[.25,.035,-.12]]){const g=new T.TorusGeometry(r,w,10,56).rotateY(Math.PI/2);g.translate(x,0,0);add('steel',g,'#8c8a84')}
+  for(let i=0;i<18;i++){const a=i/18*6.283;if(rnd()<.16)continue;cyl(.036,.036,.07,-.16,Math.sin(a)*.305,Math.cos(a)*.305,10,'#aaa79e')}
+  for(let i=0;i<34;i++){const a=i/34*6.283,g=new T.BoxGeometry(.07,.05,.026);g.rotateX(-a);g.translate(-.13,Math.sin(a)*.215,Math.cos(a)*.215);add('steel',g,'#7b7871')}
+  // the main shaft, twisted off: a rough bright break with a spur left standing on one side
+  {const N=40,g=new T.CylinderGeometry(.115,.135,.34,N,14).rotateZ(-Math.PI/2),P=g.attributes.position,p0=rnd(0,6.28),h=new Map();g.translate(.0,0,0);for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),v=smooth(.0,.17,x),a=Math.atan2(y,z),key=(y*300|0)+','+(z*300|0),j=h.get(key)??rnd(-.014,.014);h.set(key,j);P.setXYZ(i,x+v*(.075*Math.sin(a+p0)+j*2),y,z)}g.computeVertexNormals();add('steel',g,(x,y,z)=>Math.hypot(y,z)<.108&&x>.05?hex('#7d7a72'):hex('#5f5c56'));
+   const cap=new T.CircleGeometry(.112,30,0).rotateY(Math.PI/2);const rings=new T.RingGeometry(.001,.114,40,9).rotateY(Math.PI/2),Q=rings.attributes.position;for(let i=0;i<Q.count;i++){const y=Q.getY(i),z=Q.getZ(i),r=Math.hypot(y,z)/.114,a=Math.atan2(y,z);Q.setX(i,.17+.075*r*Math.sin(a+p0)+rnd(-.014,.014))}const flat=rings.toNonIndexed();flat.computeVertexNormals();add('steel',flat,'#77736b');cap.dispose()}
+  for(let i=0;i<8;i++){const a=i/8*6.283+.2;cyl(.022,.022,.035,-.13,Math.sin(a)*.165,Math.cos(a)*.165,6,'#8b887f')}
+  // two pistons sheared off: sleeve, gland, bright rod bent over
+  for(const[y,z,b]of[[.25,.17,.12],[-.24,-.2,-.1]]){cyl(.062,.062,.2,-.16,y,z,20,'#55514b');cyl(.074,.074,.05,.02,y,z,20,'#7d7971');pipe([V3(.05,y,z),V3(.17,y,z),V3(.27,y+b*.35,z+.02),V3(.35,y+b,z+.05)],.033,'steel','#8d8b85',{seg:18,n:16})}
+  // ribs of the frame, twisted and split at the end
+  for(const[a,l,tw]of[[.9,.42,.9],[2.75,.34,-.7],[4.4,.46,.6],[5.6,.3,-1]]){const g=new T.BoxGeometry(l,.1,.032,16,5,2),P=g.attributes.position,s=rnd(0,9);for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const v=x/l+.5,t=tw*v*v;x+=v>.9?.055*Math.sin(y*90+s)+rnd(-.012,.012):0;const y2=y*(1-.35*v)*Math.cos(t)-z*Math.sin(t),z2=y*Math.sin(t)+z*Math.cos(t)+.12*v*v;P.setXYZ(i,x+l/2-.16,y2,z2+.37)}g.rotateX(-a+Math.PI/2);g.computeVertexNormals();add('steel',g,(x)=>hex('#5a4a3f').lerp(hex('#a19c92'),smooth(l-.24,l-.15,x)))}
+  // pressure hoses: ribbed, in a steel ferrule, dripping ends
+  for(const[y,z,l,dz]of[[-.12,.27,.72,.12],[.08,-.3,.95,-.1],[-.3,.05,.55,.03]]){const L=l*long;cyl(.062,.062,.09,-.05,y,z,14,'#8a867d');const C=pipe([V3(0,y,z),V3(.17,y+.03,z+dz*.2),V3(.3,y-L*.28,z+dz*.6),V3(.31,y-L*.7,z+dz),V3(.27+rnd(-.05,.05),y-L,z+dz*1.1)],.042,'rubber','#1d1b1a',{seg:58,n:11,ribs:.1}),e=C.getPoint(1),b=C.getPoint(.965),g=new T.CylinderGeometry(.034,.034,.03,12);g.lookAt(V3(0,1,0));const q=new T.Quaternion().setFromUnitVectors(V3(0,0,1),e.clone().sub(b).normalize());g.applyQuaternion(q);g.translate(e.x,e.y,e.z);add('steel',g,'#5d4636')}
+  // three looms of thin wire, spreading as they fall, each stripped to a brush of copper
+  for(const[y,z]of[[.13,.08],[-.04,-.2],[.02,.3]]){const L=rnd(.5,.85)*long,n=8,sx=rnd(.28,.4),dz=rnd(-.12,.12);cyl(.05,.045,.13,-.04,y,z,14,'#23201e','rubber');for(let i=0;i<n;i++){const a=i/n*6.283,o=V3(0,Math.sin(a)*.026,Math.cos(a)*.026),l=L*rnd(.55,1.08),e=V3(sx+rnd(-.09,.12),y-l,z+dz+rnd(-.16,.16)),m=V3(sx+rnd(-.03,.04),y-l*.35,z+dz*.5+rnd(-.05,.05)),c=['#35110d','#141312','#4a3a16','#262524','#141312','#1a1e22'][i%6];
+      pipe([V3(.02,y,z).add(o),V3(sx*.55,y+.05,z+dz*.15).add(o.multiplyScalar(1.4)),m,e],rnd(.0085,.0125),'rubber',c,{seg:22,n:6,l:1.25});for(let w=0;w<4;w++)pipe([e.clone(),e.clone().add(V3(rnd(-.012,.012),-.022,rnd(-.012,.012))),e.clone().add(V3(rnd(-.035,.035),-.05-rnd(0,.03),rnd(-.035,.035)))],.0028,'steel','#8a4f28',{seg:4,n:4})}}
+  const out=new T.Group();for(const kind in G){const L=G[kind].map(g=>g.index?g.toNonIndexed():g),n=L.reduce((s,g)=>s+g.attributes.position.count,0),g=new T.BufferGeometry();for(const a of['position','normal','color']){const A=new Float32Array(n*3);let o=0;for(const q of L){A.set(q.attributes[a].array,o);o+=q.attributes[a].array.length}g.setAttribute(a,new T.BufferAttribute(A,3))}if(k<0)g.rotateY(Math.PI);const m=new T.Mesh(g,wreckMat[kind]);m.castShadow=m.receiveShadow=true;out.add(m)}
+  return out}
 function tearOff(a,v,vs,s){const part='arm'+vs,o=v.J['shoulder'+vs],W=a.J['wrist'+s],k=vs=='L'?1:-1,sd=s=='R'?1:-1,f=fwdOf(a),p=v.w('shoulder'+vs),out=rightOf(a).multiplyScalar(sd);
   v.gripBy=null;v.idle=null;v.parts[part]=0;scorch(v,part);S.updateMatrixWorld();const c=o.clone(true);o.matrixWorld.decompose(c.position,c.quaternion,c.scale);S.add(c);c.add(stump(-k,.45));W.attach(c);torn.push(c);
   v.gone[vs]=true;v.yank[vs].set(0,0,0);o.visible=false;const g=(v.stump??={})[vs]??=stump(k,1);g.position.copy(v.R['sh'+vs]).add(V3(-k*.14,0,0));o.parent.add(g);
-  const c0=c.position.clone().sub(V3(sd*.19,-.78,.02)).normalize(),x=V3(1,0,0).addScaledVector(c0,-c0.x).normalize();a.club={o:c,s,t:0,at:time,from:palmOf(a,s),inv:new T.Matrix4().makeBasis(c0,x,V3().crossVectors(c0,x)).transpose()};
+  const c0=c.position.clone().sub(V3(sd*.19,-.78,.02)).normalize(),x=V3(1,0,0).addScaledVector(c0,-c0.x).normalize();a.ripped={o:c,s,t:0,from:palmOf(a,s),inv:new T.Matrix4().makeBasis(c0,x,V3().crossVectors(c0,x)).transpose()};
   const H=a.hands[vs];a.fade[vs]=H.w;
   snd.rip();snd.hit(1.6,'arm',pan(p));fx.burst(p,.3);fx.sparks(p,out,1.5,1.2);fx.chunks(p,out,1.4);fx.chunks(p,UP,1);for(const q of[out,f.clone().negate(),out.clone().setY(-.6)])fx.oil(p,q,1);fx.puff(p,UP,1.6,'#c9c6bd');
-  if(v==me){v.queue.length=0;freeze(.12);shake(1.1);kick([24,-46*k,-40*k],[-3*k,-.6,4]);view.fovv+=60;hud.glitch(1);hud.hurt(1,-k);snd.warn();v.hitBy(f.clone().negate().addScaledVector(out,.5),p,1.1);hud.message(PART[part]+' torn off',1.7,'It is going to swing it');if(me.gone.L&&me.gone.R)later(3.2,()=>{if(state=='fight')hud.message('No arms left',1.7,'Click to ram with your shoulder')});return hurtMe(.06,.6)}
-  freeze(.1);shake(.8);kick([-30,-16*sd,14*sd],[0,.6,-5]);view.fovv+=70;v.hitBy(f.clone().negate().addScaledVector(out,.5),p,1.1);reel();hud.message('Arm torn off',1.1,'Click to swing it');hurtFoe(.08,1,'arm')}
+  if(v==me){v.queue.length=0;freeze(.12);shake(1.1);kick([24,-46*k,-40*k],[-3*k,-.6,4]);view.fovv+=60;hud.glitch(1);hud.hurt(1,-k);snd.warn();v.hitBy(f.clone().negate().addScaledVector(out,.5),p,1.1);hud.message(PART[part]+' lost',1.7);if(me.gone.L&&me.gone.R)later(2,()=>{if(state=='fight')hud.message('Both arms lost',1.7,'Ram only')});return hurtMe(.12,.6)}
+  freeze(.1);shake(.8);kick([-30,-16*sd,14*sd],[0,.6,-5]);view.fovv+=70;v.hitBy(f.clone().negate().addScaledVector(out,.5),p,1.1);reel();hud.message('Hostile arm severed',1.3);harm(v,'torso',.2);hurtFoe(.18,1,'arm')}
 function regrow(v){for(const s of['L','R']){v.gone[s]=false;v.yank[s].set(0,0,0);v.J['shoulder'+s].visible=true;v.stump?.[s]?.removeFromParent()}}
-// point the club along D with the palm towards P, both directions in the world, and put the palm at p
+// point the torn arm along D with the palm towards P, both directions in the world, and put the palm at p
 function wield(a,C,p,D,P,w){const own=q=>q.clone().applyAxisAngle(UP,-a.yaw),d=own(D).normalize(),x=own(P);x.addScaledVector(d,-x.dot(d)).normalize();const Q=new T.Matrix4().makeBasis(d,x,V3().crossVectors(d,x)).multiply(C.inv),k=C.s=='R'?1:-1;reach(a,C.s,p,w,.78,V3(-1.2*k,-.8,-.3),V3(k,0,0).applyMatrix4(Q),V3(0,-1,0).applyMatrix4(Q))}
-function letFly(a,vel,spin){const C=a.club,M=[];a.club=null;a.fade[C.s]=1;a.hands[C.s].turn=0;a.grip[C.s]=.1;S.updateMatrixWorld();C.o.traverse(m=>{if(m.isMesh)M.push(m)});toss(C.o,M,vel,spin)}
-// carried upright beside the glass until you swing it. Dash, block or wait and it drops
-function clubs(d){for(const a of[me,foe]){const C=a.club;if(!C)continue;
-    // hit it before it swings and it loses your arm
-    if(a==foe&&['hurt','stun'].includes(ai.mode)){letFly(a,rightOf(a).multiplyScalar(2.2).setY(1),V3(rnd(-1,1),rnd(-1,1),rnd(-1,1)));if(a.job)quit(a);continue}
-    if(a.job?.k!='club'){C.t+=d;const k=C.s=='R'?1:-1,r=rightOf(a),f=fwdOf(a);
-    if(state!='fight'||a.dodge>0||a.block||a.gripBy||a.dead(C.s)||C.t>SW.keep)letFly(a,r.multiplyScalar(2.2*k).addScaledVector(f,1).setY(.5),V3(rnd(-1,1),rnd(-1,1),rnd(-1,1)));
-    else{const u=smooth(0,.45,C.t),b=Math.sin(time*1.7)*.03,p=a.pos.clone().addScaledVector(r,k*1.8).addScaledVector(f,1.75).setY(5.35+b+a.sp.pel[1]*.6);wield(a,C,p.lerp(C.from,1-u),r.clone().multiplyScalar(k*(.12+b)).addScaledVector(f,.3).setY(1),r.clone().multiplyScalar(-k),1);a.grip[C.s]=GRAB.fist}}}
-  for(const m of[me,foe])for(const s in m.fade){if(m.job||m.club?.s==s){if(m.job)delete m.fade[s];continue}const w=m.fade[s]-=d*4.5;m.hands[s].w=Math.max(0,w);if(w<=0){delete m.fade[s];m.grip[s]=1}}}
+function letFly(a,vel,spin){const C=a.ripped,M=[];a.ripped=null;a.fade[C.s]=1;a.hands[C.s].turn=0;a.grip[C.s]=.1;S.updateMatrixWorld();C.o.traverse(m=>{if(m.isMesh)M.push(m)});toss(C.o,M,vel,spin)}
+// the pull carries on through: the arm is hauled out to the side and thrown away
+function discard(d){for(const a of[me,foe]){const C=a.ripped;if(!C)continue;C.t+=d;const k=C.s=='R'?1:-1,r=rightOf(a),f=fwdOf(a);
+    if(C.t>.4||state=='blind')letFly(a,r.clone().multiplyScalar(7.5*k).addScaledVector(f,-1.5).setY(3.2),V3(rnd(-2,2),4*k,rnd(-3,3)));
+    else{const u=smooth(0,.4,C.t),p=a.pos.clone().addScaledVector(r,k*(1.7+1.1*u)).addScaledVector(f,1.75-.5*u).setY(5.1+.5*Math.sin(u*Math.PI)+a.sp.pel[1]*.6);wield(a,C,p.lerp(C.from,1-smooth(0,.22,C.t)),r.clone().multiplyScalar(k*(.3+1.2*u)).addScaledVector(f,.5*(1-u)).setY(1-.5*u),r.clone().multiplyScalar(-k),1);a.grip[C.s]=GRAB.fist}}
+  for(const m of[me,foe])for(const s in m.fade){if(m.job||m.ripped?.s==s){if(m.job)delete m.fade[s];continue}const w=m.fade[s]-=d*4.5;m.hands[s].w=Math.max(0,w);if(w<=0){delete m.fade[s];m.grip[s]=1}}}
 const JOBS={
-  // one swing with the torn arm: wound up behind the shoulder, round in a flat arc, and out of the hand where it lands
-  club(j,t,d,once,a,v){const C=j.C??=a.club,s=C.s,k=s=='R'?1:-1,G=a==me?myGuard:a.guard,r=rightOf(a),f=fwdOf(a),wi=smooth(0,.32,t),sw=clampN((t-.36)/.24,0,1)**1.5,th=(12+108*wi-215*sw)*D,Dn=r.clone().multiplyScalar(k*Math.sin(th)).addScaledVector(f,Math.cos(th)).setY(1.6*(1-wi)+.35*wi*(1-sw)**2-.02),Pn=r.clone().multiplyScalar(-k*Math.cos(th)).addScaledVector(f,Math.sin(th));
-    const p=a.pos.clone().addScaledVector(r,k*(1.8+.1*wi-2.6*sw)).addScaledVector(f,1.75-1*wi+1.5*Math.sin(sw*Math.PI*.8)).setY(5.35+.95*wi-1.25*sw-1.6*(j.at?smooth(0,.12,t-j.at):0));
-    const at=(m,w)=>a==me?near(m,w):a.pos.distanceTo(v.pos)<m&&!(me.dodge>0);j.far??=!at(8.5,.9);a.idle={...G,pel:[0,-.75-.15*sw,-.2*wi+.6*sw],prot:[3,0,k*(-10*wi+22*sw)],tor:[4+10*sw,0,k*(-30*wi+66*sw)],fL:[1.1,.95,0,14,0],fR:[-1.1,-1.0,0,-26,0]};a.ease=15;a.hands[s].turn=45;
-    wield(a,C,p,Dn,Pn,1-smooth(.58,.82,t));if(a.club)a.grip[s]=GRAB.fist;
-    once(.02,()=>snd.servo?.(.8,.3*k));once(.36,()=>{snd.swing(1.9,a==me?.4*k:pan(a.pos));if(a==me)warm(.11)});
-    if(a.club&&sw>0&&th<=SW.meet*D&&!j.miss){if(at(7.4,.9)&&state=='fight'){const dir=r.clone().multiplyScalar(-k),q=v.J.torso.localToWorld(V3(k*.9,1.9,.55)),n=r.clone().multiplyScalar(k).addScaledVector(f,-.7).normalize();
-        fx.impact(q,n,2.3,'body',dir);fx.burst(q,.35);fx.chunks(q,n,1.6);fx.chunks(q,UP,1.2);fx.oil(q,n,.9);if(v==me){const b=me.block,timed=b&&onTime();j.at=t;letFly(a,dir.clone().multiplyScalar(8).addScaledVector(f,-2).setY(3.8),V3(rnd(-3,3),7*k,rnd(-4,4)));freeze(.13);snd.hit(b?1.4:2.1,b?'block':'body',pan(q));
-          if(timed)stagger(a,q,n);else{const g=b?.35:1;shake(1.1*g);kick([-20*g,46*k*g,38*k*g],[3.6*k*g,-.8*g,-4*g]);snd.hurt(g,-.6*k);hud.hurt(g,-k);me.push.addScaledVector(dir,8*g);me.hitBy(dir.clone().addScaledVector(f,.4),q,1.5*g);harm(me,b?me.gone.R?'armL':'armR':'torso',b?.1:.2);hurtMe(b?.05:.15,1.4*g)}return .96}
-        v.dent('torso',q,n,1.5);snd.hit(2.3,'body',pan(q));snd.debris(1.6);hud.land(1.8,.5,.5,'body');freeze(.14);shake(1);kick([-24,30*k,-22*k],[-.8*k,.3,-4]);view.fovv-=110;
-        j.at=t;letFly(a,dir.clone().multiplyScalar(8).addScaledVector(f,4).setY(3.8),V3(rnd(-3,3),7*k,rnd(-4,4)));
-        reel();v.push.addScaledVector(dir,7);v.hitBy(dir.clone().addScaledVector(f,.4),q,1.7);harm(v,'torso',.35);harm(v,'head',.15);hurtFoe(.2,1.8,'body')}else j.miss=true}
-    if(a.club&&th<-60*D)letFly(a,r.clone().multiplyScalar(-9*k).addScaledVector(f,5).setY(3),V3(rnd(-2,2),8*k,rnd(-3,3)));
-    return .96},
   // one hand shuts round their forearm from above, the other shoves against their far shoulder, and both machines pull
   arm(j,t,d,once,a,v){j.a=a;const {s,vs}=j,o=vs,k=s=='R'?1:-1,G=a==me?myGuard:a.guard,VG=v==me?myGuard:v.guard,r=rightOf(a),f=fwdOf(a),part='arm'+vs,on=smooth(0,.26,t),shut=smooth(.24,.36,t),x=j.over===undefined?0:t-j.over,w=on*(1-smooth(0,.16,x));
     const E_=v.w('elbow'+vs),W_=v.w('wrist'+vs),ax=W_.clone().sub(E_).normalize(),at=E_.lerp(W_,GRAB.at),up=UP.clone().addScaledVector(ax,-ax.y).addScaledVector(r,.35*k).normalize();
@@ -379,13 +403,13 @@ const JOBS={
     // you got out from under its hand in time
     if(j.over===undefined&&v==me&&v.gripBy!=j&&t>.3&&(me.dodge>0||me.pos.distanceTo(foe.pos)>6.3)){letGo(a);snd.swing(1,pan(palmOf(a,s)));ai.mode='rest';ai.t=1.1}
     if(j.over===undefined&&j.tear===undefined&&t>.3){
-      once(.3,()=>{v.gripBy=j;v.act=null;v.queue.length=0;v.block=false;v.ram=null;if(v==foe){ai.mode='held';ai.left=0;hud.message('You have its arm',.8,'Click fast')}else hud.message('Arm caught',.8,'Click fast');snd.grab(1);const p=palmOf(a,s);fx.sparks(p,UP,.7,1);fx.chunks(p,UP,.3);bump(a,.25,[8,-6*k,0],[0,0,1.2]);freeze(.05)});
-      const P=v.parts[part],U=TUG[v==me?'its':'mine'],pull=(P<=0?U.dead:P<.5?U.hurt:U.ok)+(j.open?U.open:0),go=smooth(.35,1.2,t);
+      once(.3,()=>{v.gripBy=j;v.act=null;v.queue.length=0;v.block=false;v.ram=null;if(v==foe){ai.mode='held';ai.left=0;hud.message('Grapple locked',.8)}else hud.message('Arm grappled',.8);snd.grab(1);const p=palmOf(a,s);fx.sparks(p,UP,.7,1);fx.chunks(p,UP,.3);bump(a,.25,[8,-6*k,0],[0,0,1.2]);freeze(.05)});
+      const P=v.parts[part],U=TUG[v==me?'its':'mine'],pull=pullOf(U,P)+(j.open?U.open:0),go=smooth(.35,1.2,t);
       if(v==foe&&(j.next-=d*go)<0){j.next=rnd(.6,1.4)/(TUG.rate()*j.luck);struggle(v)}
       j.tug+=d*(pull+.8*(j.tug-.5))*go;
       if(state!='fight')letGo(a);
       else if(j.tug<=0){letGo(a);const p=palmOf(a,s);fx.sparks(p,UP,1,1.2);snd.hit(.8,'arm',pan(p));snd.swing(1,pan(p));for(const[m,q]of[[a,-1],[v,-1]]){m.sp.torv[0]-=170;m.push.addScaledVector(m.facing(),5*q)}bump(a,.4,[-16,9*k,-8*k],[0,0,-2.4]);
-        if(v==foe){hud.message('It broke free',.9);attack(.8)}else{hud.message('You broke free',.9,'Hit it now');reel();ai.t=1.3}}
+        if(v==foe){hud.message('Grapple lost',.9);attack(.8)}else{hud.message('Grapple broken',.9);reel();ai.t=1.3}}
       else if(j.tug>=1){j.tear=t;snd.tear(.8);if(v==me){snd.warn();hud.glitch(.5)}}}
     // the shoulder gives in two jerks, then lets go
     let jk=0;if(j.tear!==undefined){const y=t-j.tear,q=z=>smooth(z,z+.07,y);jk=Math.sin(clampN((y-.08)/.22,0,1)*Math.PI)+Math.sin(clampN((y-.4)/.24,0,1)*Math.PI)+q(.64);v.yank[vs].set(vs=='L'?.1:-.1,.03,.3).multiplyScalar(.5*q(.08)+.6*q(.4));
@@ -508,6 +532,18 @@ const JOBS={
     if(x>.02&&x<.5&&rnd()<d*30)fx.blood(P.root.position.clone(),f.clone().negate(),.25);
     if(x>=0){const q=j.hit;once(.0001+q,()=>{v.idle={...v.pose,tor:[v.pose.tor[0]+22,6,8],L:[1.6,-2.4,1.3,0],R:[1.6,-2.4,1.2,0]};v.ease=1.8;if(v==foe){snd.stagger(pan(v.pos));lamp.intensity=0}});once(q+1.3,()=>{if(v==foe)topple(v)})}
     return x<0?9:j.hit+1.4},
+  // an arm short, so no ripping: the right foot goes up onto its chest and drives the whole machine into the ground. That is the end of it
+  boot(j,t,d,once,a,v){const at=.66,G=a==me?myGuard:a.guard,f=fwdOf(a),r=rightOf(a),T_=v.J.torso,up=smooth(.12,.5,t),dn=clampN((t-(at-.12))/.12,0,1)**2,x=t-at,ride=clampN(x/.3,0,1),end=smooth(at+.42,at+.95,t);
+    // where the sole lands: high on the front of the hull. After that it follows through, down and away
+    if(x<0)j.p=T_.localToWorld(V3(0,v.kneel?2.3:2.05,1.05)).sub(a.pos);const F=j.p.dot(f),H=j.p.y,z=lerp(1.5,F-.62,dn)+.75*ride,y=lerp(H+.55,H-.1,dn)-1.7*ride;
+    const foot=[-.22*up*(1-end)-1.0*(1-up*(1-end)),lerp(lerp(-.7,z,up),.5,end),Math.max(0,y*up*(1-end)),0,(lerp(-70,-88,dn)+38*ride)*up*(1-end)],w=up*(1-end);
+    a.idle={...G,pel:[.3*w,-.5+.32*up*(1-dn)-.28*dn*(1-end),-.4*up*(1-dn)+.5*dn*(1-end)],prot:[-7*w,3*w,0],tor:[2-9*up*(1-dn)+4*dn*(1-end),5*w,-5*w],fL:[.72,.1,0,16,0],fR:foot};a.ease=x<-.12?11:x<.3?30:8;
+    once(.02,()=>{snd.step(.8,0);snd.servo?.(.9,0);if(a==me)follow=Object.assign(()=>T_.localToWorld(V3(0,1.6,.6)),{k:4,min:-.75})});once(at-.2,()=>{snd.swing(1.8,0);if(a==me)kick([-10,0,3],[0,.3,-.8])});
+    once(at,()=>{const p=T_.localToWorld(V3(0,v.kneel?2.3:2.05,1.1)),n=v.facing();v.act=null;v.dent('torso',p,n,1.6);snd.hit(2.4,'body',0);snd.debris(1.5);snd.step(1.6,0);fx.impact(p,n,2,'body',f);fx.burst(p,.3);fx.chunks(p,n,1.6);fx.chunks(p,UP,1);fx.oil(p,n,.9);fx.dust(a.w('ankleL').setY(.1),1.4);v.hitBy(f.clone().setY(-.6),p,1.2);
+      if(a==me){hud.land(1.9,.5,.5,'body');view.fovv+=70}freeze(.14);bump(a,1,[-24,2,-6],[0,-.9,-3])});
+    // flat on its back, driven there by the foot
+    once(at+.03,()=>{if(v==foe){snd.stagger(pan(v.pos));ai.glow.emissiveIntensity=0;topple(v,f.clone().multiplyScalar(v.kneel?6.5:7.5).setY(-4))}});
+    return at+1.05},
   // no arms: rear back and drive the brow of your own hood into their hatch, one blow a click. The first two buckle the doors, the third
   // smashes them off, the fourth goes through to the pilot
   butt(j,t,d,once,a,v){const n=j.n??=v.butts||0,B=v.kneel?BUTT.kneel:BUTT.slump,at=BUTT.at,F=v.J,G=a==me?myGuard:a.guard,P=v.pilot,fc=v.facing(),f=fwdOf(a),r=rightOf(a),up=smooth(0,.3,t),deep=n==3?1:0;
@@ -561,11 +597,11 @@ function carry(a,d){const P=a.held;if(P.whip)return whipped(a,P,d);const W=palmA
   if(P.mode=='held'){const y=P.strain=Math.max(0,Math.sin(time*4.6))**.7*(1-P.settle);r.position.y+=.014*y;r.rotateZ(Math.sin(time*3.7)*.012);P.grab=[R_('finger0b').lerp(R_('finger0a'),.35).addScaledVector(UP,.09),R_('thumbb').addScaledVector(UP,.09)]}else P.grab=null}
 function hold(a,d,u,from){const p=grasp(a);if(from)p.lerp(from,1-u).y+=Math.sin(u*Math.PI)*.2;if(a.held.mode=='held'){p.y+=Math.sin(time*9.2)*.005}reach(a,'R',p.addScaledVector(rightOf(a),.2),1,.74,V3(-1.1,-.65,-.1),LEFT);a.grip.R=GRIP+(a.held.mode=='held'?.03*Math.sin(time*4.6+2.6):0)}
 // power gone, nobody inside: the machine goes slack and drops as a heap of loose weight
-function topple(v){v.falling=0;const f=v.facing(),r=V3(-f.z,0,f.x).multiplyScalar(rnd()<.5?-1:1);v.ragdoll(f.multiplyScalar(v.kneel?rnd(-.7,.2):rnd(-2.6,-1.2)).addScaledVector(r,v.kneel?rnd(4,5):rnd(3.4,4.6)),(n,p,sp)=>{if(/^[ew]/.test(n)&&v.gone[n[1]])return;const big=n.length==1||n[0]=='s'||n[0]=='h',k=clampN(sp/6,.15,1.2)*(big?1:.55),far=clampN(1.25-p.distanceTo(me.pos)/40,.25,1),q=p.clone().setY(.08);fx.dust(q,(big?1.9:.8)*k);if(big){snd.hit(1.5*k+.3,'body',pan(q));snd.step(1.4*k,pan(q));snd.debris(k);fx.chunks(q,UP,.5*k)}else snd.step(k,pan(q));shake(k*far*(big?.6:.2));if(big)kick([14*k*far,0,0],[0,-1.4*k*far,0])});
+function topple(v,shove){v.falling=0;const f=v.facing(),r=V3(-f.z,0,f.x).multiplyScalar(rnd()<.5?-1:1);v.ragdoll(shove||f.multiplyScalar(v.kneel?rnd(-.7,.2):rnd(-2.6,-1.2)).addScaledVector(r,v.kneel?rnd(4,5):rnd(3.4,4.6)),(n,p,sp)=>{if(/^[ew]/.test(n)&&v.gone[n[1]])return;const big=n.length==1||n[0]=='s'||n[0]=='h',k=clampN(sp/6,.15,1.2)*(big?1:.55),far=clampN(1.25-p.distanceTo(me.pos)/40,.25,1),q=p.clone().setY(.08);fx.dust(q,(big?1.9:.8)*k);if(big){snd.hit(1.5*k+.3,'body',pan(q));snd.step(1.4*k,pan(q));snd.debris(k);fx.chunks(q,UP,.5*k)}else snd.step(k,pan(q));shake(k*far*(big?.6:.2));if(big)kick([14*k*far,0,0],[0,-1.4*k*far,0])});
   for(const k of['a','b'])fx.smoke(k,()=>v.J.torso.localToWorld(V3(k=='a'?.3:-.3,1.8,.6)),1);if(near(14,1.1))follow=()=>v.J.torso.localToWorld(V3(0,1.4,.3))}
 function falling(d){if(foe.falling==null)return;const was=foe.falling,t=foe.falling+=d;if(was<2.3&&t>=2.3){state='won';hud.message('Hostile down',3.4,NAMES[(round-1)%NAMES.length]);snd.win();hud.prompt('R','Next fight')}if(t>3.4){foe.falling=null;follow=null}}
-function actions(d){if(want.b>time&&canButt()){want.b=0;if(foe.fin&&foe.butts==3&&foe.fin=='stomp')begin(me,'stomp',foe);else{const first=!foe.butts;foe.fin??=finisher();begin(me,'butt',foe);if(first&&foe.fin=='stomp')foe.butts=1}}if(want.f>time&&canRip()){want.f=0;st.heat=0;st.hot=false;st.vent=1;snd.vent(1.2);begin(me,'rip',foe)}if(want.e>time&&canGrab()){want.e=0;begin(me,'grab',foe)}else if(want.e>time&&canGrip()){want.e=0;beginArm(me,foe,armAt())}for(const a of[me,foe]){const j=a.job;if(j){j.t+=d*(j.k=='rip'&&!j.v.topless&&j.v.parts.torso<=0?1.3:1);const end=JOBS[j.k](j,j.t,d,(at,fn)=>{if(j.t>=at&&!j.done.has(at)){j.done.add(at);fn()}},a,j.v);if(j.t>=end){a.job=null;a.idle=null;a.ease=8;for(const s of['L','R'])if(!(a.held&&s=='R')){a.hands[s].w=0;a.grip[s]=1}}}else if(a.held)hold(a,d,1)}clubs(d);falling(d)}
-function dropAll(){follow=null;lamp.intensity=0;for(const o of torn)o.removeFromParent();torn.length=0;for(const a of[me,foe]){regrow(a);a.club=null;a.fade={};a.job=a.gripBy=null;a.held=null;a.open=a.empty=false;a.butts=0;a.fin=null;a.pilot.whip=a.pilot.spill=null;a.falling=null;a.stand();a.hatT=a.hatL=0;for(const s of['L','R']){a.hands[s].w=0;a.grip[s]=1}a.pilot.root.visible=false;a.pilot.loose=null;if(a.topless){for(const n in home){const t=a.J[n];a.J.torso.add(t);t.position.copy(home[n]);t.scale.set(1,1,1);t.quaternion.identity()}a.topless=false}}free.length=0;view.seat=false;R.toneMappingExposure=1.15}
+function actions(d){if(want.b>time&&canButt()){want.b=0;if(foe.fin&&foe.butts==3&&foe.fin=='stomp')begin(me,'stomp',foe);else{const first=!foe.butts;foe.fin??=finisher();begin(me,'butt',foe);if(first&&foe.fin=='stomp')foe.butts=1}}if(want.f>time&&canRip()){want.f=0;st.heat=0;st.hot=false;st.vent=1;snd.vent(1.2);begin(me,'rip',foe)}if(want.f>time&&canBoot()){want.f=0;begin(me,'boot',foe)}if(want.e>time&&canGrab()){want.e=0;begin(me,'grab',foe)}else if(want.e>time&&canGrip()){want.e=0;beginArm(me,foe,armAt())}for(const a of[me,foe]){const j=a.job;if(j){j.t+=d*(j.k=='rip'&&!j.v.topless&&j.v.parts.torso<=0?1.3:1);const end=JOBS[j.k](j,j.t,d,(at,fn)=>{if(j.t>=at&&!j.done.has(at)){j.done.add(at);fn()}},a,j.v);if(j.t>=end){a.job=null;a.idle=null;a.ease=8;for(const s of['L','R'])if(!(a.held&&s=='R')){a.hands[s].w=0;a.grip[s]=1}}}else if(a.held)hold(a,d,1)}discard(d);falling(d)}
+function dropAll(){follow=null;lamp.intensity=0;for(const o of torn)o.removeFromParent();torn.length=0;for(const a of[me,foe]){regrow(a);a.ripped=null;a.fade={};a.job=a.gripBy=null;a.held=null;a.open=a.empty=false;a.butts=0;a.fin=null;a.pilot.whip=a.pilot.spill=null;a.falling=null;a.stand();a.hatT=a.hatL=0;for(const s of['L','R']){a.hands[s].w=0;a.grip[s]=1}a.pilot.root.visible=false;a.pilot.loose=null;if(a.topless){for(const n in home){const t=a.J[n];a.J.torso.add(t);t.position.copy(home[n]);t.scale.set(1,1,1);t.quaternion.identity()}a.topless=false}}free.length=0;view.seat=false;R.toneMappingExposure=1.15}
 
 /* ---------- no signal: your screen is dead but you aren't. You hear them walk up, and they do to you what you do to them ---------- */
 function blackout(){state='blind';regrow(foe);inside(false);me.eyeOff=true;const P=mine;P.root.visible=true;P.mode='sit';P.loose=null;me.J.torso.add(P.root);P.root.position.set(0,1.27,-.03);P.root.quaternion.identity();view.seat=true;view.yaw=me.yaw;view.pitch=0;view.trauma=0;ai.end=ai.wait=0}
@@ -606,7 +642,7 @@ function skip(){if(state=='boot'){hud.skipBoot();snd.stopBoot();view.flex=null;m
 let locked=false,sens=1;const lock=()=>{try{const p=cv.requestPointerLock?.();p?.catch?.(()=>{})}catch{}};
 document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement==cv;if(locked&&!l&&!['title','load','boot'].includes(state))setPause(true);locked=l});
 function setPause(p){if(paused==p)return;paused=p;$('pause').hidden=!p;snd.pause(p);if(!p)lock();else document.exitPointerLock?.()}
-const hit=s=>{const g=me.gripBy||me.job?.k=='arm'&&foe.gripBy;if(!paused&&g){if(g.tear===undefined)struggle(me);return}if(paused||me.job||!['fight','drop','down','won'].includes(state))return;if(me.held)return begin(me,finisher(),foe);if(me.club){if(time-me.club.at>.5)begin(me,'club',foe);return}if(me.dead(s)){if(me.dead('L')&&me.dead('R')){if(state=='fight')ram(me,foe);else if(armless())want.b=time+.45}else{snd.spark(.4);hud.message(PART['arm'+s]+' offline',.7)}return}me.punch(s,keys.shift&&(!me.act||me.act.m.jab)?'guard':undefined)};
+const hit=s=>{const g=me.gripBy||me.job?.k=='arm'&&foe.gripBy;if(!paused&&g){if(g.tear===undefined)struggle(me);return}if(paused||me.job||!['fight','drop','down','won'].includes(state))return;if(me.held)return begin(me,finisher(),foe);if(me.ripped)return;if(me.dead(s)){if(me.dead('L')&&me.dead('R')){if(state=='fight')ram(me,foe);else if(armless())want.b=time+.45}else{snd.spark(.4);hud.message(PART['arm'+s]+' offline',.7)}return}me.punch(s,keys.shift&&(!me.act||me.act.m.jab)?'guard':undefined)};
 addEventListener('mousemove',e=>{if(paused||['title','load','boot','lost'].includes(state))return;if(Math.abs(e.movementX)+Math.abs(e.movementY)>2){view.idle=0;follow=null}view.yaw=wrap(view.yaw-e.movementX*.0021*sens);view.pitch=clampN(view.pitch-e.movementY*.0019*sens,-.95,.6)});
 addEventListener('mousedown',e=>{if(e.target!=cv)return;if(state=='boot')return skip();if(!locked)lock();if(e.button==0)hit('L');if(e.button==2)hit('R')});addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();keys[k]=true;if([' ','tab'].includes(k)&&state!='title'&&!paused)e.preventDefault();if(k=='escape'&&!locked&&!['title','load'].includes(state))return setPause(!paused);if(paused||['title','load'].includes(state))return;if(state=='boot')return skip();
@@ -661,7 +697,7 @@ function tick(rd){resize();if(state=='load')return;time+=rd;
   foe.update(d,time,state=='fight'&&!foe.act?.dodged&&!(me.dodge>0)?me:null,onHit);foe.jit*=stop>0?1:Math.exp(-20*rd);me.jit*=stop>0?1:Math.exp(-20*rd);if(stop<=0&&foe.jit<.004)foe.jit=0;apart();
   for(let i=free.length;i--;){const o=free[i];if(o.c){if(slab(o,d))free.splice(i,1);continue}o.v.y-=9.8*d;o.o.position.addScaledVector(o.v,d);o.o.rotateX(o.w.x*d);o.o.rotateZ(o.w.z*d);if(o.o.position.y<o.r&&o.v.y<0){o.o.position.y=o.r;fx.dust(o.o.position,o.big?1.8:.8);snd.debris(1);if(o.big){o.big=0;snd.hit(1.1,'arm',pan(o.o.position));fx.sparks(o.o.position,UP,.9,1);shake(.14)}if(o.v.y<-3){o.v.y*=-.22;o.v.multiplyScalar(.5);o.w.multiplyScalar(.4)}else free.splice(i,1)}}
   for(const a of[me,foe])if(a.held)carry(a,d);pilot.update(d,time);mine.update(d,time);camera(d,rd,time);cam.updateMatrixWorld();fx.ambient(cam.position);fx.update(stop>0?rd*.1:d,cam);
-  if(st.comboT>0&&(st.comboT-=d)<=0)st.combo=0;if(state=='fight'){if(me.club&&!me.job)hud.prompt('CLICK','Swing the arm');else if(me.gripBy)hud.prompt(...me.gripBy.tear===undefined?['CLICK','Fast, break free']:[null]);else if(me.job?.k=='arm'&&foe.gripBy)hud.prompt(...foe.gripBy.tear===undefined?['CLICK','Fast, tear it off']:[null]);else if(canGrip()&&(ai.mode=='stun'||foe.parts['arm'+armAt()]<.5))hud.prompt('E','Grab the arm');else hud.prompt(null)}if(state=='down'){if(armless())hud.prompt(...canButt()||me.job?.k=='butt'&&foe.butts<3?['CLICK',foe.open?'Finish the pilot':'Headbutt the hatch']:[null]);else if(canRip())hud.prompt('F','Rip the hatch open');else if(canGrab())hud.prompt('E','Grab the pilot');else if(me.held&&!me.job)hud.prompt('CLICK','Finish the pilot');else hud.prompt(null)}
+  if(st.comboT>0&&(st.comboT-=d)<=0)st.combo=0;if(state=='fight'){if(me.gripBy)hud.prompt(...me.gripBy.tear===undefined?['CLICK','Break free']:[null]);else if(me.job?.k=='arm'&&foe.gripBy)hud.prompt(...foe.gripBy.tear===undefined?['CLICK','Tear it off']:[null]);else if(canGrip()&&(ai.mode=='stun'||foe.parts['arm'+armAt()]<.5))hud.prompt('E','Grapple arm');else hud.prompt(null)}if(state=='down'){if(armless())hud.prompt(...canButt()||me.job?.k=='butt'&&foe.butts<3?['CLICK',foe.open?'Finish the pilot':'Headbutt the hatch']:[null]);else if(canRip())hud.prompt('F','Rip hatch');else if(canBoot())hud.prompt('F','Kick it down');else if(canGrab())hud.prompt('E','Grab the pilot');else if(me.held&&!me.job)hud.prompt('CLICK','Finish the pilot');else hud.prompt(null)}
   R.render(S,cam);const sp=Math.hypot(me.vel.x,me.vel.z)/5,q=foe.w('torso').setY(6.2).project(cam),dist=foe.pos.distanceTo(me.pos),act=me.act&&!me.act.hit?1:0;snd.hum(Math.min(1,sp),clampN(1-st.hp+act*.3,0,1));snd.servo(clampN(act*.8+(me.block?.2:0)+(me.job?.8:0),0,1),me.act?.m.arms?.[0]=='L'?-.4:.4);
   if(state!='title')hud.update(rd,{hp:st.hp,enemyHp:ai.hp,enemyName:NAMES[(Math.max(1,round)-1)%NAMES.length],enemyOnScreen:foe.height>20||(q.z<1&&Math.abs(q.x)<1),enemyBearing:bearing(),dist,heading:-view.yaw,pitch:view.pitch,roll:cam.rotation.z,speed:Math.min(1,sp),heat:st.heat,hot:st.hot,vent:st.vent,tug:me.job?.k=='arm'&&foe.gripBy?me.job.tug:me.gripBy?1-me.gripBy.tug:null,parts:{...me.parts,...me.gone.L&&{armL:-1},...me.gone.R&&{armR:-1}},enemyParts:{...foe.parts,...foe.gone.L&&{armL:-1},...foe.gone.R&&{armR:-1}},block:me.block,combo:st.combo,charge:0,aimX:.5,aimY:.5,inRange:dist<6.6&&Math.abs(bearing())<.5&&foe.height<1,finisher:!!(me.job||me.held),time});st.vent=0}
 load().then(()=>{hud.setSource?.(cv);home={hatch_top:foe.J.hatch_top.position.clone(),hatch_low:foe.J.hatch_low.position.clone()};requestAnimationFrame(loop)}).catch(e=>{$('go').textContent='Could not load: '+e;console.error(e)});

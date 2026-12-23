@@ -8,9 +8,23 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Steps 1 to 5 are on `main`; step 6 is next
+- Nobody. "Better fighting" is on `main` with the owner's changes; "Mech classes" step 1 is next
 
-## Current task: better fighting
+## What the owner changed after playing "better fighting" (2026-12-22)
+
+These win over anything the finished steps below say.
+
+- **No swinging the torn arm.** It rips off, gets hauled out to the side and thrown away (`discard()`). The `club` job and the `carry` and `club` enemy modes are gone. The tear itself now does the damage: .18 armour off them, .12 off you.
+- **The more an arm is damaged, the easier it tears**, now as a smooth slope (`pullOf()`) instead of three steps. Same odds as measured at 100%, 40% and 0.
+- **An arm short, no ripping.** With one arm gone or dead, F kicks the wreck onto its back and that ends the round (`JOBS.boot`). It must not open the hatch: the owner said so twice.
+- **One finisher per mech.** This mech crushes the pilot and throws them aside, always (`FINISH`). With no arms it headbutts. The owner likes the others and wants them **for the new classes**: `launch`, `thrash`, `hurl`, `stomp`. All still work and have test helpers.
+- **All enemies fight the same for now** (`STYLES=false`). Fighting styles belong to classes, so `WAYS` waits there until a class uses it.
+- **Screen messages are machine readouts**, never someone talking: "Arm grappled", not "It wants your arm". No advice in them.
+- **Torn shoulder** rebuilt (`buildStump()`): burst collar, snapped shaft, sheared pistons, hoses, wire looms.
+- **Mech display** is a picture of the real model, made when the game loads (`portrait()` to `hud.setBody`), so it can't drift from the mech. `tools/outline.py` is gone.
+- **Heat** is a thin bar over the armour bar. The two round gauges before it were both disliked.
+
+## Done: better fighting
 
 The owner picked this to come first. "Owner" lines are what they asked for. "Suggested" lines are starting points: change them if they play badly, and say so here.
 
@@ -99,27 +113,27 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Measured** with `ways()` against the bot, all at the same level: guard up 45 to 51% of the fight for GRAVEL SAINT and 6 to 8% for OLD THUNDER; 2.3 to 3 punches a combo for OLD THUNDER and about 1 for GRAVEL SAINT; over half of BLACK ANVIL's punches at the legs, about a fifth for RUSTJAW.
 - **For step 6:** OLD THUNDER is the hardest for the bot. GRAVEL SAINT and WIDOWMAKER are the easiest, though WIDOWMAKER comes last. Not played by hand yet.
 
-### [ ] Step 6. Balance and tidy up
+### [x] Step 6. Tidy up
 
-- Play a few rounds by hand. Blocking, dashing and grabbing should each be the best choice at some moment.
-- Add the new keys to the title screen, the pause screen and `README.md`.
-- Move this task to "Working now", and make "Next task" the current one, with steps like these.
+- New keys are on the title screen and in `README.md`. Balance by hand is still open, see "Known rough edges".
 
-## Next task: mech classes
+## Current task: mech classes
+
+The owner wants the first new class next. Tick these as you go.
 
 **Owner:**
 - Classes are not called light, medium and heavy. **The owner will name them.** Use plain placeholders such as `mech_2` until then.
 - The mech we have now is **light-medium**.
-- Every class has its own body, look, two abilities, one special (an ultimate), its own finisher, and its own way of using a torn-off arm.
+- Every class has its own body, look, two abilities, one special (an ultimate), and its own finishers and fighting style.
 - The first new one is **a skinny, fast one**. Lean, long-legged Titans are the inspiration for the feel. The design must be our own.
 
 **Suggested order:**
-1. Move everything tied to the current body into one description per mech (list in `FOR_CONTRIBUTORS.md`). Nothing should look or play differently after it.
-2. Model the skinny one. Show the owner pictures before building moves for it. Body shape is what they reject most often.
-3. Its walk, guard and punches. Not the old ones sped up.
-4. Abilities and special for both mechs. Ask the owner first, see below.
-5. Its own finisher.
-6. Choosing a mech before the fight.
+1. [ ] Move everything tied to the current body into one description per mech (list in `FOR_CONTRIBUTORS.md`). Nothing should look or play differently after it.
+2. [ ] Model the skinny one. Show the owner pictures before building moves for it. Body shape is what they reject most often.
+3. [ ] Its walk, guard and punches. Not the old ones sped up.
+4. [ ] Abilities and special for both mechs. Ask the owner first, see below.
+5. [ ] Its own finisher. Pick from the spare ones first.
+6. [ ] Choosing a mech before the fight.
 
 ## Ask the owner before building these
 
@@ -132,10 +146,11 @@ They have not decided. Offer two or three ideas, don't guess.
 - How hard fights should be, and how that grows
 - What the storm map needs most, and whether anything on it can hurt you
 - Several enemies at once: when, if ever
-- Whether the game keeps the name Hatchbreaker, and whether it gets its own web page to play on
+- Whether the game keeps the name Hatchbreaker, (it has a web page now: https://guernica4u.github.io/Hatchbreaker/)
 
 ## Later
 
+- Rework the whole cockpit display, with a filter so it looks like you see through a mech's screen (owner: "we might")
 - Fights with an objective, not just one enemy after another (owner)
 - Map: rain, storm and mud in an active war zone, ships overhead, gunfire in the distance, mountains around the edge. No sand dust there
 - Several enemy mechs at once
@@ -152,13 +167,14 @@ They have not decided. Offer two or three ideas, don't guess.
 
 - Boot-up, drop-in, one enemy mech, rounds, desert map
 - Seven full punches, a two-handed smash and guard punches, dents, blocking, dodging
-- Hatch rip (F), pilot grab (E), then a random finisher (click), and the enemy does the same to you when you lose
+- Hatch rip (F), pilot grab (E), then crush and throw (click), and the enemy does the same to you when you lose
 - **Cockpit:** snug seat, screens and gear beside the shoulders, stick consoles, foot cradles, overhead rack
 - **Your own shoulders:** your hull isn't drawn from inside, so high punches at full reach used to end in open air. `load()` now cuts the real shoulder mounts out of the hull (`MOUNT`, `flanks`) and closes them with a bearing cover. If the torso model changes near the shoulders, check it with `reachPair`
 - **Pilot grab:** the left hand holds the wreck up by the shoulder, the right goes straight in and out
+- **Web page:** GitHub Pages serves `main` at https://guernica4u.github.io/Hatchbreaker/. Every push updates it after a minute or two
 - **Heat:** punches and dashes share one gauge. Full means no dash and weak punches until it cools. Ripping a hatch clears it
 - **Limb damage** on both mechs: a dead arm hangs and can't punch or block, a dead leg drags, a dead eye loses track, a wrecked hull lets go of its hatch sooner. Lose both arms and you can only ram. Punches land where you look. You get half back between rounds
-- **Mech outline** traced from the real model, one shape per part
+- **Mech display** shows the real model, one picture per part
 
 ## Known rough edges
 
@@ -166,3 +182,4 @@ They have not decided. Offer two or three ideas, don't guess.
 - On a kneeling wreck, an arm can brush the hull by about 13 cm during the pilot grab
 - Sounds added with heat and limb damage have not been checked by ear
 - The enemy has no heat, only you do
+- If you lose to an enemy that is an arm short, it gets the arm back to rip your hatch. It should kick you down instead, like you do

@@ -41,7 +41,7 @@ node build_game.js
 
 Use `-- preview` for quick pictures only, or `-- pit` for just the open cockpit; set `MECH_OUT` to a folder for them.
 
-If the outside shape of the mech changes, run `python tools/outline.py` and paste the line it prints over `const BODY=` in `game_hud.js`, so the damage outline still matches.
+The damage display takes its picture from the model when the game loads, so it follows any change by itself.
 
 ## How things fit together
 
@@ -64,7 +64,7 @@ With the test server running, load `/tools/dev.js` into the page with a script t
 - Finishers are live moves, not cutscenes. The camera follows a little and always lets go the moment you move the mouse.
 - Every hit should feel heavy. Nothing clips through anything, and nothing freezes in the middle of a big moment.
 - When something is criticised, fix that thing and leave the rest alone. The arms, the punch animations and the dents are well liked.
-- Punch with left and right click, block with Shift, dash with Space, rip with F, grab with E.
+- Punch with left and right click, block with Shift, dash with Space, rip with F (a kick when an arm is gone), grab with E.
 
 ## Working together
 

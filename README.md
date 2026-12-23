@@ -4,7 +4,9 @@ You are the mech. Close the distance, break their armour, tear the hatch open an
 
 ![The mech](render.png)
 
-**Play:** download [`game.html`](game.html) and double-click it. That one file is the whole game.
+**Play in the browser:** https://guernica4u.github.io/Hatchbreaker/
+
+Or download [`game.html`](game.html) and double-click it. That one file is the whole game.
 
 | Control | Does |
 |---|---|
@@ -13,7 +15,7 @@ You are the mech. Close the distance, break their armour, tear the hatch open an
 | W A S D | Walk |
 | Space | Dash. Builds heat |
 | Shift | Block. Click while blocking to punch from cover |
-| F | Rip the hatch open, once their armour breaks |
-| E | Grab the pilot. Click to finish them |
+| F | Once their armour breaks: rip the hatch open. With an arm gone: kick them down |
+| E | Grapple an arm, then click fast to tear it off. After the hatch: grab the pilot, click to finish them |
 
 **Helping out:** read [`FOR_CONTRIBUTORS.md`](FOR_CONTRIBUTORS.md), then pick up the first open step in [`HANDOFF.md`](HANDOFF.md). With Claude Code, just say: *continue the last task*.
