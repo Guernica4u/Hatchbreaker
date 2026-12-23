@@ -8,7 +8,8 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. The one-armed loss and harder arm tearing are on `main`; the cockpit display is next
+- **Owner:** modelling the first new class, the light one (`mech_light.py`)
+- Nobody on the rest. The one-armed loss and harder arm tearing are on `main`; the cockpit display is next
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
