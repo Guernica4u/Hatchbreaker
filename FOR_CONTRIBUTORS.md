@@ -163,7 +163,7 @@ The pilot grab in `JOBS.grab` is the best example. What made it work, after seve
 1. **Stand at the right distance.** `gap(j)` sets it. Too close and the forearm lies sideways across their hull, and no elbow setting fixes that. This was the real cause of the clipping.
 2. **Go in along the opening**, not in a straight line from the shoulder.
 3. **Give the other hand a job.** It braces, pushes or holds. An idle arm looks dead.
-4. **Correct the last few centimetres** from where the palm really is (`j.fix`), because the arm solver lands slightly off.
+4. **Correct the last few centimetres** from where the palm really is (`j.fix`), because the arm solver lands slightly off. In a fast move, start correcting during the wind-up: once the hand is on its way in there is no time left, and it goes through a wall on some tries and not on others. Measure at least eight tries.
 5. **Move the victim too.** A grabbed machine should give, sway and be pulled.
 6. **Check it with `grabTry` and `grabLook`**, for a kneeling and a standing wreck, and from the enemy's side.
 
@@ -239,7 +239,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await lossSheet('name')`, `snatchOdds(5)`, `snatchRate(4)` | The enemy taking your arm (`lossSheet('name',.4,true)` for the right one, with the left already gone): pictures, how often you keep it at that many clicks a second, and how often it tries in whole fights |
 | `await launchSheet(true,'name')` | Toss the pilot up and punch them away. Says where the fist and the pilot are just before the hit |
 | `await hurlSheet(true,'name')` | The one-armed throw. Says how close the pilot comes to your eyes and to the wreck |
-| `await thrashSheet(true,'name')` | The ground slams. For three of them: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck |
+| `await thrashSheet(true,'name')` | The ground slams and the throw. For the slams among the pictured moments: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck. A list of times as the fourth argument picks the moments |
 | `await stompSheet(true,'name')` | The armless stomp. `foot` = how far the ankle is from the pilot when it lands |
 | `loseTo(1)` | You lose to an enemy with that many arms: the sounds in order, how dark the screen stays, and whether R still works |
 | `await stumpSheet('name')`, `await bootSheet(true,'name')` | The torn shoulder close up; the one-armed kick, on a kneeling (`true`) or slumped wreck |
