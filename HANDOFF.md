@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Steps 1 to 4 are on `main`; step 5 is next
+- Nobody. Step 5 is finished by Palewoods on the branch `enemy-personality`, not merged yet; start step 6 from there
 
 ## Current task: better fighting
 
@@ -69,12 +69,25 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Which finisher you get is random**, until there is a cosmetic system to choose them (much later). A click with the pilot in hand picks from `FINISH`: `both` for two working arms, `one` for one, `none` for no arms. To add a finisher, write its `JOBS` entry and add its name to the right list.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
-### [ ] Step 5. Enemies with a personality
+### [x] Step 5. Enemies with a personality
 
 - **Owner:** each enemy has its own personality, and backs off when it is hurt.
 - **Suggested:** a small table of traits per name in `NAMES`: how often it attacks, how long its combos are, how much it blocks, circles, grabs, and how it behaves when hurt. For example: one that rushes, one that waits and punishes, one that fights dirty and goes for grabs. All of them give ground when their armour gets low, then come back in.
 - **Where:** `think`, `choose`, `attack`, `strike`.
 - **Done when:** you can tell who you are fighting with the names hidden.
+- **Built:** `WAYS`, one line of traits per name; `BASE` is what they share, `way()` is the enemy you are fighting now. They still come in the order of `NAMES`.
+
+  | Enemy | How it fights | Badly hurt |
+  |---|---|---|
+  | RUSTJAW | The plain all-rounder, as before | Backs off once, comes back keener |
+  | GRAVEL SAINT | Circles slowly behind its guard and answers a blocked or missed punch with one of its own | Backs off twice, blocks even more |
+  | OLD THUNDER | Runs at you, up to four punches in a row, hardly blocks, then stands there winded | Backs off once, late, then longer combos and shorter rests |
+  | BLACK ANVIL | Goes for your legs and your arms | Backs off once, then grabs even more |
+  | WIDOWMAKER | Keeps away, darts in, darts out, jumps clear of punches (`hop()`) instead of blocking | Backs off three times |
+
+- **Backing off:** `giveGround()`, enemy mode `back`: guard up, walks away for about 2 s, then comes in again.
+- **Measured** with `ways()` against the bot, all at the same level: guard up 45 to 51% of the fight for GRAVEL SAINT and 6 to 8% for OLD THUNDER; 2.3 to 3 punches a combo for OLD THUNDER and about 1 for GRAVEL SAINT; over half of BLACK ANVIL's punches at the legs, about a fifth for RUSTJAW.
+- **For step 6:** OLD THUNDER is the hardest for the bot. GRAVEL SAINT and WIDOWMAKER are the easiest, though WIDOWMAKER comes last. Not played by hand yet.
 
 ### [ ] Step 6. Balance and tidy up
 

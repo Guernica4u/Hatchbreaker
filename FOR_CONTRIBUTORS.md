@@ -109,7 +109,7 @@ In order from the top:
 | Limb damage | `partOf`, `harm`, `wreck`, `scorch`, `repair`, `ram` |
 | Heat | `warm`, `cool` |
 | Armour | `hurtFoe`, `hurtMe` |
-| Enemy brain | `think`, `strike`, `choose`, `attack` |
+| Enemy brain | `think`, `strike`, `choose`, `attack`; what each enemy is like: `WAYS`, `BASE`, `way` |
 | Pilot | `makePilot` |
 | Hatch, grab, crush | `begin`, `reach`, `JOBS`, `carry`, `hold`, `topple`, `actions` |
 | Being pulled out yourself | `blackout`, `execute`, `blackEnd` |
@@ -150,7 +150,7 @@ A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), pl
 
 **Heat.** `st.heat`, 0 to 1. Punch .11, two-handed smash .2, guard punch .045, dash .27, ram .16. At 1 you overheat until it falls under .25: no dash, weak punches. Cools after .85 s without use. Only you have heat today; the enemy does not.
 
-**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, hurt, stun, held, wait`. `tele` is the glowing eye before a punch: always keep a warning like that.
+**Enemy brain.** `ai.mode` is one of `walk, circle, tele, swing, rest, block, back, reach, hold, carry, club, hurt, stun, held, wait`. How often it does what comes from `way()`: to change or add an enemy, edit its line in `WAYS` and put its name in `NAMES`. `tele` is the glowing eye before a punch: always keep a warning like that.
 
 **Slow motion and hit stops.** `freeze(seconds)` stops the action, `slowTo` / `slowT` slow it. Use small amounts. The owner notices when they get in the way.
 
@@ -213,6 +213,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 
 | Call | What it does |
 |---|---|
+| `ways(2)` | How each enemy fights against the bot: distance, guard, combos, grabs, backing off. Takes about a minute; raise the number for steadier figures |
 | `bot2(1,.6)` | Plays one fight and reports who won, how long it took and which limbs broke. `.6` is how often it dodges |
 | `fight(-1.5)` | Sets up a standing fight, enemy at that distance mark |
 | `run(2)` | Runs two seconds |

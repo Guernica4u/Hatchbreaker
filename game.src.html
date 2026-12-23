@@ -181,37 +181,55 @@ function hurtMe(d,k=1){if(state!='fight')return;const was=st.hp;st.hp=Math.max(0
   if(st.hp<=0){state='dead';me.vel.set(0,0,0);me.kneelDown(k>=.9);freeze(.16);slowTo=.35;slowT=1;snd.down();hud.prompt(null);hud.warn(false);ai.mode='wait';ai.end=0;hud.offline(blackout)}}
 
 /* ---------- enemy brain: walk in, circle, show the punch coming, throw one to three, back off ---------- */
-function think(d){const to=V3().copy(me.pos).sub(foe.pos),dist=to.setY(0).length(),want=Math.atan2(to.x,to.z)+(foe.parts.head<=0?Math.sin(time*1.7)*.3:0),lvl=Math.min(4,round-1);ai.t-=d;ai.grabT-=d;if(ai.reach&&ai.mode!='reach'){ai.reach=false;if(foe.idle==REACH)foe.idle=null;foe.grip.L=foe.grip.R=1}ai.takenT-=d;if(ai.takenT<0)ai.taken=0;
+// out of the way, sideways and back; not again for a moment, so the second punch can catch it
+function hop(){if(ai.hopT>time)return;ai.hopT=time+1.3;ai.side=rnd()<.5?-1:1;ai.mode='circle';ai.t=rnd(.4,.8);const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=legs(foe),v=V3(c*ai.side*15-n*13,0,-n*ai.side*15-c*13).multiplyScalar(k);foe.push.add(v);foe.sp.pelv[1]-=2;snd.swing(1.1,pan(foe.pos));for(const s of['L','R'])fx.dust(foe.w('ankle'+s).setY(.1),.9)}
+function think(d){const w=way(),hands=!(foe.dead('L')&&foe.dead('R')),to=V3().copy(me.pos).sub(foe.pos),dist=to.setY(0).length(),want=Math.atan2(to.x,to.z)+(foe.parts.head<=0?Math.sin(time*1.7)*.3:0),lvl=Math.min(4,round-1);ai.t-=d;ai.grabT-=d;if(ai.reach&&ai.mode!='reach'){ai.reach=false;if(foe.idle==REACH)foe.idle=null;foe.grip.L=foe.grip.R=1}ai.takenT-=d;if(ai.takenT<0)ai.taken=0;
   const dg=foe.act?.dodged;foe.rate=(.8+lvl*.05)*(foe.act?.m.arms?.some(s=>foe.parts['arm'+s]<.5)?.85:1);const lg=legs(foe);const turn=dg?0:ai.mode=='stun'?.5:foe.act&&foe.act.t>.3?.8:2.4;foe.yaw=wrap(foe.yaw+clampN(wrap(want-foe.yaw),-turn*d,turn*d));let f=0,s=0;const glow=(ai.mode=='stun'?rnd()<.5?0:3:ai.mode=='tele'||ai.mode=='carry'&&ai.t<.5?9:ai.mode=='reach'?Math.sin(time*42)>0?12:.5:ai.mad?5:1.6)*(foe.parts.head>0?1:rnd()<.45?0:.6);ai.glow.emissiveIntensity+=(glow-ai.glow.emissiveIntensity)*(1-Math.exp(-14*d));
   if(foe.gripBy||foe.job){const v=foe.job?clampN((dist-gap(foe.job))*6,-3,5):0,k=1-Math.exp(-8*d);foe.block=false;foe.vel.x+=(Math.sin(want)*v-foe.vel.x)*k;foe.vel.z+=(Math.cos(want)*v-foe.vel.z)*k;return}
-  if(foe.act){const a=foe.act;if(a.m.at&&a.t<a.m.at&&!dg)f=clampN((dist-4.35)/Math.max(.12,(a.m.at-a.t)/foe.rate),-2,8.5)}
+  if(foe.act){const a=foe.act;if(a.m.at&&a.t<a.m.at&&!dg)f=clampN((dist-4.35)/Math.max(.12,(a.m.at-a.t)/foe.rate),-2,8.5);else if(w.leave>3&&a.m.at&&a.t>a.m.at+.1)f=dist<w.near?-w.leave:0}
   else if(ai.mode=='stun'){if(ai.t<0){foe.idle=null;ai.mode='rest';ai.t=.25}}
-  else if(ai.mode=='hurt'){if(ai.t<0||ai.taken>2.6){if(ai.taken>1.7){ai.mad=true;ai.taken=0;attack(.75)}else choose(.8)}}
-  else if(ai.mode=='walk'){f=clampN((dist-5.4)*2,-2.5,4.2);if(dist<6.2)choose()}
-  else if(ai.mode=='circle'){f=clampN((dist-5.8)*1.6,-3,3);s=ai.side*2.4;if(dist>9)ai.mode='walk';if(ai.t<0)attack()}
-  else if(ai.mode=='tele'){f=clampN((dist-5)*1.5,-1,3.5);if(ai.t<0){ai.mode='swing';ai.hand=rnd()<.5?'L':'R';strike()}}
-  else if(ai.mode=='swing'){if(ai.left>0){ai.left--;ai.hand=ai.hand=='L'?'R':'L';strike()}else{ai.mad=false;ai.mode='rest';ai.t=rnd(.5,.9)-lvl*.08}}
+  else if(ai.mode=='hurt'){if(ai.t<0||ai.taken>2.6){if(giveGround(w)){}else if(ai.taken>1.7&&w.answer>.5){ai.mad=true;ai.taken=0;attack(.75)}else choose(w.answer)}}
+  else if(ai.mode=='walk'){f=clampN((dist-w.near+.4)*2,-2.5,w.run);if(dist<w.near+.4)choose()}
+  else if(ai.mode=='circle'){foe.block=w.shield&&hands;f=clampN((dist-w.near)*1.6,-Math.max(3,w.leave),3);s=ai.side*w.orbit;if(dist>Math.max(9,w.near+2.2))ai.mode='walk';if(ai.t<0)attack()}
+  else if(ai.mode=='tele'){f=clampN((dist-5)*1.5,-1,w.dart);if(ai.t<0){ai.mode='swing';ai.hand=rnd()<.5?'L':'R';strike()}}
+  else if(ai.mode=='swing'){if(ai.left>0){ai.left--;ai.hand=ai.hand=='L'?'R':'L';strike()}else{ai.mad=false;ai.mode='rest';ai.t=(rnd(.5,.9)-lvl*.08)*w.rest}}
   // both hands open and wide, eye flickering: it wants your arm. Dash, or hit it, and it gets nothing
   else if(ai.mode=='reach'){f=clampN((dist-4.8)*2.5,-1,4.5);foe.idle=REACH;foe.grip.L=foe.grip.R=.02;if(ai.t<0){if(canTake()&&dist<6.2&&!(me.dodge>0)){ai.mode='hold';beginArm(foe,me,nextArm())}else{ai.mode='rest';ai.t=1.1}}}
   else if(ai.mode=='hold'){ai.mode=foe.club?'carry':'rest';ai.t=foe.club?1.5:.9;ai.told=false}
   else if(ai.mode=='carry'){f=clampN((dist-5.8)*2,-3,3.4);if(!foe.club){ai.mode='rest';ai.t=.8}else{if(ai.t<.5&&!ai.told){ai.told=true;snd.telegraph(pan(foe.pos))}if(ai.t<0&&dist<7.5){ai.mode='club';begin(foe,'club',me)}}}
   else if(ai.mode=='club'){ai.mode='rest';ai.t=1.1}
-  else if(ai.mode=='rest'){f=dist<5?-1.4:0;if(ai.t<0)choose()}
+  else if(ai.mode=='rest'){f=dist<w.near-.8?-w.leave:0;if(ai.t<0)choose()}
+  else if(ai.mode=='back'){foe.block=hands;f=dist<11?-4.4:0;s=ai.side*1.2;if(ai.t<0)ai.mode='walk'}
   else if(ai.mode=='block'){f=dist<5?-1:.4;if(ai.t<0){foe.block=false;attack(.7)}}
   // sees your punch coming: sometimes gets its arms up in time, more often after taking a few
-  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&!['hurt','tele','stun','reach','hold','carry','club'].includes(ai.mode)&&foe.parts.head>0&&!(foe.dead('L')&&foe.dead('R'))){me.act.seen=true;if(rnd()<.12+lvl*.05+Math.min(.45,ai.taken*.13)){ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}
-  f*=lg;s*=lg;if(ai.mode!='block')foe.block=false;const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=1-Math.exp(-(foe.act?14:5)*d);foe.vel.x+=(f*n+s*c-foe.vel.x)*k;foe.vel.z+=(f*c-s*n-foe.vel.z)*k}
+  if(me.act&&!me.act.seen&&me.act.m.at&&me.act.t>.12&&dist<7.5&&!foe.act&&!['hurt','tele','stun','reach','hold','carry','club','back'].includes(ai.mode)&&foe.parts.head>0&&hands){me.act.seen=true;if(rnd()<w.guard+.12+lvl*.05+Math.min(.45,ai.taken*.13)){if(w.hop)hop();else{ai.mode='block';ai.t=rnd(.7,1.2);foe.block=true}}}
+  // you swung and hit nothing, or hit its guard: some of them answer straight away
+  const m=me.act;if(m?.m.at&&!m.told&&(m.hit?foe.block:m.t>m.m.at+.12)){m.told=true;if(dist<w.near+1.5&&['circle','block','rest'].includes(ai.mode)&&rnd()<w.punish)attack(.8)}
+  f*=lg;s*=lg;if(!['block','back'].includes(ai.mode)&&!(ai.mode=='circle'&&w.shield))foe.block=false;const c=Math.cos(foe.yaw),n=Math.sin(foe.yaw),k=1-Math.exp(-(foe.act?14:5)*d);foe.vel.x+=(f*n+s*c-foe.vel.x)*k;foe.vel.z+=(f*c-s*n-foe.vel.z)*k}
 // throw with whichever arm still works, now and then at your legs
-function strike(){if(foe.dead('L')&&foe.dead('R')){ai.mode='rest';ai.t=1.3;ai.left=0;return ram(foe,me)}if(foe.dead(ai.hand))ai.hand=ai.hand=='L'?'R':'L';const l=rnd()<.2;foe.low=l?1:0;foe.aim=l?-.45:0;foe.begin(ai.hand)}
+function strike(){if(foe.dead('L')&&foe.dead('R')){ai.mode='rest';ai.t=1.3;ai.left=0;return ram(foe,me)}if(foe.dead(ai.hand))ai.hand=ai.hand=='L'?'R':'L';const l=rnd()<way().low;foe.low=l?1:0;foe.aim=l?-.45:0;foe.begin(ai.hand)}
 // going for your arm: rare on a healthy one, likelier once it is worn or you hide behind it, and never twice in a row
 const REACH={...GUARD,pel:[0,-.7,.1],prot:[3,0,0],tor:[11,0,0],L:[2.05,-.15,1.55,0],R:[2.05,-.05,1.6,0],Lp:[1,-.7,-.4],Rp:[1,-.7,-.4]},SNATCH={ok:.14,hurt:.4,dead:.5,block:.2,wait:11,warn:.85};
+// how each one fights. BASE is RUSTJAW; the others say only what they do differently, and `sore` is what changes once they are badly hurt.
+// go: attack at once instead of circling. answer: the same, right after being hit. wait: how long it circles. near: the distance it keeps. orbit, run, dart, leave: speeds sideways, closing in, into a punch, backing off after one.
+// chain: odds of a second, third, fourth punch. rest: the pause after. guard: extra chance to block. shield: circles with its guard up. hop: jumps clear of a punch instead of blocking it. punish: odds of answering a missed or blocked punch at once.
+// low: punches at your legs. grab: how much it wants your arm. grabWait: seconds between tries. back: armour left when it gives ground
+const BASE={go:.55,answer:.8,wait:1,near:5.8,orbit:2.4,run:4.2,dart:3.5,leave:1.4,chain:[.65,.35],rest:1,guard:0,shield:false,hop:false,punish:0,low:.2,grab:1,grabWait:SNATCH.wait,back:[.35],sore:{go:.75}},WAYS={
+  'RUSTJAW':{},
+  'GRAVEL SAINT':{go:.12,answer:0,wait:1.5,near:6,orbit:1.1,run:3.6,chain:[.2],rest:1.5,guard:.3,shield:true,punish:.85,low:.1,grab:.3,back:[.5,.22],sore:{guard:.45}},
+  'OLD THUNDER':{go:.96,near:5.4,run:6,dart:5.5,leave:.3,chain:[.95,.8,.5],rest:2,guard:-.3,low:.08,grab:.3,back:[.25],sore:{chain:[1,.9,.7],rest:1.3}},
+  'BLACK ANVIL':{go:.5,answer:.6,near:5.3,orbit:1.7,chain:[.45],low:.55,grab:2.6,grabWait:6,back:[.4],sore:{grab:4,grabWait:4}},
+  'WIDOWMAKER':{go:.2,answer:.1,near:7.6,orbit:4.4,run:5,dart:8,leave:4.4,chain:[.45],rest:.6,guard:.4,hop:true,punish:.85,grab:.5,back:[.6,.35,.15],sore:{near:8.2}}};
+const way=()=>{const w={...BASE,...WAYS[NAMES[(Math.max(1,round)-1)%NAMES.length]]};return ai.hp<w.back[0]?{...w,...w.sore}:w};
+// badly hurt: guard up, walk backwards, then come in again
+function giveGround(w){if(!(ai.hp<w.back[ai.backs]))return false;ai.backs++;ai.mode='back';ai.t=rnd(1.6,2.1);ai.side=rnd()<.5?-1:1;ai.mad=false;ai.taken=0;return true}
 // the left one first; the right one only once the left is off
 const nextArm=()=>me.gone.L?me.gone.R?null:'R':'L';
 const canTake=()=>state=='fight'&&!!nextArm()&&!foe.dead(facingArm(nextArm()))&&!foe.club&&!me.job&&!me.gripBy&&!me.ram&&!foe.ram&&Math.abs(bearing())<1;
-const wantArm=()=>{const p=me.parts['arm'+nextArm()];return!(ai.grabT>0)&&canTake()&&rnd()<((p<=0?SNATCH.dead:p<.5?SNATCH.hurt:SNATCH.ok)+(me.block?SNATCH.block:0))*(.6+.2*Math.min(4,round-1))};
-function lunge(){ai.mode='reach';ai.t=SNATCH.warn-.05*Math.min(4,round-1);ai.grabT=SNATCH.wait;ai.reach=true;ai.mad=false;foe.ease=9;snd.telegraph(pan(foe.pos));snd.grab(.4);hud.message('It wants your arm',.9,'Dash or hit it')}
-function choose(p=.55){if(wantArm())return lunge();if(rnd()<p)return attack();ai.mode='circle';ai.t=rnd(.5,1.5)-round*.06;ai.side=rnd()<.5?-1:1}
-function attack(q=1){if(q<1&&wantArm())return lunge();ai.mode='tele';ai.t=(.5-Math.min(.16,round*.03))*q;ai.left=rnd()<.35?0:rnd()<.65?1:2;snd.telegraph(pan(foe.pos))}
+const wantArm=()=>{const p=me.parts['arm'+nextArm()];return!(ai.grabT>0)&&canTake()&&rnd()<((p<=0?SNATCH.dead:p<.5?SNATCH.hurt:SNATCH.ok)+(me.block?SNATCH.block:0))*way().grab*(.6+.2*Math.min(4,round-1))};
+function lunge(){ai.mode='reach';ai.t=SNATCH.warn-.05*Math.min(4,round-1);ai.grabT=way().grabWait;ai.reach=true;ai.mad=false;foe.ease=9;snd.telegraph(pan(foe.pos));snd.grab(.4);hud.message('It wants your arm',.9,'Dash or hit it')}
+function choose(p){const w=way();if(giveGround(w))return;if(wantArm())return lunge();if(rnd()<Math.max(p||0,w.go))return attack();ai.mode='circle';ai.t=(rnd(.5,1.5)-Math.min(6,round)*.06)*w.wait;ai.side=rnd()<.5?-1:1}
+function attack(q=1){if(q<1&&wantArm())return lunge();ai.mode='tele';ai.t=(.5-Math.min(.16,round*.03))*q;ai.left=0;for(const c of way().chain)if(rnd()<c)ai.left++;else break;snd.telegraph(pan(foe.pos))}
 
 /* ---------- pilot: rigid parts on joints; a plain stand-in is built if the model is missing ---------- */
 function makePilot(src){const J={},root=new T.Group();if(src){root.add(src);src.traverse(o=>{if(o.name)J[o.name]??=o;if(o.isMesh)o.castShadow=o.receiveShadow=true})}
@@ -569,7 +587,7 @@ function flexing(d){for(const s in view.flex||{}){const f=view.flex[s],k=s=='L'?
   reach(me,s,p,w,.8,V3(-k*1.7,-.35,-.1),V3(k*Math.cos(a),Math.sin(a),.12));
   me.grip[s]=t<.5?.8-.72*smooth(.12,.5,t):t<1.15?.08+.34*Math.sin(smooth(.62,1.12,t)*Math.PI):.08+.92*smooth(1.17,1.31,t);me.fan[s]=.24*Math.sin(smooth(.3,.75,t)*Math.PI)+.3*Math.sin(smooth(.7,1.12,t)*Math.PI)*(k);
   if(t>2.36){me.hands[s].w=0;me.grip[s]=1;me.fan[s]=0;delete view.flex[s]}}}
-function nextRound(){round++;ai.hp=1;ai.mode='wait';ai.t=0;ai.taken=0;ai.mad=false;ai.grabT=6;foe.ease=5;foe.push.set(0,0,0);foe.vel.set(0,0,0);foe.jit=0;foe.mend();foe.parts={...FULL};repair(foe,0);foe.low=foe.aim=0;me.ram=foe.ram=null;if(round==1)me.parts={...FULL};repair(me,round==1?0:.5);st.heat=0;st.hot=false;fx.clearScars();fx.smoke('a',null);fx.smoke('b',null);ai.glow.emissiveIntensity=1.6;
+function nextRound(){round++;ai.hp=1;ai.mode='wait';ai.t=0;ai.taken=0;ai.mad=false;ai.grabT=way().grabWait*.55;ai.backs=0;ai.hopT=0;foe.ease=5;foe.push.set(0,0,0);foe.vel.set(0,0,0);foe.jit=0;foe.mend();foe.parts={...FULL};repair(foe,0);foe.low=foe.aim=0;me.ram=foe.ram=null;if(round==1)me.parts={...FULL};repair(me,round==1?0:.5);st.heat=0;st.hot=false;fx.clearScars();fx.smoke('a',null);fx.smoke('b',null);ai.glow.emissiveIntensity=1.6;
   dropAll();
   st.hp=round==1?1:Math.min(1,st.hp+.6);st.combo=0;hud.repair();hud.warn(st.hp<.3);hud.prompt(null);const dir=me.facing();foe.pos.copy(me.pos).addScaledVector(dir,18);if(foe.pos.length()>34)foe.pos.setLength(34);if(foe.pos.distanceTo(me.pos)<10)foe.pos.copy(me.pos).multiplyScalar(-.3);foe.yaw=Math.atan2(me.pos.x-foe.pos.x,me.pos.z-foe.pos.z);foe.plant();ai.land=foe.pos.clone();foe.height=100;foe.rate=1;state='drop';ai.drop=0;}
 const FULL={armL:1,armR:1,legL:1,legR:1,torso:1,head:1};let home=null;
