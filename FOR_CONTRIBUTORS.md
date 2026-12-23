@@ -84,7 +84,8 @@ Learned the hard way. Read it before you design anything.
 | File | What is in it |
 |---|---|
 | `game.src.html` | The game itself. See the map below |
-| `game_mech.js` | `makeMechKit(THREE)`: the `Mech` class and its poses |
+| `game_mech.js` | `makeMechKit(THREE)`: the `Mech` class |
+| `mech_1.js` | The description of the mech we have: every number, pose and guard punch that belongs to its body |
 | `game_hud.js` | `makeHUD(root)`: everything drawn on the glass |
 | `game_fx.js` | `makeFX(THREE, scene, opts)`: sparks, dust, oil, scars, smoke. Pooled, few draw calls |
 | `game_sound.js` | All sound, made in code. No audio files |
@@ -109,7 +110,7 @@ In order from the top:
 | Limb damage | `partOf`, `harm`, `wreck`, `scorch`, `repair`, `ram` |
 | Heat | `warm`, `cool` |
 | Armour | `hurtFoe`, `hurtMe` |
-| Enemy brain | `think`, `strike`, `choose`, `attack`; what each enemy is like: `WAYS`, `BASE`, `way` |
+| Enemy brain | `think`, `strike`, `choose`, `attack`; what each enemy is like: `style` in `mech_1.js`, `WAYS`, `way` |
 | Pilot | `makePilot` |
 | Hatch, grab, crush | `begin`, `reach`, `JOBS`, `carry`, `hold`, `topple`, `actions` |
 | Being pulled out yourself | `blackout`, `execute`, `blackEnd` |
@@ -144,7 +145,7 @@ A move is a list of keys over time with an easing (`io`, `in`, `out`, `lin`), pl
 
 **Hands on things.** `reach(mech, side, point, weight, length, elbow, palm, fingers)`. Work out the point in the world every frame, from the thing being held, or it will drift. `length` is wrist to palm.
 
-**Punch contact.** The fist is stepped in small slices, tested against boxes (`BOX`, `LIMB`), then placed exactly on the real surface by a ray (`settle`). That is why hits look solid. `dent()` pushes the real vertices in; only the enemy is dentable.
+**Punch contact.** The fist is stepped in small slices, tested against boxes (`boxes` and `limbs` in `mech_1.js`), then placed exactly on the real surface by a ray (`settle`). That is why hits look solid. `dent()` pushes the real vertices in; only the enemy is dentable.
 
 **Damage.** Armour is `st.hp` (you) and `ai.hp` (enemy), 1 to 0. Limbs are `mech.parts`, 1 to 0. Under .5 is "damaged": weaker and slower. 0 is "broken": `wreck()` runs once. A torn-off arm is 0 and also `mech.gone.L` or `.R`.
 
@@ -171,13 +172,17 @@ The pilot grab in `JOBS.grab` is the best example. What made it work, after seve
 
 ## Adding a second mech body
 
-Nothing here is ready for two different bodies yet. These are tied to the current one and need to move into a per-mech description first:
+Everything about one body is in its description, `mech_1.js`, which a mech carries as `mech.spec`. Anything new that depends on the body goes there, not into the game code: write `a.spec...` for the one who acts and `v.spec...` for the one it is done to. `v.at('hatch')` gives a named place on the hull, out in the world.
 
-- `load()`: one `mech.glb`, cloned for the enemy
-- `game_mech.js`: `BOX`, `LIMB`, `HULL`, `PROBE`, the guard and block poses, arm and leg lengths taken in `rig()`
-- `game.src.html`: `EYE=7` and the camera point in `camera()`, `HOLD`, `RP` (hands on the doors), `GRIP`, `PALM`, `grasp`, `gap`, the pilot's seat position in `begin()` and `blackout()`, smoke and lamp positions, `spotOf`
+A second mech needs a file like it (`mech_2.js`). What still assumes there is only one:
+
+- `load()`: one `mech.glb`, cloned for the enemy, and both mechs get `MECH_1`
+- `game_mech.js` and `build_game.js`: paste in and export only `mech_1.js`. The packed model is a single `GLB`
 - `hud.setBody(portrait(model))`: once per mech model
-- `build_game.js`: packs a single `GLB`
+- **The finishers and the arm grab (`JOBS`) are choreography.** They take the distances, grab points and hand sizes from the description, but how far the body crouches and leans, and the paths in `SMASH`, `SLAM` and `LAUNCH`, are written for a mech of this height. All classes are meant to be about this tall. Look at each move again with a new body
+- The enemy always finishes you with `crush`, whatever its `finish` says: only that one ends in the lost screen
+
+To prove that a change moves nothing, run `same()` before and after it, see Testing.
 
 Keep the joint names the same in every mech (`shoulder.L`, `elbow.L`, `wrist.L`, `ram.L`, `hatch_top`, `hatch_low`, `eye`, ...). Every finisher finds its parts by those names. Do this move first with the current mech only, and check that nothing changed, before adding a new one.
 
@@ -262,3 +267,5 @@ Before you call a step finished:
 - [ ] Works with a broken arm, and with both broken
 - [ ] The round after it starts clean: doors, arms and paint are back
 - [ ] Played by hand with real keys and mouse
+
+**Nothing should have changed?** `same()` in `tools/dev.js` plays 14 fixed scenes (every punch, bot rounds, all finishers, both sides of the grapple, losing) with fixed randomness and gives one number for each, made from every joint in every frame. Run it once on a freshly loaded page before your change, and once on a freshly loaded page after: equal numbers mean nothing moved differently. A second run without a reload gives other numbers, because dents and the order of punches carry over. It does not cover colours, effects or sound. It takes about 20 seconds.

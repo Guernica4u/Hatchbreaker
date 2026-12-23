@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 **Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
 
@@ -9,7 +9,7 @@ Last updated: 2026-12-22
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
-- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab and the reworked ground slams are on the branch `smash-grab`, waiting for the owner to play them
+- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab and the reworked ground slams are on the branch `smash-grab`, waiting for the owner to play them. Mech class step 1 is done on the branch `mech-description`. Next: step 2
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
@@ -105,7 +105,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Suggested:** a small table of traits per name in `NAMES`: how often it attacks, how long its combos are, how much it blocks, circles, grabs, and how it behaves when hurt. For example: one that rushes, one that waits and punishes, one that fights dirty and goes for grabs. All of them give ground when their armour gets low, then come back in.
 - **Where:** `think`, `choose`, `attack`, `strike`.
 - **Done when:** you can tell who you are fighting with the names hidden.
-- **Built:** `WAYS`, one line of traits per name; `BASE` is what they share, `way()` is the enemy you are fighting now. They still come in the order of `NAMES`.
+- **Built:** `WAYS`, one line of traits per name; `style` in `mech_1.js` is what they share, `way()` is the enemy you are fighting now. They still come in the order of `NAMES`.
 
   | Enemy | How it fights | Badly hurt |
   |---|---|---|
@@ -195,7 +195,10 @@ The owner wants the first new class next. Tick these as you go.
 
 **Steps, none of which needs a new model:**
 
-1. [ ] **One description per mech.** Move everything tied to the current body into one object per mech (list in `FOR_CONTRIBUTORS.md`, "a second body"): sizes, reach, hit boxes, grab and hatch points, eye height, guard, punches, speed, armour, heat, fighting style (`WAYS`), finishers (`FINISH`). Read lengths from the model where you can. Done when nothing looks or plays differently and no body number is left outside it.
+1. [x] **One description per mech.** Move everything tied to the current body into one object per mech (list in `FOR_CONTRIBUTORS.md`, "a second body"): sizes, reach, hit boxes, grab and hatch points, eye height, guard, punches, speed, armour, heat, fighting style (`WAYS`), finishers (`FINISH`). Read lengths from the model where you can. Done when nothing looks or plays differently and no body number is left outside it.
+   - **Built:** `mech_1.js`, carried by each mech as `mech.spec`. `same()` gives the same numbers before and after in all 14 scenes. New dials that are all 1 today: `armour`, `limb` (how much damage it takes) and `power` (how hard it hits).
+   - **Left in the game code on purpose:** the crouches, leans and hand paths inside the finishers (`JOBS`). They fit a mech of this height, see "Adding a second mech body" in `FOR_CONTRIBUTORS.md`.
+   - On the branch `mech-description`, which is built on `smash-grab`: merge that one first, or both together.
 2. [ ] **Room for several models.** `build_game.js` packs more than one mech file, `load()` builds you and the enemy from any two descriptions, and `portrait()` runs once per mech. Test with a second description that uses the current model, scaled a little and in another colour. Watch the file size: the page is about 10 MB to load.
 3. [ ] **Abilities, the machinery only.** Two ability slots and one ultimate per mech, with cooldown, heat cost, keys, their charge on the display (the places are there, see the cockpit display), and the enemy able to use them. Try it with one plain test ability. The real ones come from the owner, see below.
 4. [ ] **Choosing a mech before the fight.** A simple screen with the mech turning slowly, its name and its abilities. Placeholders such as `mech_2` until the owner names them.
