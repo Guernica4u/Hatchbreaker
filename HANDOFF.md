@@ -9,7 +9,7 @@ Last updated: 2026-12-22
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
-- Nobody on the rest. The one-armed loss and harder arm tearing are on `main`; the cockpit display is next
+- Nobody on the rest. The new cockpit display is built on the branch `new-hud`, waiting for the owner to play it
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
@@ -25,7 +25,7 @@ These win over anything the finished steps below say.
 - **Screen messages are machine readouts**, never someone talking: "Arm grappled", not "It wants your arm". No advice in them.
 - **Torn shoulder** rebuilt (`buildStump()`): burst collar, snapped shaft, sheared pistons, hoses, wire looms.
 - **Mech display** is a picture of the real model, made when the game loads (`portrait()` to `hud.setBody`), so it can't drift from the mech. `tools/outline.py` is gone.
-- **Heat** is a thin bar over the armour bar. The two round gauges before it were both disliked.
+- **Heat** is a row of blocks that grow toward the limit, bottom left. The two round gauges before it were both disliked.
 
 ## Done: better fighting
 
@@ -155,12 +155,16 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Your own arm:** a broken one can now be saved at 5 clicks a second (it took about 7), so the enemy has no easier time than you.
 - **Still open:** someone who clicks 7 times a second always wins. If that is too easy by hand, lower `TUG.click.pull` or raise `TUG.rate`.
 
-### [ ] Rework the whole cockpit display
+### [x] Rework the whole cockpit display
 
 - **Owner:** a complete rework of the HUD and UI. **The mech figure in the bottom right is the only part they really like: keep it.** Everything else can go. They also mentioned a filter that makes it look like you are looking through a mech's screen.
 - **Known tastes:** two round heat gauges were rejected; messages are short machine readouts; the feel is Titanfall 1, industrial and military. The armour bar stays, its look can change.
 - **Suggested:** show the owner two or three pictures of different directions before building one. Cover everything: armour, heat, mech figure, enemy bar, compass, aim mark, messages, key prompts, title and pause screens, boot-up. Keep the filter light enough to see the fight.
 - **Where:** `game_hud.js`; title and pause screens are in `game.src.html`.
+- **Owner, while choosing from pictures:** every class gets its own display. This one is for the mech we have, the scrapyard one. Flat graphics only: no metal plates, bolts or rust drawn on it. One mech outline on screen, yours. Nothing may look broken unless it is broken. Health beside the mech figure, abilities bottom left, the ultimate is called the core.
+- **Built:** heat (`heatBlock`), two ability boxes and the core ring (`kitBlock`) bottom left; armour bar (`ownBlock`) beside the mech figure bottom right; enemy name, health and weakest part on top; an E that rides on the arm you can grapple (`drawGrab`, fed by `grabAt` in `game.src.html`) instead of the words. Plain messages and key prompts, no lens frame. Title and pause screens match. The start-up kept its animation and took the new colours.
+- **The abilities and core are placeholders.** They stay empty until the game passes `abilities:[0..1, 0..1]` and `core:0..1` to `hud.update`. In the console, `hud.update(0,{abilities:[1,.5],core:.6})` shows them charged.
+- **Checked:** four rounds with the bot without errors, the E stays on the arm while turning and switches sides, 1600x900 and 1024x640. Not yet played by hand.
 
 ### [ ] Rework the pilot grab animation
 
@@ -186,7 +190,7 @@ The owner wants the first new class next. Tick these as you go.
 
 1. [ ] **One description per mech.** Move everything tied to the current body into one object per mech (list in `FOR_CONTRIBUTORS.md`, "a second body"): sizes, reach, hit boxes, grab and hatch points, eye height, guard, punches, speed, armour, heat, fighting style (`WAYS`), finishers (`FINISH`). Read lengths from the model where you can. Done when nothing looks or plays differently and no body number is left outside it.
 2. [ ] **Room for several models.** `build_game.js` packs more than one mech file, `load()` builds you and the enemy from any two descriptions, and `portrait()` runs once per mech. Test with a second description that uses the current model, scaled a little and in another colour. Watch the file size: the page is about 10 MB to load.
-3. [ ] **Abilities, the machinery only.** Two ability slots and one ultimate per mech, with cooldown, heat cost, keys, a place on the display, and the enemy able to use them. Try it with one plain test ability. The real ones come from the owner, see below.
+3. [ ] **Abilities, the machinery only.** Two ability slots and one ultimate per mech, with cooldown, heat cost, keys, their charge on the display (the places are there, see the cockpit display), and the enemy able to use them. Try it with one plain test ability. The real ones come from the owner, see below.
 4. [ ] **Choosing a mech before the fight.** A simple screen with the mech turning slowly, its name and its abilities. Placeholders such as `mech_2` until the owner names them.
 5. [ ] **Fighting styles per class.** The five in `WAYS` are ready to hand out, once the owner says which fits which.
 6. [ ] **Per new model, when the owner pushes it:** its description, walk, guard and punches of its own (not the old ones sped up), its finisher from the spare ones (`launch`, `thrash`, `hurl`, `stomp`), then check that hands and feet land where they should and nothing clips.

@@ -2,7 +2,7 @@
 // Layers, back to front: glass (camera housing, dust, vignette), cracks, live canvas. Only the live canvas redraws each frame.
 // opts.now (seconds) replaces the clock for stepping in tests.
 const makeHUD=(root,opts={})=>{
-const INK='#f3e6cf',AMB='#ffb066',RUST='#e0662f',BLK='#0a0806',HOT='#fff3dd';
+const INK='#f3e6cf',AMB='#ffa24d',RED='#ff4a30',BLK='#0a0806',HOT='#fff3dd';
 const FONT='"Bahnschrift","Bahnschrift Condensed","DIN Condensed","Roboto Condensed","Arial Narrow","Segoe UI",sans-serif';
 const RM=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches,FL=RM?.3:1,SH=RM?.2:1;
 const now=opts.now||(()=>performance.now()/1000);
@@ -57,21 +57,17 @@ const tear=(amt,n)=>{if(cuts)for(let i=0;i<n;i++){const y=rnd(H),h=min(rnd(H*.09
 const beginTear=()=>{const c=gOff.canvas;if(c.width!==cLive.width||c.height!==cLive.height){c.width=cLive.width;c.height=cLive.height}g=gOff;cuts=[]};
 const endTear=()=>{const w=cLive.width,q=cuts,o=gOff.canvas;cuts=null;g=gLive;g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);g.drawImage(o,0,0,W,H);
   const src=q.length&&source&&source.width?gSrc.canvas:null;if(src){const a=min(960,W)|0,b=a*H/W|0;if(src.width!==a||src.height!==b){src.width=a;src.height=b}gSrc.drawImage(source,0,0,a,b);gSrc.fillStyle='rgba(10,8,6,.2)';gSrc.fillRect(0,0,a,b)}
-  for(const[y,h,dx,l]of q){g.globalAlpha=1;for(const x of src?[dx,dx>0?dx-W:dx+W]:[dx]){if(src)g.drawImage(src,0,y*src.height/H,src.width,h*src.height/H,x,y,W,h);g.drawImage(o,0,y*D,w,h*D,x,y,W,h)}if(l)rect(0,y,W,max(1,1.4*u),l>.5?RUST:INK,.35*min(1,l))}};
+  for(const[y,h,dx,l]of q){g.globalAlpha=1;for(const x of src?[dx,dx>0?dx-W:dx+W]:[dx]){if(src)g.drawImage(src,0,y*src.height/H,src.width,h*src.height/H,x,y,W,h);g.drawImage(o,0,y*D,w,h*D,x,y,W,h)}if(l)rect(0,y,W,max(1,1.4*u),l>.5?RED:INK,.35*min(1,l))}};
 
-// ---------- static glass: inside edge of the armoured camera housing, corner shade, dust and fine scratches
+// ---------- static glass: corner shade, dust and fine scratches
 const drawGlass=()=>{const c=cGlass,x=c.getContext('2d'),r=seeded(3);c.width=W*D;c.height=H*D;x.scale(D,D);
   let q=x.createRadialGradient(W/2,H*.48,min(W,H)*.42,W/2,H*.5,Math.hypot(W,H)*.56);q.addColorStop(0,'rgba(14,9,5,0)');q.addColorStop(1,'rgba(14,9,5,.44)');x.fillStyle=q;x.fillRect(0,0,W,H);
   q=x.createLinearGradient(0,0,0,H*.15);q.addColorStop(0,'rgba(12,8,5,.36)');q.addColorStop(1,'rgba(12,8,5,0)');x.fillStyle=q;x.fillRect(0,0,W,H*.15);
   q=x.createLinearGradient(0,H,0,H*.82);q.addColorStop(0,'rgba(12,8,5,.36)');q.addColorStop(1,'rgba(12,8,5,0)');x.fillStyle=q;x.fillRect(0,H*.82,W,H*.18);
   for(let i=0;i<90;i++){const e=r(),px=e<.5?r()*W*.22+(r()<.5?0:W*.78):r()*W,py=e<.5?r()*H:(r()<.5?r()*H*.16:H-r()*H*.16),s=(r()*2.2+.5)*u;x.fillStyle=`rgba(${r()<.6?'240,220,186':'30,20,12'},${.05+r()*.13})`;x.fillRect(px,py,s,s*(.5+r()))}
   for(let i=0;i<16;i++){const px=r()<.5?r()*W*.2:W-r()*W*.2,py=r()*H,a=r()*.8-.2,l=(14+r()*70)*u;x.strokeStyle=`rgba(255,240,214,${.04+r()*.09})`;x.lineWidth=.7;x.beginPath();x.moveTo(px,py);x.lineTo(px+cos(a)*l,py+sin(a)*l);x.stroke()}
-  // housing rim
-  const e=7*u,k=44*u,ring=(e,k)=>[k,e,W-k,e,W-e,k,W-e,H-k,W-k,H-e,k,H-e,e,H-k,e,k];
-  const rim=(p,f)=>{x.beginPath();x.rect(0,0,W,H);x.moveTo(p[0],p[1]);for(let i=p.length-2;i>=0;i-=2)x.lineTo(p[i],p[i+1]);x.closePath();x.fillStyle=f;x.fill('evenodd')};
-  rim(ring(e+5*u,k+5*u),'rgba(8,6,4,.42)');q=x.createLinearGradient(0,0,0,H);q.addColorStop(0,'#1c1814');q.addColorStop(.5,'#2a241d');q.addColorStop(1,'#15110d');rim(ring(e,k),q);
-  x.strokeStyle='rgba(255,226,184,.2)';x.lineWidth=max(1,1.1*u);poly(x,ring(e,k));x.stroke();
-  x.strokeStyle='rgba(255,236,206,.42)';for(let i=0;i<34;i++){const top=r()<.5,px=k+r()*(W-2*k),l=(3+r()*26)*u;x.globalAlpha=r();x.beginPath();x.moveTo(px,top?e:H-e);x.lineTo(px+l,top?e:H-e);x.stroke()}x.globalAlpha=1};
+  // shade behind the read-outs in the two bottom corners, so pale and red text both read on sand
+  for(const[cx,cy,R,a]of[[0,H,500,.72],[W,H,500,.72],[W-400*u,H-50*u,300,.7],[460*u,H-105*u,150,.55]]){q=x.createRadialGradient(cx,cy,0,cx,cy,R*u);q.addColorStop(0,`rgba(10,7,4,${a})`);q.addColorStop(.6,`rgba(10,7,4,${a*.5})`);q.addColorStop(1,'rgba(10,7,4,0)');x.fillStyle=q;x.fillRect(cx-R*u,cy-R*u,2*R*u,2*R*u)}};
 
 // ---------- shutters: two plates per side, the inner one slides behind the outer one
 const SEAM=[[0,.052],[.235,.052],[.29,-.036],[.71,-.036],[.765,.052],[1,.052]]; // x of W, offset of H from the middle
@@ -157,23 +153,23 @@ const addCrack=(k,dir)=>{if(cracks.length>13)cracks.shift();const e=rnd(.13,.015
   const full=cracks.length>12;cracks.push(c);if(full)paintCracks();else drawCrack(c)};
 
 // ---------- state
-const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,tug:null,time:0};
+const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,tug:null,grab:null,abilities:[0,0],core:0,time:0};
 let S={...DEF},visible=true,boot=null,off=null,lastUp=-9,lastFrame=0,raf=0,rev=1,cine=0,cineOn=false,warnOn=false,T=0,hud0=0;
 let own,foe,ox,oy,rot,zm,vx,vy,vr,vz,ph,pp,pr,tight,brace,comboPop,comboN,ventT,seen,hit,marks,drops,shards,msg,pmt,fx;
 const zero=()=>{own={v:1,g:1,w:0,f:0};foe={v:1,g:1,w:0,f:0};ox=oy=rot=zm=vx=vy=vr=vz=0;ph=pp=pr=null;tight=brace=0;comboPop=0;comboN=0;ventT=0;seen={};hit={t:0,k:0,d:0};marks=[];drops=[];shards=[];msg=null;pmt=null;fx={tear:0,noise:0}};zero();
 
 // ---------- overlay parts
-const cells=(b,v,x,y,w,h,n,k,c,a,flip,r)=>{ // slanted armour cells; b keeps the delayed ghost, lost cells drop off
+const cells=(b,v,x,y,w,h,n,k,c,a,flip,r,lost=RED)=>{ // slanted armour cells; b keeps the delayed ghost, lost cells drop off
   const gp=3*u,cw=(w-gp*(n-1))/n;
   for(let i=0;i<n;i++){const j=flip?n-1-i:i,cx=x+j*(cw+gp),on=clamp(v*n-i),gh=clamp(b.g*n-i),vis=P(r,i/n*.6,i/n*.6+.4);if(!vis)continue;
-    fillP(slant(cx,y,cw,h,k),BLK,.42*a*vis);if(gh>on){const q=cw*gh;fillP(slant(flip?cx+cw-q:cx,y,q,h,k),RUST,.85*a)}
+    fillP(slant(cx,y,cw,h,k),BLK,.42*a*vis);if(gh>on){const q=cw*gh;fillP(slant(flip?cx+cw-q:cx,y,q,h,k),lost,.85*a)}
     if(on>0){const q=cw*on*vis;fillP(slant(flip?cx+cw-q:cx,y,q,h,k),b.f>0?HOT:c,a)}
     else line(cx+k*.0,y+h,cx+cw,y+h,c,1,.35*a*vis)}};
 const chip=(b,v,x,y,w,h,n,k,flip,s)=>{ // compare with last frame, throw a shard per lost cell
   if(v<b.v-.0005){const a=Math.ceil(v*n),z=Math.ceil(b.v*n),cw=w/n;for(let i=a;i<z;i++){const j=flip?n-1-i:i;shards.push({own:b===own,x:x+j*cw,y,w:cw*.9,h,k,vx:rnd(90,-60)*u*s,vy:rnd(-150,-40)*u*s,r:0,vr:rnd(5,-5),t:0})}
     if(a===z&&b.v-v>.008)shards.push({own:b===own,x:x+(flip?1-v:v)*w,y,w:cw*.35,h:h*.6,k:k*.4,vx:rnd(80,-40)*u,vy:rnd(-120,-40)*u,r:0,vr:rnd(6,-6),t:0});b.w=.5;b.f=.09}
   if(v>b.v)b.g=max(b.g,v);b.v=v};
-const corner=(side,fn,a)=>{const m=38*u,x=side<0?m:W-m,y=H-44*u;g.save();g.translate(x+ox*1.1,y+oy*1.1+cine*180*u);g.transform(1,side*-.035,side*-.06,1,0,0);fn(a);g.restore()};
+const corner=(side,fn,a)=>{const m=38*u,x=side<0?m:W-m,y=H-44*u;g.save();g.translate(x+ox*1.1,y+oy*1.1+cine*180*u);g.transform(1,side*.02,0,1,0,0);fn(a);g.restore()};
 const deg=r=>((r*180/PI)%360+360)%360;
 const tape=(a,r)=>{const w=min(460*u,W*.5),y=27*u,cx=W/2,h=deg(S.heading),pxd=w/80,hw=w/2*out(r);
   line(cx-hw,y+13*u,cx+hw,y+13*u,INK,max(1,1.2*u),.5*a);
@@ -181,29 +177,43 @@ const tape=(a,r)=>{const w=min(460*u,W*.5),y=27*u,cx=W/2,h=deg(S.heading),pxd=w/
     if(big&&abs(x-cx)>20*u)text({0:'N',90:'E',180:'S',270:'W'}[q]||String(q).padStart(3,'0'),x,y+6*u,q%90?14*u:17*u,INK,al*(q%90?.7:1),'center',600,.02);
     else if(!big)line(x,y+13*u,x,y+(q%10?9:6)*u,INK,max(1,1.1*u),al*.6)}
   g.letterSpacing='0px';rect(cx-17*u,y-9*u,34*u,20*u,BLK,.5*a*r);text(String(Math.round(h)%360).padStart(3,'0'),cx,y+7*u,18*u,INK,a*r,'center',700,.02,0);
-  if(S.enemyName){const b=clamp(S.enemyBearing*180/PI*pxd,-hw,hw),x=cx+b,yy=y+16*u;fillP([x-6*u,yy+7*u,x,yy,x+6*u,yy+7*u],RUST,a*r)}};
+  if(S.enemyName){const b=clamp(S.enemyBearing*180/PI*pxd,-hw,hw),x=cx+b,yy=y+16*u;fillP([x-6*u,yy+7*u,x,yy,x+6*u,yy+7*u],AMB,a*r)}};
+const PART_NAME={armL:'L ARM',armR:'R ARM',legL:'L LEG',legR:'R LEG',torso:'HULL',head:'OPTICS'},weakest=P=>P&&Object.keys(PART_NAME).filter(k=>P[k]>0&&P[k]<.995).sort((a,b)=>P[a]-P[b])[0];
 const enemyBar=(a,r)=>{if(!S.enemyName)return;const w=min(400*u,W*.46),x=W/2-w/2,y=72*u;
-  text(S.enemyName.toUpperCase(),x,y,19*u,INK,a*r,'left',700,.07);if(S.dist>0)text(Math.round(S.dist)+' m',x+w,y,19*u,S.inRange?AMB:INK,a*r,'right',600,.02);
-  chip(foe,clamp(S.enemyHp),x,y+7*u,w,8*u,20,4*u,false,.7);cells(foe,foe.v,x,y+7*u,w,8*u,20,4*u,foe.v<.25?RUST:AMB,a,false,r)};
-const ownBlock=(a,r)=>{const w=300*u,h=17*u,low=warnOn||S.hp<.25,c=low?RUST:INK,bl=low?(.74+.26*(sin(T*9)>-.2)):1;
-  text('ARMOUR',0,-26*u,16*u,c,a*r*bl,'left',700,.1);if(low)text('CRITICAL',74*u,-26*u,16*u,RUST,a*r*(sin(T*9)>-.2?1:.25),'left',700,.1);
-  chip(own,clamp(S.hp),0,-20*u,w,h,12,8*u,false,1);cells(own,own.v,0,-20*u,w,h,12,8*u,c,a*bl,false,r);
-  line(-11*u,-88*u,-11*u,-88*u+106*u*out(r),c,2*u,.7*a);};
+  text(S.enemyName.toUpperCase(),x,y,19*u,INK,a*r,'left',700,.07);if(S.dist>0)text(Math.round(S.dist)+' m',x+w,y,19*u,AMB,a*r,'right',700,.02);
+  chip(foe,clamp(S.enemyHp),x,y+7*u,w,8*u,20,4*u,false,.7);cells(foe,foe.v,x,y+7*u,w,8*u,20,4*u,AMB,a,false,r,HOT);
+  const k=weakest(S.enemyParts);if(k)text(PART_NAME[k]+' '+Math.ceil(S.enemyParts[k]*100),W/2,y+34*u,15*u,AMB,a*r,'center',600,.1)};
+// your armour: one solid bar in quarters beside the mech figure, a bright mark at what is left, red for what was just knocked off
+const AR={x:-502,y:-33,w:327,h:28};
+const ownBlock=(a,r)=>{const low=warnOn||S.hp<.25,c=low?RED:INK,x=AR.x*u,y=AR.y*u,w=AR.w*u,h=AR.h*u,al=a*r,v=clamp(S.hp),e=w*out(r),cl=f=>{g.save();g.beginPath();g.rect(x,y,e*f,h);g.clip()},box=[x,y,x+w,y,x+w,y+h*.65,x+w-12*u,y+h,x,y+h];
+  chip(own,v,x,y,w,h,20,0,false,1);fillP(box,BLK,.65*al);if(own.g>v){cl(own.g);fillP(box,low?'#a03020':RED,.9*al);g.restore()}cl(v);fillP(box,own.f>0?HOT:c,al);g.restore();
+  for(const q of[.25,.5,.75])rect(x+w*q-1.2*u,y,2.4*u,h,BLK,al);if(v>0&&v<1)rect(x+e*v-1.7*u,y-6*u,3.4*u,h+12*u,'#fff',al);
+  for(let i=0;i<=20;i++)rect(x+i*(w-1.6*u)/20,y+h+7*u,1.6*u,(i%5?4:8)*u,c,.6*al);
+  text(low?'ARMOUR CRITICAL':'ARMOUR',x,y-8*u,17*u,c,al,'left',700,.08);text(String(Math.ceil(v*100)),x+w,y-7*u,32*u,c,al,'right',700,-.01)};
 // the mech itself: pictures of the real model, one per part that can break, handed over once by the game (setBody). Pale where it is whole,
 // burning through to red as it wears, and only a faint blinking shadow where it is gone
 const wear=v=>{const q=clamp((1-v)*1.1);return[lerp(246,232,q)|0,lerp(232,58,q)|0,lerp(208,30,q)|0]},ORDER=['legR','legL','torso','head','armR','armL'],tints={};let body=null;
 const tinted=(n,c)=>{const key=n+c.join();if(tints[key])return tints[key];const k=canvas(body.w,body.h),x=k.getContext('2d');x.drawImage(body.parts[n],0,0);x.globalCompositeOperation='multiply';x.fillStyle=`rgb(${c})`;x.fillRect(0,0,body.w,body.h);x.globalCompositeOperation='destination-in';x.drawImage(body.parts[n],0,0);return tints[key]=k};
-const figure=(P,id,x,y,h,a,facing)=>{if(!P||!body||a<=.01)return;const w=h*body.w/body.h;g.save();g.translate(x,y);g.scale(facing?1:-1,1);g.imageSmoothingQuality='high';
+const figure=(P,id,x,y,h,a)=>{if(!P||!body||a<=.01)return;const w=h*body.w/body.h;g.save();g.translate(x,y);g.scale(-1,1);g.imageSmoothingQuality='high';
   for(const n of ORDER)if(n in P&&body.parts[n]){const v=P[n],m=seen[id+n]??={v,f:0};if(v<m.v-.001)m.f=.16;m.v=v;const gone=v<=0&&m.f<=0;
     g.globalAlpha=a*(gone?(sin(T*8)>-.3?.42:.14):1);g.drawImage(tinted(n,m.f>0?[255,250,238]:gone?[226,40,24]:wear(Math.round(v*12)/12)),-w/2,-h,w,h)}
   g.restore()};
-const bodyBlock=(a,r)=>{g.globalAlpha=.5*a*r;g.drawImage(FOCUS_,-215*u,-200*u,260*u,250*u);figure(S.parts,'me',-78*u,22*u,205*u,a*r)};
-// heat: a thin bar over the armour bar, same slanted cells. It runs from pale to red toward the limit, and an overheat blinks it red until it has cooled
+const bodyBlock=(a,r)=>{figure(S.parts,'me',-77*u,19*u,218*u,a*r)};
+// heat: blocks that grow toward the limit, amber as it climbs, red past the warning line; an overheat blinks the lot until it has cooled
 let heatN=0;
-const heatBlock=(a,r)=>{const v=clamp(S.heat),hot=S.hot,al=a*r,n=36,w=300*u,h=8*u,k=4*u,y=-72*u,gp=2*u,cw=(w-gp*(n-1))/n,bl=hot?(sin(T*11)>-.1?1:.4):1;heatN+=(v-heatN)*.3;if(heatN<.004)heatN=0;
-  const c=hot?'#f2401c':v>.75?RUST:v>.45?AMB:INK;text(hot?'OVERHEAT':ventT>0?'VENTED':'HEAT',0,y-7*u,14*u,c,al*bl,'left',700,.1);
-  for(let i=0;i<n;i++){const x=i*(cw+gp),t=i/n,on=clamp(heatN*n-i),q=clamp((t-.35)/.6);fillP(slant(x,y,cw,h,k),BLK,.42*al);if(on>0)fillP(slant(x,y,cw*on,h,k),ventT>0?HOT:hot?'#f2401c':`rgb(${lerp(243,236,q)|0},${lerp(226,66,q)|0},${lerp(198,28,q)|0})`,al*bl)}
-  line(w*.85,y+h+3*u,w,y+h+3*u,RUST,2*u,.8*al)};
+const heatBlock=(a,r)=>{const v=clamp(S.heat),hot=S.hot,al=a*r,n=24,st=13.67*u,bw=9.6*u,x=2*u,y=-81*u,bl=hot?(sin(T*11)>-.1?1:.4):1;heatN+=(v-heatN)*.3;if(heatN<.004)heatN=0;
+  text(hot?'OVERHEAT':ventT>0?'VENTED':'HEAT',x,y-23*u,15*u,hot?RED:INK,al*bl,'left',700,.08);
+  for(let i=0;i<n;i++){const t=i/n,h=(7.5+t*25)*u*out(r),on=clamp(heatN*n-i);rect(x+i*st,y-h,bw,h,BLK,.6*al);rect(x+i*st,y-2.5*u,bw,2.5*u,INK,.3*al);if(on>0)rect(x+i*st,y-h,bw*on,h,ventT>0?HOT:hot||t>=.85?RED:t>.6?AMB:INK,al*bl)}
+  rect(x+n*st*.85-1.2*u,y-42*u,2.4*u,47*u,RED,al)};
+// two abilities and the core. Nothing charges them yet: the game hands over S.abilities [0..1, 0..1] and S.core 0..1 once there are any
+const slotBox=(x,v,k,al)=>{const y=-59*u,w=158*u,h=70*u,c=10*u,B=[x,y,x+w,y,x+w,y+h-c,x+w-c,y+h,x,y+h],on=v>=1;fillP(B,BLK,.62*al);if(v>0){g.save();poly(g,B);g.clip();rect(x,y+h*(1-v),w,h*v,INK,on?al:.28*al);g.restore()}
+  g.globalAlpha=al*(on?1:.6);g.strokeStyle=INK;g.lineWidth=1.7*u;poly(g,B);g.stroke();text(k,x+w/2,y+h/2+11.5*u,32*u,on?BLK:INK,al,'center',700,.02,on?0:.6)};
+const coreRing=(v,al)=>{const x=422*u,y=-61*u,on=v>=1,p=PI*.8,w=PI*1.4,e=p+w*v,c=on?AMB:INK,arc=(R,f,t,col,k,wd)=>{if(t<=f)return;g.globalAlpha=al*k;g.strokeStyle=col;g.lineWidth=wd*u;g.beginPath();g.arc(x,y,R*u,f,t);g.stroke()};
+  arc(55,p,p+w,INK,.1,18);arc(59,p,p+w,INK,.12,10);arc(65,p,p+w,INK,.4,1.4);arc(45,p,p+w,INK,.3,1.2);arc(55,p,e,AMB,.28,18);arc(59,p,e,AMB,.4,10);arc(65,p,e,AMB,.16,9);arc(65,p,e,AMB,1,2.8);if(v>0&&!on)arc(56,e-.018,e+.018,HOT,1,22);
+  const cell=(w,h,k)=>[x-w,y-5*u-h+k,x-w+k,y-5*u-h,x+w-k,y-5*u-h,x+w,y-5*u-h+k,x+w,y-5*u+h-k,x+w-k,y-5*u+h,x-w+k,y-5*u+h,x-w,y-5*u+h-k],I=cell(6*u,16*u,3.4*u);g.globalAlpha=.95*al;g.strokeStyle=c;g.lineWidth=1.8*u;poly(g,cell(11*u,21*u,6.6*u));g.stroke();fillP(I,INK,.16*al);
+  if(v>0){g.save();g.beginPath();g.rect(x-9*u,y+11*u-32*u*v,18*u,32*u*v);g.clip();fillP(I,AMB,al);g.restore()}
+  text('CORE',x,y+45*u,18*u,c,al,'center',700,.12);text(on?'READY':Math.floor(v*100)+'%',x,y+65*u,16*u,AMB,al,'center',700,.06)};
+const kitBlock=(a,r)=>{slotBox(2*u,clamp(S.abilities[0]),'1',a*r);slotBox(168.7*u,clamp(S.abilities[1]),'2',a*r);coreRing(clamp(S.core),a*r)};
 const aim=(a,r)=>{const x=S.aimX*W+ox*.35,y=S.aimY*H+oy*.35,t=tight,b=brace,s=lerp(33,19,t)*u+(1-r)*60*u+zm*60*u,c=t>.5?AMB:INK,l=lerp(10,8,t)*u,w=max(1.4,(2+t*.8)*u),al=a*r;
   g.save();g.translate(x,y);
   for(const[p,q]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const hx=p*lerp(s,s*1.9,b),hy=q*lerp(s,s*.95,b),lx=lerp(l,l*2.4,b);for(const[cc,o,ww]of[[BLK,1.2*u,w+2.6*u],[c,0,w]]){g.globalAlpha=al*(o?.55:1);g.strokeStyle=cc;g.lineWidth=ww;g.beginPath();g.moveTo(hx-p*lx,hy+o*.6);g.lineTo(hx-p*l*.35,hy+o*.6);g.lineTo(hx,hy-q*l*.35+o*.6);g.lineTo(hx,hy-q*l+o*.6);g.stroke()}}
@@ -212,7 +222,7 @@ const aim=(a,r)=>{const x=S.aimX*W+ox*.35,y=S.aimY*H+oy*.35,t=tight,b=brace,s=le
   if(S.charge>.02){const k=clamp(S.charge),R=s+13*u,hh=26*u;for(const p of[-1,1]){rect(p*R-1.5*u,-hh,3*u,hh*2,BLK,.4*a);const z=hh*2*k,j=k>=1?rnd(1,-1)*u:0;rect(p*R-1.5*u+j,hh-z,3*u,z,k>=1?HOT:AMB,a)}}
   g.restore()};
 const arrow=(a,r)=>{if(S.enemyOnScreen||!S.enemyName)return;const d=S.enemyBearing<0?-1:1,b=abs(S.enemyBearing),p=.5+.5*sin(T*7),x=(d<0?52*u:W-52*u)+d*p*7*u+ox,y=H*.4+P(b,.7,PI)*H*.1+oy;
-  for(let i=0;i<2;i++){const q=x-d*i*15*u,h=(20-i*5)*u,e=9*u;fillP([q-d*(h*.55)+2,y-h+2,q-d*(h*.55)+d*e+2,y-h+2,q+d*e+2,y+2,q-d*(h*.55)+d*e+2,y+h+2,q-d*(h*.55)+2,y+h+2,q+2,y+2],BLK,.45*a*r);fillP([q-d*(h*.55),y-h,q-d*(h*.55)+d*e,y-h,q+d*e,y,q-d*(h*.55)+d*e,y+h,q-d*(h*.55),y+h,q,y],RUST,a*r*(i?.45:1))}
+  for(let i=0;i<2;i++){const q=x-d*i*15*u,h=(20-i*5)*u,e=9*u;fillP([q-d*(h*.55)+2,y-h+2,q-d*(h*.55)+d*e+2,y-h+2,q+d*e+2,y+2,q-d*(h*.55)+d*e+2,y+h+2,q-d*(h*.55)+2,y+h+2,q+2,y+2],BLK,.45*a*r);fillP([q-d*(h*.55),y-h,q-d*(h*.55)+d*e,y-h,q+d*e,y,q-d*(h*.55)+d*e,y+h,q-d*(h*.55),y+h,q,y],AMB,a*r*(i?.45:1))}
   text(Math.round(S.dist)+' m',x-d*6*u,y+42*u,17*u,INK,a*r,'center',600,.02)};
 const combo=(a,r)=>{if(comboN<2)return;const k=comboPop,x=W-48*u+ox*1.3,y=H*.66+oy*1.3,s=1+k*k*.75;g.save();g.translate(x,y);g.transform(1,-.035,.06,1,0,0);g.rotate(-k*.09);g.scale(s,s);
   text(String(comboN),0,0,78*u,k>.35?HOT:AMB,a*r*comboA,'right',700,0);g.restore();text('HITS',x-2*u,y+22*u,17*u,INK,a*r*comboA*.9,'right',700,.12);
@@ -253,23 +263,21 @@ const drawDrops=dt=>{for(const d of drops){d.t+=dt;const a=1-P(d.t,3.4,6);if(a<=
 
 // ---------- words
 const drawMsg=dt=>{if(!msg)return;msg.t+=dt;const{t,d}=msg,i=out(P(t,0,.16)),o=1-P(t,d-.25,d);if(t>=d){msg=null;return}
-  const s=min(74*u,W*.105),y=H*.215+oy*.6,x=W/2+ox*.6;g.save();g.translate(x,y);const st=t<.12?rnd(1,-1)*7*u*SH:0;
-  g.font=`condensed 700 ${s.toFixed(1)}px ${FONT}`;g.letterSpacing=(s*.05).toFixed(1)+'px';const w=g.measureText(msg.a).width;
-  // the plate behind the words opens from the middle, then two bars close on them
-  const hw=(w/2+30*u)*i;fillP([-hw,-s*.86,hw-14*u,-s*.86,hw,-s*.86+14*u,hw,s*.22,-hw+14*u,s*.22,-hw,s*.22-14*u],BLK,.42*o);
-  rect(-hw,-s*.86,hw*.5*i,3*u,RUST,o);rect(hw*.5,s*.22-3*u,hw*.5*i,3*u,RUST,o);g.save();g.beginPath();g.rect(-hw,-s,hw*2,s*1.4);g.clip();text(msg.a,s*.025+st,0,s,t<.1?HOT:INK,o,'center',700,.05,.5);g.restore();
-  if(msg.b){const q=o*P(t,.14,.3);g.font=`condensed 600 ${22*u}px ${FONT}`;g.letterSpacing='0px';const z=g.measureText(msg.b).width/2+24*u;rect(-z,s*.22+5*u,z*2,33*u,BLK,.42*q);text(msg.b,0,s*.22+29*u,22*u,INK,q,'center',600,.05)}g.restore()};
+  const s=min(40*u,W*.07),y=H*.185+oy*.6,x=W/2+ox*.6;g.save();g.translate(x,y);const st=t<.12?rnd(1,-1)*5*u*SH:0;
+  g.font=`condensed 700 ${s.toFixed(1)}px ${FONT}`;g.letterSpacing=(s*.12).toFixed(1)+'px';const w=g.measureText(msg.a).width;
+  g.globalAlpha=.8*o*i;g.drawImage(FOCUS_,-w*.8,-s*1.8,w*1.6,s*3.4);text(msg.a,s*.06+st,0,s,t<.1?HOT:INK,o*i,'center',700,.12,.7);
+  if(msg.b)text(msg.b.toUpperCase(),0,27*u,17*u,AMB,o*P(t,.14,.3),'center',600,.1,.7);g.restore()};
 // arm grab: your side fills from the left, the middle mark is even
 let tugA=0,tugV=.5;const drawTug=dt=>{const on=S.tug!=null;tugA=clamp(tugA+(on?dt*9:-dt*5));if(on)tugV=lerp(tugA<.2?S.tug:tugV,clamp(S.tug),min(1,dt*18));if(tugA<=0)return;
-  const w=300*u,h=13*u,x=W/2-w/2+ox*.6,y=H*.7+oy*.6,bad=tugV<.35,c=bad?(sin(now()*22)>0?HOT:'#e23422'):tugV>.5?AMB:RUST;rect(x-4*u,y-4*u,w+8*u,h+8*u,BLK,.72*tugA);rect(x,y,w,h,INK,.13*tugA);rect(x,y,w*tugV,h,c,tugA);
+  const w=300*u,h=13*u,x=W/2-w/2+ox*.6,y=H*.7+oy*.6,bad=tugV<.35,c=bad?(sin(now()*22)>0?HOT:'#e23422'):tugV>.5?AMB:RED;rect(x-4*u,y-4*u,w+8*u,h+8*u,BLK,.72*tugA);rect(x,y,w,h,INK,.13*tugA);rect(x,y,w*tugV,h,c,tugA);
   rect(x+w*tugV-1.5*u,y-7*u,3*u,h+14*u,HOT,tugA);rect(x+w/2-1*u,y+h+5*u,2*u,6*u,INK,.7*tugA)};
 const drawPrompt=dt=>{if(!pmt)return;pmt.t+=dt;if(pmt.end){pmt.e-=dt*6;if(pmt.e<=0){pmt=null;return}}else pmt.e=min(1,pmt.e+dt*6);
-  const e=pmt.e,s=24*u,p=.5+.5*sin(pmt.t*6),y=H*.765+(1-e)*14*u+oy*.6;g.font=`condensed 600 ${s.toFixed(1)}px ${FONT}`;g.letterSpacing=(s*.03).toFixed(1)+'px';const tw=pmt.a?g.measureText(pmt.a).width:0;
-  g.font=`condensed 700 ${(s*1.1).toFixed(1)}px ${FONT}`;const kw=max(42*u,g.measureText(pmt.k).width+22*u),kh=42*u,W0=kw+14*u+tw,x=W/2-W0/2+ox*.6,c=9*u;
-  fillP([x-12*u,y-kh/2-8*u,x+W0+18*u,y-kh/2-8*u,x+W0+8*u,y+kh/2+8*u,x-12*u,y+kh/2+8*u],BLK,.5*e);
-  const key=[x+c,y-kh/2,x+kw,y-kh/2,x+kw,y+kh/2-c,x+kw-c,y+kh/2,x,y+kh/2,x,y-kh/2+c];fillP(key,AMB,e*(.72+.28*p));
-  const q=(3+9*(pmt.t*1.1%1))*u;g.globalAlpha=e*(1-pmt.t*1.1%1)*.8;g.strokeStyle=AMB;g.lineWidth=1.6*u;poly(g,[x+c-q,y-kh/2-q,x+kw+q,y-kh/2-q,x+kw+q,y+kh/2-c+q,x+kw-c+q,y+kh/2+q,x-q,y+kh/2+q,x-q,y-kh/2+c-q]);g.stroke();
-  text(pmt.k,x+kw/2,y+s*.39,s*1.1,BLK,e,'center',700,0,0);text(pmt.a,x+kw+14*u,y+s*.35,s,INK,e,'left',600,.03)};
+  const e=pmt.e,s=23*u,y=H*.765+(1-e)*14*u+oy*.6;g.font=`condensed 700 ${s.toFixed(1)}px ${FONT}`;g.letterSpacing=(s*.02).toFixed(1)+'px';const tw=pmt.a?g.measureText(pmt.a).width:0,kw=max(40*u,g.measureText(pmt.k).width+22*u),kh=40*u,W0=kw+(pmt.a?14*u+tw:0),x=W/2-W0/2+ox*.6;
+  g.globalAlpha=.75*e;g.drawImage(FOCUS_,x-W0*.3,y-kh*1.3,W0*1.6,kh*2.6);rect(x,y-kh/2,kw,kh,AMB,e);text(pmt.k,x+kw/2,y+s*.36,s,BLK,e,'center',700,.02,0);text(pmt.a,x+kw+14*u,y+s*.36,s,INK,e,'left',700,.02,.7)};
+// a key that rides on something in the world (S.grab: {key, side, x, y} in 0..1 of the screen). It snaps in again when it changes sides
+let grabA=0,grabP=null;const drawGrab=(dt,a)=>{const q=S.grab;if(q){if(!grabP||grabP.side!==q.side)grabA=0;grabP=q}grabA=clamp(grabA+(q?dt*8:-dt*10));if(!grabP||grabA<=0||a<=.01)return;
+  const e=out(grabA),x=clamp(grabP.x*W,50*u,W-50*u),y=clamp(grabP.y*H,130*u,H-60*u),b=20*u,o=(32+(1-e)*26)*u,l=11*u;for(const[c,d,w]of[[BLK,1.2*u,4.6*u],[AMB,0,2.4*u]]){g.globalAlpha=a*e*(d?.5:1);g.strokeStyle=c;g.lineWidth=w;for(const p of[-1,1])for(const k of[-1,1]){g.beginPath();g.moveTo(x+p*o+d,y+k*(o-l)+d);g.lineTo(x+p*o+d,y+k*o+d);g.lineTo(x+p*(o-l)+d,y+k*o+d);g.stroke()}}
+  rect(x-b,y-b,b*2,b*2,AMB,a*e);text(grabP.key,x,y+10.5*u,30*u,BLK,a*e,'center',700,0,0)};
 
 // ---------- overlay as a whole
 const overlay=(dt,r)=>{
@@ -284,10 +292,11 @@ const overlay=(dt,r)=>{
     // drawn level, then the finished picture is turned: rotating live text would re-rasterise every glyph each frame
     const to=g,turn=abs(rot)>.0004||abs(zm)>.0006;if(turn){const c=gTilt.canvas;if(c.width!==cLive.width||c.height!==cLive.height){c.width=cLive.width;c.height=cLive.height}g=gTilt;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);g.setTransform(D,0,0,D,0,0)}g.save();
     const R=(a0,b0)=>out(P(r,a0,b0));g.save();g.translate(ox,oy-cine*140*u);tape(a,R(0,.5));enemyBar(a,R(.15,.8));g.restore();
-    corner(-1,q=>{ownBlock(q,R(.1,.8));heatBlock(q,R(.1,.8))},a);corner(1,q=>bodyBlock(q,R(.1,.8)),a);if(S.enemyName)figure(S.enemyParts,'foe',W/2-min(400*u,W*.46)/2-40*u+ox,92*u+oy-cine*140*u,76*u,a*R(.15,.8),true);if(!S.finisher)aim(a,R(.4,1));arrow(a,R(.5,1));combo(a,R(.5,1));g.restore();
+    corner(-1,q=>{heatBlock(q,R(.1,.8));kitBlock(q,R(.2,.9))},a);corner(1,q=>{ownBlock(q,R(.1,.8));bodyBlock(q,R(.1,.8))},a);if(!S.finisher)aim(a,R(.4,1));arrow(a,R(.5,1));combo(a,R(.5,1));g.restore();
     if(turn){g=to;g.save();g.translate(W/2,H/2);g.rotate(rot);g.scale(1+zm,1+zm);g.globalAlpha=1;g.drawImage(gTilt.canvas,-W/2,-H/2,W,H);g.restore()}}
+  drawGrab(dt,a*r);
   // broken-off cells fall in overlay space
-  for(const s of shards){s.t+=dt;s.vy+=900*u*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;const e=1-s.t/.65;if(e<=0||a<=.01)continue;g.save();g.translate((s.own?38*u:0)+s.x+s.w/2+ox,(s.own?H-44*u:0)+s.y+s.h/2+oy);g.rotate(s.r);fillP(slant(-s.w/2,-s.h/2,s.w,s.h,s.k),s.t<.08?HOT:RUST,e*a);g.restore()}
+  for(const s of shards){s.t+=dt;s.vy+=900*u*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;const e=1-s.t/.65;if(e<=0||a<=.01)continue;g.save();g.translate((s.own?W-38*u:0)+s.x+s.w/2+ox,(s.own?H-44*u:0)+s.y+s.h/2+oy);g.rotate(s.r);fillP(slant(-s.w/2,-s.h/2,s.w,s.h,s.k),s.t<.08?HOT:RED,e*a);g.restore()}
   shards=shards.filter(s=>s.t<.65);
   if(warnOn&&!cineOn&&a>.01){const p=(.5+.5*sin(T*5))**2*.42*a*r;g.globalAlpha=p;g.drawImage(EDGE,0,0,W*.12,H);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(EDGE,0,0,W*.12,H);g.restore()}};
 const effects=dt=>{ // hurt flash, tearing, static, letterbox
@@ -306,16 +315,16 @@ const INST=[ // name, reading, icon(t 0..1)
   ['RAM FIST','STROKE 360',(t,c)=>{const q=t<.3?t/.3*.32:t<.72?.32+rnd(.03):.32+.68*out(P(t,.72,.85));g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=1.8*u;g.strokeRect(-34*u,-11*u,34*u,22*u);rect(0,-4*u,30*q*u,8*u,c,.9);fillP([(30*q)*u,-14*u,(30*q+12)*u,-9*u,(30*q+12)*u,9*u,(30*q)*u,14*u],c,.95)}],
   ['OPTICS','f/2.8',(t,c)=>{const q=24*u,k=lerp(22,8,out(t))*u;g.globalAlpha=.9;g.strokeStyle=c;g.lineWidth=1.8*u;g.strokeRect(-q,-q,q*2,q*2);for(let i=0;i<4;i++){g.save();g.rotate(i*PI/2);fillP([-q,-q,q,-q,k,-k,-k,-k],c,.16);line(-q,-q,k,-k,c,1.3*u,.8);g.restore()}rect(-8*u,-2.4*u,16*u*out(t),4.8*u,HOT,t)}],
   ['GYRO','LEVEL',(t,c)=>{const a=(1-out(t))*1.1*cos(t*14);g.save();g.rotate(a);line(-31*u,0,-9*u,0,c,2.4*u,1);line(9*u,0,31*u,0,c,2.4*u,1);line(-6*u,6*u,0,0,c,2*u,1);line(0,0,6*u,6*u,c,2*u,1);g.restore();for(const y of[-20,-10,10,20])line(-9*u,y*u,9*u,y*u,c,1.2*u,.4);line(-38*u,-8*u,-38*u,8*u,c,2*u,.6);line(38*u,-8*u,38*u,8*u,c,2*u,.6)}]];
-const needle=(t,c,end)=>{const a=lerp(-2.5,end,back(clamp(t*1.2)))+(t<1?rnd(.03):0);for(let i=0;i<=8;i++){const q=lerp(-2.62,-.52,i/8),r0=27*u,r1=(i%4?33:36)*u;line(cos(q)*r0,sin(q)*r0+14*u,cos(q)*r1,sin(q)*r1+14*u,i>6?RUST:c,2*u,.7)}line(0,14*u,cos(a)*28*u,sin(a)*28*u+14*u,c,2.4*u,1);rect(-3.5*u,10.5*u,7*u,7*u,c)};
+const needle=(t,c,end)=>{const a=lerp(-2.5,end,back(clamp(t*1.2)))+(t<1?rnd(.03):0);for(let i=0;i<=8;i++){const q=lerp(-2.62,-.52,i/8),r0=27*u,r1=(i%4?33:36)*u;line(cos(q)*r0,sin(q)*r0+14*u,cos(q)*r1,sin(q)*r1+14*u,i>6?RED:c,2*u,.7)}line(0,14*u,cos(a)*28*u,sin(a)*28*u+14*u,c,2.4*u,1);rect(-3.5*u,10.5*u,7*u,7*u,c)};
 const selfTest=(t,yC)=>{const o=t<2.09?1:0,narrow=W/H<1.25,cols=narrow?3:6,m=max(34*u,W*.07),cw=(W-2*m)/cols,sp=out(P(t,.42,.66));
   if(!o)return;const fl=1,sq=1-P(t,2.01,2.09)**2;g.save();g.translate(0,yC);g.scale(1,max(.004,sq));g.translate(0,-yC); // folds back into the line
   // spine: everything hangs from the first line of light
   if(!narrow){rect(m,yC,(W-2*m)*sp,1.6*u,INK,.55*o)}
   const ty=yC-(narrow?150:58)*u,q=P(t,.5,.62),z=(narrow?96:136)*u;text('FM-07',m-4*u,ty,z,INK,q,'left',700,-.01,0);const fw=g.measureText('FM-07').width+z*.16;text('COLD START',m+fw,ty-z*.42,z*.27,AMB,P(t,.6,.68),'left',600,.05,0);text('412 days since last run',m+fw,ty,z*.225,INK,.66*P(t,.7,.78),'left',400,.01,0);
-  INST.forEach(([n,v,ic],i)=>{const t0=.62+i*.2,d=i===3?.62:.3,k=P(t,t0,t0+d);if(t<t0)return;const x=m+(i%cols)*cw,row=narrow?(i/cols|0):0,y=yC+(narrow?(row?150:-100)*u:0),bad=i===3&&k>.12&&k<.72,done=k>=1,c=bad?RUST:AMB,jy=bad?rnd(2,-2)*u:0,w=cw*.88,iz=narrow?1.35:1.85;
+  INST.forEach(([n,v,ic],i)=>{const t0=.62+i*.2,d=i===3?.62:.3,k=P(t,t0,t0+d);if(t<t0)return;const x=m+(i%cols)*cw,row=narrow?(i/cols|0):0,y=yC+(narrow?(row?150:-100)*u:0),bad=i===3&&k>.12&&k<.72,done=k>=1,c=bad?RED:AMB,jy=bad?rnd(2,-2)*u:0,w=cw*.88,iz=narrow?1.35:1.85;
     if(narrow)rect(x,y,w*P(t,t0-.1,t0+.05),1.6*u,INK,.5);
     rect(x,y-1*u,max(8*u,w*k),5*u,done?INK:c);g.save();g.translate(x+40*u*iz,y+(narrow?66:94)*u+jy);g.scale(iz,iz);ic(k,c);g.restore();
-    const ny=y+(narrow?146:192)*u;text(n,x,ny,26*u,INK,1,'left',700,.02,0);text(bad?'STUCK':done?v:'· · ·',x,ny+30*u,23*u,bad?RUST:INK,bad?(rnd()<.8?1:.3):.66,'left',500,.01,0);
+    const ny=y+(narrow?146:192)*u;text(n,x,ny,26*u,INK,1,'left',700,.02,0);text(bad?'STUCK':done?v:'· · ·',x,ny+30*u,23*u,bad?RED:INK,bad?(rnd()<.8?1:.3):.66,'left',500,.01,0);
     if(done){const f=1-P(t,t0+d,t0+d+.18);fillP(slant(x+w-20*u,y+13*u,16*u,11*u,4*u),f>0?HOT:AMB);if(f>0)rect(x,y,w,46*u,AMB,.3*f*FL)}});g.restore()};
 // boot is drawn on its own clock; this stretches it: self test, reactor, shutters, left arm, right arm, power
 const BA=[0,2.09,3.7,4.6,5,5.6,6.2],BB=[0,2.6,5.7,6.8,8.5,10.3,10.95],warp=x=>{let i=0;while(i<5&&x>BB[i+1])i++;return BA[i]+(x-BB[i])*(BA[i+1]-BA[i])/(BB[i+1]-BB[i])};
@@ -328,7 +337,7 @@ const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>3.44&&t<
   const path=(k,ch)=>{const A=a*k,B=b*k-a*k+a*k,C=ch;return[[0,A],[(B-C)*.5,A],[B-C,A],[B,A-C],[B,0],[B,-A+C],[B-C,-A],[(B-C)*.5,-A],[0,-A]]};
   const o1=path(1,a*.34),i1=path(.84,a*.29),o2=path(.79,a*.275),i2=path(.765,a*.268),N=32;
   if(al>.01){for(const s of[-1,1])for(let i=0;i<N;i++){const f0=(i+.1)/N,f1=(i+.9)/N,on=p*N>i+.02,edge=p*N-i<1.6&&on,[ax,ay]=polyAt(o1,f0),[bx,by]=polyAt(o1,f1),[cx,cy]=polyAt(i1,f1),[dx,dy]=polyAt(i1,f0),hot=i/N>.86,gone=drop&&rnd()<.4;
-      fillP([s*ax,ay,s*bx,by,s*cx,cy,s*dx,dy],on?(edge||t>3.5?HOT:hot?RUST:AMB):INK,al*(on?(gone?.15:.55+.45*(i/N)*1):.09));
+      fillP([s*ax,ay,s*bx,by,s*cx,cy,s*dx,dy],on?(edge||t>3.5?HOT:hot?RED:AMB):INK,al*(on?(gone?.15:.55+.45*(i/N)*1):.09));
       if(i%8===0||i===N-1){const z=i===N-1?1:i/N,[ex,ey]=polyAt(o2,z),[hx,hy]=polyAt(i2,z);if(i)line(s*ex,ey,s*hx*.955,hy*.955,INK,2*u,.6*al)}}
     g.globalAlpha=.3*al;g.strokeStyle=INK;g.lineWidth=1.2*u;poly(g,[...o2.flat(),...[...o2].reverse().map(([x,y])=>[-x,y]).flat()]);g.stroke()}
   // the eye bar: dark glass, filament, then white
@@ -337,7 +346,7 @@ const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>3.44&&t<
   const lit=drop?rnd(.35):p;fillP(box(bw,bh,c),'#5b2410',clamp(lit*3)*.9);fillP(box(bw*.985,bh*.86,c*.8),AMB,clamp(lit*1.7-.25));fillP(box(bw*.96,bh*.62,c*.6),HOT,clamp(lit*2-.8));if(p<.5)rect(-bw*.9*clamp(P(t,2.08,2.2)*1),-1.4*u,bw*1.8*P(t,2.08,2.2),2.8*u,AMB,.8*(1-p*2));
   if(p>.25&&seam<.5){for(let i=0;i<7;i++)rect(-bw,-bh+(i+.5)*bh*2/7,bw*2,1.2*u,'#401a0b',.35*(1-seam*2))}
   g.translate(0,-yb);
-  if(al>.02){const n=Math.round(p*100),z=a*.4;text(String(n),-a*.02,a*.42,z,drop?RUST:p>=1?HOT:INK,al,'right',700,-.01,0);text('REACTOR',a*.08,a*.42-z*.42,z*.27,INK,.75*al,'left',600,.05,0);text(drop?'STALL':t>=3.5?'HOLDING':'SPOOLING',a*.08,a*.42,z*.33,drop?RUST:AMB,al*(drop&&rnd()<.3?.3:1),'left',700,.03,0)}
+  if(al>.02){const n=Math.round(p*100),z=a*.4;text(String(n),-a*.02,a*.42,z,drop?RED:p>=1?HOT:INK,al,'right',700,-.01,0);text('REACTOR',a*.08,a*.42-z*.42,z*.27,INK,.75*al,'left',600,.05,0);text(drop?'STALL':t>=3.5?'HOLDING':'SPOOLING',a*.08,a*.42,z*.33,drop?RED:AMB,al*(drop&&rnd()<.3?.3:1),'left',700,.03,0)}
   g.restore()};
 // arm schematic: groups light in turn. Polygons are solid parts, the lone pairs in `l` are detail lines
 const LIMB=[{p:[[-32,-82,8,-88,24,-78,26,-54,12,-44,-28,-44,-36,-58]],l:[-26,-74,4,-78,4,-78,14,-70,14,-70,14,-56,-26,-62,14,-62]},
