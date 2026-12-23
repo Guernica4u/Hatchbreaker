@@ -36,17 +36,22 @@ Write your name and step here and push it before you start. Clear it when you st
 
 ## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
 
-These win over older lines. On the branch `grab-test`, label "TEST BUILD 4"; not heard or played by a person yet.
+These win over older lines. On the branch `grab-test`, label "TEST BUILD 5". The owner played build 4 and liked it ("these are actually good"); build 5 is their list after that and has not been played yet.
 
 - **The light mech rips the hatch and grabs the pilot by hand too** (F, then E). His finisher is not the crush: he throws the pilot into the sky and **punches them into oblivion** (`FINISH.light`, `JOBS.launch` with the heavy left punch, meeting point `LAUNCH.light`). Winning the hatch battle runs on into the same rip. R on a beaten enemy is still the Gutline.
 - **The close Gutline is its own job now**, `stab()`, times in `STAB`. The owner found the normal stab too fast to see and the finisher "finicky". Causes: the wind-up was off screen, the arm covered the view, the hands were below the picture during the heaves, and the fist teleported 2.2 m twice.
   - The weapon is locked into the fist (`wield`) and the fist follows one unbroken path (`glide`). Never place weapon and hand apart again. `gutJerk()` lists the biggest jumps between two frames: about .65 m, in the slam, is right
-  - Normal stab: out of the forearm, aimed, drawn back, in at the belly, twist, torn out. 2.5 s, was 1.3. Same damage. Look: `stabSheet('name',[.2,.4,...])`
-  - Finisher: two heaves with a palm on the hull, he comes out on the point and is held up in front of you, then beaten into the ground. Look: `gutSheet(true,'name',true,[...])`
+  - Normal stab: **a punch, not a poke**. Build 4's looked "like stabbing him with a pencil": elbow tucked, only the hand moving. Now the fist is coiled back by the ribs with the whole body behind it, he lunges in from out of reach and shoves the enemy backwards, then twist and tear out. The arm stays under your eye line, or it fills the screen at the hit. 2.4 s, same damage. Look: `stabSheet('name',[.2,.4,...])`
+  - Finisher: two heaves with a palm on the hull, he comes out on the point, is held up in front of you, then slung off to the right with a backhand (owner: not slammed, "throw him out of the way"). The strike is the same punch. Look: `gutSheet(true,'name',true,[...])`
   - During the finish the view follows height only. Following the pilot himself spins you round, because he turns with you
-- **New weapon model** (`barb`, built in code next to `GUT`): push grip, plated body, forged head, two flukes that spring open (`flukes`). Look: `barbShot('name')`. The thrown Gutline moves as before and uses the same model.
+- **New weapon model** (`barb`, built in code next to `GUT`). No handle, the owner disliked the one in build 4: a cable eye and a few turns of cable at the tail. Up close it rides in a clamp on the outside of the fist (`dock`). Plated body, forged head, two flukes that spring open (`flukes`). Look: `barbShot('name')`. The thrown Gutline uses the same model.
+- **Hauled in from far**, the enemy is dragged by the chest with limp arms streaming out behind, like a skydiver, not curled up. When the pull stops the arms swing past in front and only then sink into the dazed pose (`WHIP`, `whipOver`), no snapping. Look: `haulSheet('name')`.
+- **Let go:** E again drops an arm or a hatch you are fighting over, R again calls off a Gutline that has not left yet (`callOff`).
+- **Jet slam is steered in the air** (`JET.drift`, `JET.push`, `soar`). From a stand 0 m, or 7 with W held; from a walk 7 or 12; from a sprint 16. S and sideways work too. Measure: `slamFar(['w'],['w'])`.
+- **Your shadow was cut off** when the enemy was more than about 30 m away: the shadow area sat between the two of you and was too small. It now grows with the distance (`camera()`).
+- **Animation viewer:** open `animations.html`, which needs `game.html` next to it. It is `game_watch.js` inside the game (`game.html#watch`), playing the real moves from outside: every move of both mechs, slow motion, frame by frame, any angle. **Add new moves to its `LIST`.**
 - **Your own death:** no more "Pilot lost". The fist closes slowly while you scream and red creeps in, then thick blood hits the whole glass, runs down, and the light goes out behind it (`DEATH`, `blackEnd()`, `hud.gore()`, `bakePool`). Being kicked over by a one-armed enemy is still only the thump. Look: `goreSheet('name')`.
-- Bot, 2 rounds each: all four pairings won, no errors.
+- Bot: all four pairings won, no errors. Every scene in the viewer runs to its end in all four pairings.
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
