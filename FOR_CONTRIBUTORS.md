@@ -239,6 +239,7 @@ This stops the normal clock. The helpers run the game themselves, faster than re
 | `await hurlSheet(true,'name')` | The one-armed throw. Says how close the pilot comes to your eyes and to the wreck |
 | `await thrashSheet(true,'name')` | The ground slams. For three of them: height of the fist, the pilot's head and hips, then how far the pilot and you are from the wreck |
 | `await stompSheet(true,'name')` | The armless stomp. `foot` = how far the ankle is from the pilot when it lands |
+| `loseTo(1)` | You lose to an enemy with that many arms: the sounds in order, how dark the screen stays, and whether R still works |
 | `await stumpSheet('name')`, `await bootSheet(true,'name')` | The torn shoulder close up; the one-armed kick, on a kneeling (`true`) or slumped wreck |
 | `await buttSheet(true,'name')` | The armless headbutt finisher, on a kneeling (`true`) or slumped (`false`) wreck. Lists for each blow: time, how far your hood is from the middle of their torso (the hatch is at about 1), its height, your eyes' distance, and the gap |
 | `errs` | Script errors. Should be `[]` |

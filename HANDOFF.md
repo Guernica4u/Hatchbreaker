@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Palewoods (with Claude): "Do this first", then harder arm tearing, on the branch `one-armed-loss`
+- Nobody. The one-armed loss and harder arm tearing are done on the branch `one-armed-loss`; the cockpit display is next
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
@@ -119,25 +119,38 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 
 ## Do this first: a one-armed enemy kicks you over
 
-- [ ] **Owner:** if you lose to a mech that is an arm short, it kicks you over too, instead of getting its arm back and ripping your hatch. The only way you can tell you have lost is a loud thump, or something like it.
+- [x] **Owner:** if you lose to a mech that is an arm short, it kicks you over too, instead of getting its arm back and ripping your hatch. The only way you can tell you have lost is a loud thump, or something like it.
 - **Suggested:** your screen dies as it does now and stays dark. No hatch opening, no light, no view of the kick. You hear its steps, then one very loud, heavy thump, then the reboot prompt.
 - **Where:** `blackout()` gives the enemy its arm back with `regrow(foe)`: skip that when it is short an arm. `execute()` runs the enemy's rip, grab and crush; branch there. Your own kick is `JOBS.boot`.
 - **Done when:** losing to a one-armed or armless enemy ends in the dark with the thump and R still reboots, and losing to a whole enemy is the same as before.
+- **Built:** `blackout()` sets `ai.boot` when either of its arms is gone or dead. `execute()` then walks it up to you, and `thump()` ends it: no picture, no text, one heavy landing sound, and the reboot prompt 2.4 s later. Tested with `loseTo(arms)`. Nobody has listened to it by ear yet.
 
 ## Roadmap, in this order
 
-1. "Do this first" above
-2. Make tearing an arm off harder
+1. ~~"Do this first" above~~ done
+2. ~~Make tearing an arm off harder~~ done
 3. Rework the whole cockpit display (keep the mech figure, bottom right)
 4. Rework the pilot grab animation
 5. Mech classes
 
-### [ ] Make tearing an arm off harder
+### [x] Make tearing an arm off harder
 
 - **Owner:** ripping off someone's arm should be harder. How much was not said.
-- **Now**, clicking 4 times a second, 8 tries each: whole arm 0, damaged (40%) 8, broken 8; staggered: whole 7, damaged 8, broken 8. So anything damaged or staggered is close to free.
+- **Before**, clicking 4 times a second, 8 tries each: whole arm 0, damaged (40%) 8, broken 8; staggered: whole 7, damaged 8, broken 8. So anything damaged or staggered is close to free.
 - **Suggested:** a damaged arm should be a real fight at 4 to 5 clicks a second, a broken one likely but not certain, and a stagger should help without deciding it. Keep "the more damaged, the easier".
 - **Where:** `TUG` (`mine` is you pulling, `its` is the enemy pulling yours) and `pullOf()`. Measure with `armOdds(4,8)` and `armOdds(6,8)`. Check `snatchOdds(5)` too, so the enemy doesn't tear yours more easily than you tear its.
+- **Built:** only the `TUG` numbers changed. Wins out of 12, round 1, measured with a bot:
+
+  | Their arm | 4 a second | 5 a second | 6 a second | 7 a second |
+  |---|---|---|---|---|
+  | Whole | 0 | 1 | 8 | 12 |
+  | Damaged (40%) | 0 | 10 | 12 | 12 |
+  | Broken | 10 | 12 | 12 | 12 |
+  | Whole, staggered | 0 | 7 | 12 | 12 |
+  | Damaged, staggered | 6 | 12 | 12 | 12 |
+  | Broken, staggered | 12 | 12 | 12 | 12 |
+- **Your own arm:** a broken one can now be saved at 5 clicks a second (it took about 7), so the enemy has no easier time than you.
+- **Still open:** someone who clicks 7 times a second always wins. If that is too easy by hand, lower `TUG.click.pull` or raise `TUG.rate`.
 
 ### [ ] Rework the whole cockpit display
 

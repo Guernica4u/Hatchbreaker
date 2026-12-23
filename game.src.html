@@ -321,7 +321,7 @@ const HOLD={p:V3(-.8,2.5,1.1),pole:V3(1.3,-1.2,-.2),palm:V3(0,-.45,1),aim:V3(-.0
 /* ---------- grabbing an arm in the fight: a click battle. j.tug runs from 0 (the victim is free) to 1 (the arm comes off). Your clicks pull it your way, whichever side grabbed ---------- */
 // steady pull per second for the grabber, by how worn the arm is (whole, 40% left, broken; pullOf slides between them) and whether the victim is staggered: `mine` when you grab, `its` when it does.
 // click: what one click is worth. rate: how often the enemy clicks per second, a little more each round
-const TUG={mine:{ok:.04,hurt:.13,dead:.22,open:.09},its:{ok:.16,hurt:.385,dead:.55,open:0},click:{pull:.06,free:.085,foe:.1},rate:()=>4+.2*Math.min(4,round-1)};
+const TUG={mine:{ok:-.03,hurt:.04,dead:.095,open:.04},its:{ok:.16,hurt:.385,dead:.46,open:0},click:{pull:.06,free:.085,foe:.1},rate:()=>4+.2*Math.min(4,round-1)};
 // where on the forearm the hand closes (1 = the wrist), how deep the palm sits, how tight the fist
 const GRAB={at:.92,sink:.06,fist:.55,gap:4.3};
 const pullOf=(U,p)=>p>.4?U.hurt+(U.ok-U.hurt)*(p-.4)/.6:U.dead+(U.hurt-U.dead)*p/.4;
@@ -604,14 +604,16 @@ function actions(d){if(want.b>time&&canButt()){want.b=0;if(foe.fin&&foe.butts==3
 function dropAll(){follow=null;lamp.intensity=0;for(const o of torn)o.removeFromParent();torn.length=0;for(const a of[me,foe]){regrow(a);a.ripped=null;a.fade={};a.job=a.gripBy=null;a.held=null;a.open=a.empty=false;a.butts=0;a.fin=null;a.pilot.whip=a.pilot.spill=null;a.falling=null;a.stand();a.hatT=a.hatL=0;for(const s of['L','R']){a.hands[s].w=0;a.grip[s]=1}a.pilot.root.visible=false;a.pilot.loose=null;if(a.topless){for(const n in home){const t=a.J[n];a.J.torso.add(t);t.position.copy(home[n]);t.scale.set(1,1,1);t.quaternion.identity()}a.topless=false}}free.length=0;view.seat=false;R.toneMappingExposure=1.15}
 
 /* ---------- no signal: your screen is dead but you aren't. You hear them walk up, and they do to you what you do to them ---------- */
-function blackout(){state='blind';regrow(foe);inside(false);me.eyeOff=true;const P=mine;P.root.visible=true;P.mode='sit';P.loose=null;me.J.torso.add(P.root);P.root.position.set(0,1.27,-.03);P.root.quaternion.identity();view.seat=true;view.yaw=me.yaw;view.pitch=0;view.trauma=0;ai.end=ai.wait=0}
+// an arm short they can't rip a hatch: they kick you over instead, and all you get is the sound of it
+function blackout(){state='blind';ai.boot=foe.dead('L')||foe.dead('R');inside(false);me.eyeOff=true;const P=mine;P.root.visible=true;P.mode='sit';P.loose=null;me.J.torso.add(P.root);P.root.position.set(0,1.27,-.03);P.root.quaternion.identity();view.seat=true;view.yaw=me.yaw;view.pitch=0;view.trauma=0;ai.end=ai.wait=0}
 function execute(d){ai.end+=d;const to=V3().copy(me.pos).sub(foe.pos).setY(0),dist=to.length(),yaw=Math.atan2(to.x,to.z),c=foe.job;let f=0;
   ai.glow.emissiveIntensity+=(3-ai.glow.emissiveIntensity)*(1-Math.exp(-4*d));foe.block=false;foe.rate=.8;
   if(!foe.act){foe.yaw=wrap(foe.yaw+clampN(wrap(yaw-foe.yaw),-1.6*d,1.6*d));
-    if(c&&c.k!='crush')f=clampN((dist-gap(c))*6,-3,5);else if(!foe.held&&state=='blind'){f=dist>6?2.6:clampN((dist-4.2)*1.6,-2,2.6);if(!c&&ai.end>2.2&&dist<4.5&&Math.abs(wrap(yaw-foe.yaw))<.12){if(!me.open)begin(foe,'rip',me);else if(!me.empty&&(ai.wait=(ai.wait||0)+d)>.9){ai.wait=0;begin(foe,'grab',me);follow=()=>foe.w('eye')}}}
+    if(c&&c.k!='crush')f=clampN((dist-gap(c))*6,-3,5);else if(!foe.held&&state=='blind'){f=dist>6?2.6:clampN((dist-4.2)*1.6,-2,2.6);if(!c&&ai.end>2.2&&dist<4.5&&Math.abs(wrap(yaw-foe.yaw))<.12){if(ai.boot){if(!ai.wait){snd.step(1.5,0);snd.swing(1.8,0)}if((ai.wait+=d)>.65)thump()}else if(!me.open)begin(foe,'rip',me);else if(!me.empty&&(ai.wait=(ai.wait||0)+d)>.9){ai.wait=0;begin(foe,'grab',me);follow=()=>foe.w('eye')}}}
     if(foe.held&&!c&&(ai.wait=(ai.wait||0)+d)>1.9){ai.wait=0;begin(foe,'crush',me)}}
   const k=1-Math.exp(-4*d);foe.vel.x+=(to.x/Math.max(dist,.1)*f-foe.vel.x)*k;foe.vel.z+=(to.z/Math.max(dist,.1)*f-foe.vel.z)*k;
   if(state=='blind'){const o=me.open?0:1-smooth(.01,.14,me.hatT);if(!me.open||view.lit){hud.dark(o);if(me.open)view.lit=false;else view.lit=true}R.toneMappingExposure+=((me.hatT>.05&&!me.open?2.6:1.15)-R.toneMappingExposure)*(1-Math.exp(-3.5*d))}}
+function thump(){state='lost';follow=null;hud.dark(1,'',true);snd.touchdown(0);snd.hit(2.4,'body',0);later(2.4,()=>hud.prompt('R','Reboot'))}
 function blackEnd(){state='lost';follow=null;hud.dark(1,'PILOT LOST',true);snd.down();later(1.6,()=>hud.prompt('R','Reboot'))}
 
 /* ---------- flow ---------- */
