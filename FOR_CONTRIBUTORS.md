@@ -185,6 +185,8 @@ A new mech file adds 10 to 15 MB. Consider smaller textures (2048) for the secon
 
 ## The models
 
+**The owner makes the mech models.** Read this to know how they work, but leave the mech files alone.
+
 ```
 blender -b --factory-startup --python mech_blend.py -- pit       # quick pictures of the open cockpit
 blender -b --factory-startup --python mech_blend.py -- preview   # quick pictures of the whole mech

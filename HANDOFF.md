@@ -10,6 +10,8 @@ Write your name and step here and push it before you start. Clear it when you st
 
 - Nobody. The one-armed loss and harder arm tearing are on `main`; the cockpit display is next
 
+- **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
+
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
 These win over anything the finished steps below say.
@@ -131,7 +133,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 2. ~~Make tearing an arm off harder~~ done
 3. Rework the whole cockpit display (keep the mech figure, bottom right)
 4. Rework the pilot grab animation
-5. Mech classes
+5. Mech classes, all but the models
 
 ### [x] Make tearing an arm off harder
 
@@ -175,13 +177,18 @@ The owner wants the first new class next. Tick these as you go.
 - Every class has its own body, look, two abilities, one special (an ultimate), and its own finishers and fighting style.
 - The first new one is **a skinny, fast one**. Lean, long-legged Titans are the inspiration for the feel. The design must be our own.
 
-**Suggested order:**
-1. [ ] Move everything tied to the current body into one description per mech (list in `FOR_CONTRIBUTORS.md`). Nothing should look or play differently after it.
-2. [ ] Model the skinny one. Show the owner pictures before building moves for it. Body shape is what they reject most often.
-3. [ ] Its walk, guard and punches. Not the old ones sped up.
-4. [ ] Abilities and special for both mechs. Ask the owner first, see below.
-5. [ ] Its own finisher. Pick from the spare ones first.
-6. [ ] Choosing a mech before the fight.
+**What every class body will be like** (owner), so you can plan for it: about the same height as the mech we have, humanoid, two arms and two legs, and a main hull as tall as the current one, never short. Classes differ in build: the owner has reference pictures for the body types. The pilot sits in the hull behind a two-part hatch in all of them.
+
+**What a new model will bring:** a `.glb` with the same joint names as `mech.glb` (`torso`, `shoulderL`, `elbowL`, `wristL`, fingers, `hipL`, `kneeL`, `ankleL`, `hatch_top`, `hatch_low`, `eye`, ...), feet on the ground, facing the same way. Arm and leg lengths, widths and the hull shape will differ, so nothing may count on the current numbers.
+
+**Steps, none of which needs a new model:**
+
+1. [ ] **One description per mech.** Move everything tied to the current body into one object per mech (list in `FOR_CONTRIBUTORS.md`, "a second body"): sizes, reach, hit boxes, grab and hatch points, eye height, guard, punches, speed, armour, heat, fighting style (`WAYS`), finishers (`FINISH`). Read lengths from the model where you can. Done when nothing looks or plays differently and no body number is left outside it.
+2. [ ] **Room for several models.** `build_game.js` packs more than one mech file, `load()` builds you and the enemy from any two descriptions, and `portrait()` runs once per mech. Test with a second description that uses the current model, scaled a little and in another colour. Watch the file size: the page is about 10 MB to load.
+3. [ ] **Abilities, the machinery only.** Two ability slots and one ultimate per mech, with cooldown, heat cost, keys, a place on the display, and the enemy able to use them. Try it with one plain test ability. The real ones come from the owner, see below.
+4. [ ] **Choosing a mech before the fight.** A simple screen with the mech turning slowly, its name and its abilities. Placeholders such as `mech_2` until the owner names them.
+5. [ ] **Fighting styles per class.** The five in `WAYS` are ready to hand out, once the owner says which fits which.
+6. [ ] **Per new model, when the owner pushes it:** its description, walk, guard and punches of its own (not the old ones sped up), its finisher from the spare ones (`launch`, `thrash`, `hurl`, `stomp`), then check that hands and feet land where they should and nothing clips.
 
 ## Ask the owner before building these
 
