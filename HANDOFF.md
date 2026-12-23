@@ -128,8 +128,9 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 
 1. "Do this first" above
 2. Make tearing an arm off harder
-3. Rework the whole cockpit display
-4. Mech classes
+3. Rework the whole cockpit display (keep the mech figure, bottom right)
+4. Rework the pilot grab animation
+5. Mech classes
 
 ### [ ] Make tearing an arm off harder
 
@@ -140,10 +141,16 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 
 ### [ ] Rework the whole cockpit display
 
-- **Owner:** a complete rework of the HUD and UI. They don't like the current one. They also mentioned a filter that makes it look like you are looking through a mech's screen.
-- **Known tastes:** the mech figure must look like the real mech; two round heat gauges were rejected; messages are short machine readouts; the feel is Titanfall 1, industrial and military. The armour bar stays, its look can change.
+- **Owner:** a complete rework of the HUD and UI. **The mech figure in the bottom right is the only part they really like: keep it.** Everything else can go. They also mentioned a filter that makes it look like you are looking through a mech's screen.
+- **Known tastes:** two round heat gauges were rejected; messages are short machine readouts; the feel is Titanfall 1, industrial and military. The armour bar stays, its look can change.
 - **Suggested:** show the owner two or three pictures of different directions before building one. Cover everything: armour, heat, mech figure, enemy bar, compass, aim mark, messages, key prompts, title and pause screens, boot-up. Keep the filter light enough to see the fight.
 - **Where:** `game_hud.js`; title and pause screens are in `game.src.html`.
+
+### [ ] Rework the pilot grab animation
+
+- **Owner:** the animation where you grab the pilot gets reworked. What is wrong with it was not said, so **ask the owner first** what they want to see.
+- **Known from before:** live move, not a cutscene; nothing clips through the wreck; the left hand holds the wreck while the right goes in. The hatch rip before it and the crush and throw after it are liked, leave those alone.
+- **Where:** `JOBS.grab`, `HOLD`, `gap()`. Look at it with `grabSheet(true,'name')` and `grabLook`; `grabTry` measures how far the arms sink in.
 
 ## Then: mech classes
 
