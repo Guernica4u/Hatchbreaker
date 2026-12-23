@@ -17,11 +17,12 @@ Write your name and step here and push it before you start. Clear it when you st
 
 These win over anything the finished steps below say.
 
-- **No swinging the torn arm.** It rips off, gets hauled out to the side and thrown away (`discard()`). The `club` job and the `carry` and `club` enemy modes are gone. The tear itself now does the damage: .18 armour off them, .12 off you.
+- **No swinging the torn arm.** It rips off and is slung away in one motion: back past the hip, then the body whips round (`discard()`, timing in `SLING`). The `club` job and the `carry` and `club` enemy modes are gone. The tear itself now does the damage: .18 armour off them, .12 off you.
 - **The more an arm is damaged, the easier it tears**, now as a smooth slope (`pullOf()`) instead of three steps. Same odds as measured at 100%, 40% and 0.
 - **An arm short, no ripping.** With one arm gone or dead, F kicks the wreck onto its back and that ends the round (`JOBS.boot`). It must not open the hatch: the owner said so twice.
 - **One finisher per mech.** This mech crushes the pilot and throws them aside, always (`FINISH`). With no arms it headbutts. The owner likes the others and wants them **for the new classes**: `launch`, `thrash`, `hurl`, `stomp`. All still work and have test helpers.
 - **All enemies fight the same for now** (`STYLES=false`). Fighting styles belong to classes, so `WAYS` waits there until a class uses it.
+- **The arm rip is violent, with the hand high on the arm**, just below the elbow and not by the wrist (`GRAB.at`). Each click wrenches both machines, the shoulder comes loose as you win, then goes in three harder wrenches. Look at it with `slingSheet('name')`. The odds did not change.
 - **Tearing an arm off takes two working arms**, for you and for the enemy (`gripOk`, `canGrip`, `canTake`). With one arm, E only says "Grapple offline".
 - **An enemy with no arms can still be grappled:** E goes for its hatch, as a click battle (`JOBS.pry`). Win and it breaks the machine and runs on into the normal hatch rip; lose and it shoves you off and rams. The more worn its hull, the easier. Won out of 6 at 4 clicks a second: whole hull 0, 40% hull 0, broken hull 3; at 6 clicks a second: 5, 6, 6. Helpers: `prySheet('name')`, `pryOdds(5)`. The enemy can't do this to you.
 - **Screen messages are machine readouts**, never someone talking: "Arm grappled", not "It wants your arm". No advice in them.
