@@ -266,12 +266,12 @@ const spray=seed=>{const r=seeded(seed),c=canvas(SPW,SPH),x=c.getContext('2d',{w
     const f=N(X+o,Y*3),k=(Y*SPW+X)*4;dst.data[k]=26+f*32;dst.data[k+1]=5+f*7;dst.data[k+2]=4+f*3;dst.data[k+3]=min(1,m/200)*(.34+f*.62)*255}
   x.clearRect(0,0,SPW,SPH);x.putImageData(dst,0,0);const b=canvas(SPW,SPH);b.getContext('2d').drawImage(c,0,0);settle(b);return b};
 const sprays=()=>[11,23,37,58].map(spray);
-const drawDrops=dt=>{for(const d of drops){d.t+=dt;const a=1-P(d.t,3.4,6);if(a<=0)continue;
-    if(d.c){const k=.8+.2*out(min(1,d.t/.07)),z=d.z*k;g.save();g.translate(d.x,d.y);g.rotate(d.a);g.scale(z,z*d.f);g.globalAlpha=a*.94;g.drawImage(d.c,-70,-SPH/2);g.restore();continue}
+const drawDrops=dt=>{for(const d of drops){d.t+=dt;if(d.t<0)continue;const a=d.stay?1:1-P(d.t,3.4,6);if(a<=0)continue;
+    if(d.c){const k=.8+.2*out(min(1,d.t/.07)),z=d.z*k;g.save();g.translate(d.x,d.y);g.rotate(d.a);g.scale(z,z*d.f);g.globalAlpha=a*(d.stay?.94-.6*darkA:.94);g.drawImage(d.c,-70,-SPH/2);g.restore();continue}
     // a run: hair-thin, wandering, drying behind itself
     const e=d.l*(1-Math.exp(-max(0,d.t-d.d)/d.z));if(e<3)continue;const n=9,L=[],Q=[];for(let i=0;i<=n;i++){const f=i/n,q=f*e,x=d.x+(sin(q*.021/u+d.j)*3.2+sin(q*.067/u+d.j*3)*1.3)*u,w=d.w*(.42+.3*sin(f*7+d.j)+.55*f**5);L.push([x-w,d.y+q]);Q.push([x+w*.8,d.y+q])}
-    g.globalAlpha=a*.72;g.fillStyle='#2a0705';poly(g,[...L.flat(),(L[n][0]+Q[n][0])/2,d.y+e+d.w*1.6,...Q.reverse().flat()]);g.fill()}
-  drops=drops.filter(d=>d.t<6)};
+    g.globalAlpha=a*(d.stay?.92-.5*darkA:.72);g.fillStyle=d.stay?'#4a0805':'#2a0705';poly(g,[...L.flat(),(L[n][0]+Q[n][0])/2,d.y+e+d.w*1.6,...Q.reverse().flat()]);g.fill()}
+  drops=drops.filter(d=>d.stay||d.t<6)};
 
 // ---------- words
 const drawMsg=dt=>{if(!msg)return;msg.t+=dt;const{t,d}=msg,i=out(P(t,0,.16)),o=1-P(t,d-.25,d);if(t>=d){msg=null;return}
@@ -450,7 +450,7 @@ const drawOff=t=>{const a=P(t,0,.8),c=io(P(t,.95,1.28)),l=P(t,1.3,1.85);
   else{const h=lerp(H*.5,1.4*u,c),y=H/2;if(c<1){noise(0,y-h,W,h*2,.8,2.4);rect(0,y-h,W,h*2,HOT,.4+.55*c)}rect(0,0,W,y-h,'#030202');rect(0,y+h,W,y,'#030202');if(c>=1){rect(0,y-h,W,h*2,'#030202');const w=W*.5*(1-out(l));if(l<1){g.globalCompositeOperation='lighter';g.globalAlpha=.8*(1-l);g.drawImage(GLOW,W/2-w*1.2-20*u,y-40*u,w*2.4+40*u,80*u);g.globalCompositeOperation='source-over';rect(W/2-w,y-1.4*u,w*2,2.8*u,HOT,1-l*.6)}}}};
 
 // ---------- frame
-let darkA=0,darkL='',darkT=0,darkHold=false;
+let gore=0,goreT=0,darkA=0,darkL='',darkT=0,darkHold=false;
 const EV=LT?[[LB.open,'shutters'],[LB.armL,'armL'],[LB.armR,'armR'],[LB.on,'online']]:[[3.7,'shutters'],[4.6,'armL'],[5,'armR'],[5.6,'online']];
 // when the picture appears, when the display comes on, when it is over
 const FEED=LT?LB.open:3.72,ON=LT?LB.on:5.6,END=LT?LB.end:6.2;
@@ -458,13 +458,27 @@ const setFeed=o=>{if(cGlass._o!==o){cGlass._o=o;cGlass.style.opacity=o}};
 const fit=()=>{const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight,d=min(window.devicePixelRatio||1,1.5);if(w===W&&h===H&&d===D&&grainPat)return;W=w;H=h;D=d;u=clamp(min(W/1600,H/900),.66,1.7);cLive.width=W*D;cLive.height=H*D;grainPat=g.createPattern(grain,'repeat');scanPat=g.createPattern(scan,'repeat');drawGlass();paintCracks();bakeSoon();if(boot)bakeAll()};
 const endBoot=()=>{setBlur(0);const b=boot;boot=null;rev=1;b.done()};
 const frame=dt=>{fit();const t=boot?warp(now()-boot.t0):0;if(fx.tear>.12||off&&now()-off.t0<.95||boot&&boot.skip==null&&t>=ON&&t<ON+.12)beginTear();try{draw(dt)}finally{if(cuts)endTear()}};
+// thick blood over the glass: blobs that run into each other, lit like something wet. Built once, when it happens, at a third of the size
+let pool=null,poolT=0;const bakePool=()=>{const w=Math.max(200,W/3|0),h=Math.max(120,H/3|0),c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d',{willReadFrequently:true}),m=min(w,h);q.globalCompositeOperation='lighter';
+  const dab=(x,y,r,a=.9)=>{const e=q.createRadialGradient(x,y,0,x,y,r);e.addColorStop(0,`rgba(255,255,255,${a})`);e.addColorStop(.45,`rgba(255,255,255,${a*.5})`);e.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=e;q.fillRect(x-r,y-r,2*r,2*r)};
+  // big splashes round the edge and one or two across the middle, each with a fringe of thrown drops and a few tongues running down
+  for(let i=0;i<14;i++){const mid=i<3,a=rnd(2*PI),x=mid?w*rnd(.72,.28):w*(.5+cos(a)*rnd(.56,.36)),y=mid?h*rnd(.55,.2):h*(.45+sin(a)*rnd(.56,.36)),R_=m*(mid?rnd(.13,.08):rnd(.2,.1));for(let j=0;j<9;j++)dab(x+rnd(.8,-.8)*R_,y+rnd(.6,-.6)*R_,R_*rnd(1,.4));
+    const o=Math.atan2(y-h*.45,x-w*.5);for(let j=0;j<16;j++){const b=o+rnd(1.3,-1.3),l=R_*rnd(2.6,1),z=R_*rnd(.2,.05);for(let k=0;k<3;k++)dab(x+cos(b)*(l+k*z*1.1),y+sin(b)*(l+k*z*1.1),z*(1-k*.25))}
+    for(let j=0;j<3;j++){let X=x+rnd(.8,-.8)*R_,z=R_*rnd(.16,.08),L=h*rnd(.42,.08);for(let k=0;k<L;k+=z*.45){X+=rnd(.25,-.25);dab(X,y+k,z*(1-.35*k/L)*(k+z*.45>=L?1.5:1),.75)}}}
+  const D_=q.getImageData(0,0,w,h),d=D_.data,F=new Float32Array(w*h);for(let i=0;i<F.length;i++)F[i]=d[i*4+3]/255;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,f=F[i],on=clamp((f-.3)/.09),gx=F[y*w+min(w-1,x+1)]-F[y*w+max(0,x-1)],gy=F[min(h-1,y+1)*w+x]-F[max(0,y-1)*w+x],lit=clamp((gx*.6+gy)*2.6,-.6,1),wet=lit>.42?(lit-.42)*150:0,k=.66+.5*lit-.2*clamp((f-.5)*2)+.16*sin(x*.071+sin(y*.043)*2.1)*sin(y*.09+x*.02);d[i*4]=112*k+wet;d[i*4+1]=7*k+wet*.55;d[i*4+2]=5*k+wet*.5;d[i*4+3]=on*(f>.62?250:228)}
+  q.putImageData(D_,0,0);return c};
+// red closing in from the edges, beating like a pulse, then over everything
+const drawGore=()=>{const k=gore*(.88+.12*sin(T*9)),q=g.createRadialGradient(W/2,H/2,min(W,H)*(.42-.34*k),W/2,H/2,Math.hypot(W,H)*.56);q.addColorStop(0,`rgba(74,6,3,${(.45*k*k).toFixed(3)})`);q.addColorStop(.6,`rgba(58,4,2,${(.72*k).toFixed(3)})`);q.addColorStop(1,`rgba(22,1,1,${(.96*k).toFixed(3)})`);g.globalAlpha=1;g.fillStyle=q;g.fillRect(0,0,W,H);
+  // it slaps on in a tenth of a second and then sags
+  if(pool){const t=T-poolT,e=out(min(1,t/.1));g.imageSmoothingEnabled=true;g.globalAlpha=e*(1-.55*darkA);const z=1.12-.1*e;g.drawImage(pool,W/2-W*z/2,H*.45-H*z*.45,W*z,H*z*(1+.05*(1-Math.exp(-t*.8))));g.globalAlpha=1}};
 const draw=dt=>{T+=dt;g.setTransform(D,0,0,D,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
   cine+=((cineOn?1:0)-cine)*min(1,dt*7);if(abs(cine-(cineOn?1:0))<.004)cine=cineOn?1:0;
   if(boot){let t=warp(now()-boot.t0);if(boot.skip!=null){const q=now()-boot.skip;t=max(boot.at,ON)+q/.22*(END-max(boot.at,ON))}
     for(;boot.e<EV.length&&t>=EV[boot.e][0];boot.e++)if(boot.skip==null||EV[boot.e][1]==='online')try{boot.on&&boot.on(EV[boot.e][1])}catch(e){console.error(e)}
     if(!boot)return;setFeed(t>FEED?1:0);if(t>=END){endBoot()}else{(LT?drawLight:drawBoot)(t);if(t>ON){rev=P(t,ON,END-.05);overlay(dt,rev);if(boot.skip==null&&t<ON+.12)tear(.5*SH*(1-P(t,ON,ON+.12)),3);effects(dt)}return}}
   if(off){const q=now()-off.t0,t=q<2.1?q*.945/2.1:.95+(q-2.1)*.75;if(t<.95)overlay(dt,1);drawOff(t);if(q>3.5){const cb=off.cb;off=null;visible=false;darkA=1;darkT=T;darkL='SIGNAL LOST';cCrack.style.opacity=0;setFeed(0);cb&&cb()}return}
-  setFeed(visible?1:0);overlay(dt,1);if(darkA>.002){rect(0,0,W,H,'#030202',darkA);if(darkL)text(darkL,W/2,H*.47,min(44*u,W*.08),INK,.6*P(T,darkT+.2,darkT+1)*(1-(darkHold?0:P(T,darkT+2,darkT+3.2))),'center',600,.14,0)}if(drops.length)drawDrops(dt);for(const m of marks){drawMark(m);m.t+=dt}marks=marks.filter(m=>m.t<.25);effects(dt)};
+  setFeed(visible?1:0);overlay(dt,1);if(darkA>.002){rect(0,0,W,H,'#030202',darkA);if(darkL)text(darkL,W/2,H*.47,min(44*u,W*.08),INK,.6*P(T,darkT+.2,darkT+1)*(1-(darkHold?0:P(T,darkT+2,darkT+3.2))),'center',600,.14,0)}gore+=(goreT-gore)*min(1,dt*(goreT>gore?9:3));if(gore>.01)drawGore();if(drops.length)drawDrops(dt);if(pool&&pmt)drawPrompt(0);for(const m of marks){drawMark(m);m.t+=dt}marks=marks.filter(m=>m.t<.25);effects(dt)};
 // keeps boot and shutdown running when the game is not calling update()
 const loop=()=>{raf=0;if(!boot&&!off)return;const n=now();if(n-lastUp>.12)frame(clamp(n-lastFrame,.001,.05)),lastFrame=n;raf=requestAnimationFrame(loop)};
 const kick=()=>{lastFrame=now();if(!opts.now&&!raf)raf=requestAnimationFrame(loop)};
@@ -480,6 +494,9 @@ const api={
     for(let i=0;i<m;i++){const a=a0+i/m*2*PI+rnd(.4,-.4),q=rnd(.3,.17),x=W*(.5+cos(a)*q),y=H*(.46+sin(a)*q*1.1),z=rnd(1.25,.75)*u*(.75+k*.25),t=Math.atan2(sin(a)*H,cos(a)*W)+rnd(.5,-.5);drops.push({c:blades.sprays[(i+rnd(4)|0)%4],x,y,a:t,z,f:rnd()<.5?-1:1,t:0});
       for(let j=rnd(3,1)|0;j--;){const f=rnd(70,-20)*z;drops.push({x:x+cos(t)*f,y:y+sin(t)*f+4*u,w:rnd(2.6,1.1)*u,l:rnd(.26,.06)*H,d:rnd(.9,.2),z:rnd(3,1.5),j:rnd(6),t:0})}}
     if(drops.length>40)drops.splice(0,drops.length-40)},
+  // your own blood. k = how far it has closed in; burst throws it over the whole glass, middle too, and it stays until reset()
+  gore(k=1,burst){goreT=clamp(k);if(!burst)return;gore=1;bakeAll();pool=bakePool();poolT=T;for(let i=0;i<9;i++){const x=W*(i<3?rnd(.65,.35):rnd(1.02,-.02)),y=H*(i<3?rnd(.6,.3):rnd(.9,-.05)),z=rnd(2.7,1.3)*u;drops.push({c:blades.sprays[i%4],x,y,a:rnd(2*PI),z,f:i%2?1:-1,t:-rnd(.22)*(i>5),stay:1});
+      for(let j=0;j<7;j++)drops.push({x:x+rnd(90,-90)*z,y:y+rnd(40,-30)*z,w:rnd(6.5,2)*u,l:rnd(.7,.15)*H,d:rnd(1.3,.15),z:rnd(3.2,1.4),j:rnd(6),t:0,stay:1})}},
   message(t,sec=1.8,sub=''){msg=t?{a:String(t).toUpperCase(),b:sub||'',d:max(.4,sec),t:0}:null},
   prompt(k,t=''){if(k==null){if(pmt)pmt.end=1;return}if(pmt&&!pmt.end&&pmt.k===String(k)&&pmt.a===t)return;pmt={k:String(k),a:t,t:0,e:pmt?pmt.e:0}},
   glitch(k=.5){fx.tear=max(fx.tear,k);fx.noise=max(fx.noise,k)},
@@ -489,7 +506,7 @@ const api={
   show(b){visible=!!b;cCrack.style.opacity=b?1:0},
   // how dark the picture is (0 to 1), with an optional line of text; used while there is no signal
   dark(a,label,hold){darkA=a;if(label!==undefined){darkL=label;darkT=T;darkHold=!!hold}},
-  reset(){off=null;darkA=0;darkL='';cine=0;cineOn=warnOn=false;zero();S={...DEF};visible=true;rev=1;cCrack.style.opacity=1;api.repair()},
+  reset(){off=null;gore=goreT=0;pool=null;drops=[];darkA=0;darkL='';cine=0;cineOn=warnOn=false;zero();S={...DEF};visible=true;rev=1;cCrack.style.opacity=1;api.repair()},
   // optional: hand over the game's WebGL canvas (update() must run right after render()) so tearing shifts the real picture too
   setSource(c){source=c},
   // {w, h, parts:{torso, head, armL, armR, legL, legR}}: one grey picture of each part, same size and place

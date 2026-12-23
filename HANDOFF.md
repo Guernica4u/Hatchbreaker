@@ -13,9 +13,9 @@ Write your name and step here and push it before you start. Clear it when you st
   - Wings removed, red changed to burnt orange, side of the jaw slate grey. The face opens as one door (`hatch_top`) and the front of the jaw folds down (`hatch_low`), with the first mech's cockpit behind. The leg has one joint more than the first mech's: hip, knee, `hock`, ankle
   - **In the real game:** `game.html` now holds both mechs. You pick in the hangar (below). `LIT` = you are the light mech, `FLIT` = the enemy is. **Pushing this puts the light mech on the public page.** The page is 34 MB now, it was 19
   - His poses, nine punches, jet slam and the way he fights as an enemy (`WAY`) are plain data in `game_light.js`, used by the game and the test room. `LIGHT_BODY` in `game_mech.js` holds what differs in the body (hit boxes, fists, doors, beaten poses, seat, where hands go)
-  - **Owner's rules for light mechs:** no block, Shift sprints. Many quick, small hits with little shake and little damage (`PW`, `tiny`), hold the button to keep punching, thinner armour (1.3 times the damage). Never reach in for the pilot by hand: the owner hates that animation on him
+  - **Owner's rules for light mechs:** no block, Shift sprints. Many quick, small hits with little shake and little damage (`PW`, `tiny`), hold the button to keep punching, thinner armour (1.3 times the damage). ~~Never reach in for the pilot by hand~~ (changed on 2026-12-23, see "Light mech finishers" below)
   - **Jet slam (Q)**, `JET`: in place from a stand, forward at a walk, far at a sprint, dazes. As an enemy he uses it on you too (`foeSlam`)
-  - **Gutline (R)**, `GUT` and `JOBS.gut`. Far away: thrown, and it drags the enemy in. Inside 9.5 m he walks up and stabs instead, inside 4.9 m he stabs without a step. At 16% armour or less, or with F on a beaten enemy, it goes through the hatch: three heaves (click to haul faster) while the machine claws at it, then the pilot is torn out. Thrown: over your head on a slack line, caught, whipped down in front. By hand: held up on the barb, then beaten into the sand. The line is a simulated rope (`line.lay`), the pilot is dead weight on its end. The owner disliked the first version: stiff body, no tension, line like a rod. As an enemy he does not use it yet
+  - **Gutline (R)**, `GUT` and `JOBS.gut`. Far away: thrown, and it drags the enemy in. Inside 9.5 m he walks up and stabs instead (`stab`, rebuilt, see below). At 16% armour or less, or with F on a beaten enemy, it goes through the hatch: three heaves (click to haul faster) while the machine claws at it, then the pilot is torn out. Thrown: over your head on a slack line, caught, whipped down in front. The line is a simulated rope (`line.lay`), the pilot is dead weight on its end. The owner disliked the first version: stiff body, no tension, line like a rod. As an enemy he does not use it yet
   - The owner found the light mech too fast, so punches, slam, Gutline and sprint were slowed on 2026-12-23
   - **Heavy punch, every mech:** click = normal punch on release, hold .55 s and let go = heavy (`HOLD_`, `press`, `release`, `charging`; moves `hvL`, `hvR`, `l_hvL`, `l_hvR`). It goes through a block and stuns for `BREAK` = .6 s; your own guard stays down about a second. A timed block still beats it. Enemies wind one up in plain sight now and then, mostly at someone who blocks (`ai.heavy`)
   - **Stuns are shorter** (owner: overpowered): timed block and torn arm .95 s (was 1.5), jet slam 1.25 (was 2.3), Gutline .7 (was 1.15), escaping a grapple .8 (was 1.3)
@@ -33,6 +33,20 @@ Write your name and step here and push it before you start. Clear it when you st
 - Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
+
+## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
+
+These win over older lines. On the branch `grab-test`, label "TEST BUILD 4"; not heard or played by a person yet.
+
+- **The light mech rips the hatch and grabs the pilot by hand too** (F, then E). His finisher is not the crush: he throws the pilot into the sky and **punches them into oblivion** (`FINISH.light`, `JOBS.launch` with the heavy left punch, meeting point `LAUNCH.light`). Winning the hatch battle runs on into the same rip. R on a beaten enemy is still the Gutline.
+- **The close Gutline is its own job now**, `stab()`, times in `STAB`. The owner found the normal stab too fast to see and the finisher "finicky". Causes: the wind-up was off screen, the arm covered the view, the hands were below the picture during the heaves, and the fist teleported 2.2 m twice.
+  - The weapon is locked into the fist (`wield`) and the fist follows one unbroken path (`glide`). Never place weapon and hand apart again. `gutJerk()` lists the biggest jumps between two frames: about .65 m, in the slam, is right
+  - Normal stab: out of the forearm, aimed, drawn back, in at the belly, twist, torn out. 2.5 s, was 1.3. Same damage. Look: `stabSheet('name',[.2,.4,...])`
+  - Finisher: two heaves with a palm on the hull, he comes out on the point and is held up in front of you, then beaten into the ground. Look: `gutSheet(true,'name',true,[...])`
+  - During the finish the view follows height only. Following the pilot himself spins you round, because he turns with you
+- **New weapon model** (`barb`, built in code next to `GUT`): push grip, plated body, forged head, two flukes that spring open (`flukes`). Look: `barbShot('name')`. The thrown Gutline moves as before and uses the same model.
+- **Your own death:** no more "Pilot lost". The fist closes slowly while you scream and red creeps in, then thick blood hits the whole glass, runs down, and the light goes out behind it (`DEATH`, `blackEnd()`, `hud.gore()`, `bakePool`). Being kicked over by a one-armed enemy is still only the thump. Look: `goreSheet('name')`.
+- Bot, 2 rounds each: all four pairings won, no errors.
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 

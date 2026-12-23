@@ -70,7 +70,8 @@ What we learned building the light mech on 2026-12-22 and 23. Part 1 is the mode
 - **Display:** its own colours and shapes, same places, so you find things. The owner wants it "slightly different", not a new layout
 - **Punches:** eight or nine of its own, with its own weight. Never another mech's sped up
 - **Walk and sprint**, because the legs differ
-- **Finisher.** Reaching in for the pilot with the light mech's hands was "the worst animation by far"
+- **Finisher.** Its own ending, even when the hatch rip and the grab are shared: the first crushes, the light one throws the pilot up and punches
+- **A hand weapon** is locked to the fist and the fist follows one smooth path. Its point stays in view from wind-up to end. The first version did neither and felt finicky and too fast to see
 - Two abilities, guard pose, beaten poses, hit boxes, where hands take hold
 
 ## Feel
