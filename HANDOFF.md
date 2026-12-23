@@ -27,6 +27,7 @@ Write your name and step here and push it before you start. Clear it when you st
   - **Merged on 2026-12-23:** the branch `grab-test` (smash-and-grab pilot grab, enemy that leaps for your arm, arm rip costs heat, hatch fixes, reactor start-up, new scream). Its files were combined into this folder by hand
   - Still open: the core (ultimate), Gutline as an enemy, balance by hand
 - `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
+  - **Palewoods:** job 1, the test that checks the whole game (`tools/test.js`), on the branch `game-test`
 - Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
