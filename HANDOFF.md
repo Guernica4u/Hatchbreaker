@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. Step 5 is finished by Palewoods on the branch `enemy-personality`, not merged yet; start step 6 from there
+- Nobody. Steps 1 to 5 are on `main`; step 6 is next
 
 ## Current task: better fighting
 
