@@ -2,13 +2,13 @@
 
 Last updated: 2026-12-22
 
-**Told to "continue the last task"?** Pull, then do the first unticked step under "Current task". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
+**Told to "continue the last task"?** Pull, then do the first unticked step, starting with "Do this first" if it is there, then "Current task". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
 
 ## Who is on what
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. "Better fighting" is on `main` with the owner's changes; "Mech classes" step 1 is next
+- Nobody. "Better fighting" is on `main` with the owner's changes; "Do this first" is next, then "Mech classes" step 1
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
@@ -117,6 +117,13 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 
 - New keys are on the title screen and in `README.md`. Balance by hand is still open, see "Known rough edges".
 
+## Do this first: a one-armed enemy kicks you over
+
+- [ ] **Owner:** if you lose to a mech that is an arm short, it kicks you over too, instead of getting its arm back and ripping your hatch. The only way you can tell you have lost is a loud thump, or something like it.
+- **Suggested:** your screen dies as it does now and stays dark. No hatch opening, no light, no view of the kick. You hear its steps, then one very loud, heavy thump, then the reboot prompt.
+- **Where:** `blackout()` gives the enemy its arm back with `regrow(foe)`: skip that when it is short an arm. `execute()` runs the enemy's rip, grab and crush; branch there. Your own kick is `JOBS.boot`.
+- **Done when:** losing to a one-armed or armless enemy ends in the dark with the thump and R still reboots, and losing to a whole enemy is the same as before.
+
 ## Current task: mech classes
 
 The owner wants the first new class next. Tick these as you go.
@@ -182,4 +189,3 @@ They have not decided. Offer two or three ideas, don't guess.
 - On a kneeling wreck, an arm can brush the hull by about 13 cm during the pilot grab
 - Sounds added with heat and limb damage have not been checked by ear
 - The enemy has no heat, only you do
-- If you lose to an enemy that is an arm short, it gets the arm back to rip your hatch. It should kick you down instead, like you do
