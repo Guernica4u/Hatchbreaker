@@ -75,11 +75,23 @@ const makeSound=(ctxFactory)=>{
     return buf(norm(fadeEnd(dirty(o),.01))); };
   const mix=(a,b,x)=>a.map((f,i)=>f+(b[i]-f)*x);
   const gaspBuf=()=>speak(.42,u=>250+90*u,u=>VOW.h.map(f=>f*(1+.12*u)),u=>Math.min(1,u*5)*Math.min(1,(1-u)*4)*(.4+.6*u),()=>.96,0);
-  const screamBuf=sec=>{ const top=R(345,400), w=R(5.2,6.6), brk=R(.45,.7);                                  // leaps up, cracks once, sags as the breath runs out
-    return speak(sec,u=>(u<.18?190+(top-190)*Math.sin(u/.18*Math.PI/2):top*(1-.32*((u-.18)/.82)**1.7))*(1+.02*Math.sin(TAU*w*u*sec)*u)*(u>brk&&u<brk+.05?1.13:1), u=>u<.12?mix(VOW.u,VOW.a,u/.12):mix(VOW.a,VOW.e,((u-.12)/.88)**2*.6),
-      u=>Math.min(1,u*sec/.05)*Math.min(1,(1-u)*sec/.16)*(1-.25*u), u=>.15+.3*Math.max(0,u-.6), .55); };
+  // a man screaming into his helmet mic. What makes a scream sound like one is roughness: the voice shudders 40 to 90 times a second, the folds slip into half speed, and air tears
+  // through it. No vibrato, that turns it into singing. Pitch jumps up fast, wanders, breaks, and falls apart as the air runs out
+  const screamBuf=sec=>{ const n=sec*sr|0, o=new Float32Array(n), top=R(430,520), brk=R(.42,.62), bl=R(.07,.13), cut=R(.8,.9), F=[R(880,1000),R(1420,1600),R(2650,2900),3700,4700], bw=[190,210,300,420,520], co=[], z=new Float64Array(10), SH=1.12;
+    let ph=0, am=0, amF=R(48,66), wan=0, to=0, sub=0, jit=0, x1=0, amp=1, odd=0, hop=1;
+    for(let i=0;i<n;i++){ const u=i/n, s=i/sr;
+      if(i%64===0){ if(R(0,1)<.016) to=R(-.09,.09); wan+=(to-wan)*.03; jit=jit*.85+R(-1,1)*.016; amF+=R(-2,2); amF=clamp(amF,42,88); const inB=u>brk&&u<brk+bl; sub+=((inB||u>cut?.75:.22+.2*Math.sin(s*9+top))-sub)*.05;
+        const open=clamp(s/.09,0,1), k=.62+.38*open-.12*clamp((u-.75)/.25,0,1); for(let m=0;m<5;m++){ const f=F[m]*(m<2?k:1)*SH, C=-Math.exp(-TAU*bw[m]/sr), Bc=2*Math.exp(-Math.PI*bw[m]/sr)*Math.cos(TAU*f/sr); co[3*m]=1-Bc-C; co[3*m+1]=Bc; co[3*m+2]=C; } }
+      hop+=((u>brk&&u<brk+bl?1.24:u>cut?.86:1)-hop)*(u>brk+bl?.0006:.003);                                      // the voice cracks upward and slides back, it doesn't switch
+      const rise=1-Math.exp(-s/.045), f0=top*(.5+.5*rise)*(1-.42*clamp((u-.6)/.4,0,1)**1.5)*hop*(1+wan+jit);
+      ph+=f0/sr; if(ph>=1){ ph-=1; odd^=1; amp=(1-(odd?sub*R(.5,1):0))*R(.82,1); }
+      am+=amF/sr; const rough=1-(.38+.3*sub)*(.5+.5*Math.sin(TAU*am))**1.5, p=ph/.55, air=.16+.3*sub+.4*clamp((u-.82)/.18,0,1);
+      let x=(p<1?LF[p*1024|0]*amp*(1-air*.7):0)+R(-1,1)*air*(p<1?.34:.14); x=Math.tanh(x*3.2)*.5; const x0=x; x-=.86*x1; x1=x0;                       // pushed hard: bright, clipped
+      for(let m=0;m<5;m++){ const y=co[3*m]*x+co[3*m+1]*z[2*m]+co[3*m+2]*z[2*m+1]; z[2*m+1]=z[2*m]; z[2*m]=y; x=y; }
+      o[i]=x*rough*Math.min(1,s/.025)*Math.min(1,(sec-s)/.12)*(1-.35*u); }
+    return buf(norm(fadeEnd(dirty(o),.02))); };
   const bake=()=>{ const w=arr(2), br=arr(4.2); for(let i=0;i<w.length;i++) w[i]=R(-1,1); let l=0; for(let i=0;i<br.length;i++) br[i]=l=l*.995+R(-1,1)*.1;
-    return { white:buf(w), brown:buf(norm(loopify(br))), plate:many(6,plate), debris:many(4,debris), crunch:many(5,crunch), glass:many(2,glass), wet:many(3,wet), crackle:many(1,crackle)[0], gasp:[0,1].map(gaspBuf), scream:[0,1].map(()=>screamBuf(1.1)),
+    return { white:buf(w), brown:buf(norm(loopify(br))), plate:many(6,plate), debris:many(4,debris), crunch:many(5,crunch), glass:many(2,glass), wet:many(3,wet), crackle:many(1,crackle)[0], gasp:[0,1].map(gaspBuf), scream:[0,1,2].map(()=>screamBuf(1.1)),
       tear:slip(3,150,.9,420,5200,15,45,.02), groan:slip(4,27,.8,75,950,12,9,.004) }; };
 
   // ---------- playing: voices, envelopes ----------
@@ -145,8 +157,11 @@ const makeSound=(ctxFactory)=>{
       clunk(v,T+.35,1.1,.8); clunk(v,T+.41,.35,1.5);                                                     // main relay
       tone(v,T+.5,'sawtooth',50,{g:.16,a:1.8,h:5.2,d:1.8,lp:[180,420,3]}); tone(v,T+.5,'square',100.4,{g:.035,a:1.7,h:5,d:1.6,bp:900,q:.8});
       for(let t=.55;t<2.6;t+=R(.035,.14)){ click(v,T+t,R(.12,.3),R(1300,3600)); if(Math.random()<.18) clunk(v,T+t,.13,R(1.8,2.4)); }   // drives and small relays, no beeps
-      for(const m of [1,1.012,2.02]) tone(v,T+2.6,'sawtooth',[34*m,205*m,3.05,190*m,.5],{g:.15/m,a:2.7,h:.7,d:3.2,lp:[150,1500,3.05,500,2.8]});   // reactor spin-up
-      tone(v,T+2.6,'triangle',[160,1180,3.05,1090,.6],{g:.05,a:2.8,h:.5,d:2.6}); noise(v,T+2.6,{g:.24,a:2.9,h:.4,d:2.6,bp:[250,1900,3.05,900,2],q:.8}); rumble(v,T+2.6,{g:.5,a:2.9,h:.5,d:2.2,lp:110});
+      for(const m of [1,1.012,2.02]) tone(v,T+2.6,'sawtooth',[34*m,230*m,2.72,95*m,.35],{g:.17/m,a:2.6,h:.12,d:3.2,lp:[150,1900,2.72,420,.5]});   // reactor spin-up
+      tone(v,T+2.6,'triangle',[160,1400,2.72,700,.4],{g:.06,a:2.68,h:.04,d:1}); noise(v,T+2.6,{g:.26,a:2.68,h:.04,d:1.6,bp:[250,2300,2.72,700,.6],q:.8}); rumble(v,T+2.6,{g:.5,a:2.9,h:.5,d:2.2,lp:110});
+      // 100 percent: it catches. The climb stops dead on a bang, one deep hit you feel, a falling howl as the load comes on, and the shutters go straight after
+      const c=T+5.32; duck(c,1); crack(v,c,1.1,900); sub(v,c,1.5,88,1.1); clunk(v,c,1.3,.55); play(v,c,any('plate'),{g:.8,rate:.48,lp:1800,d:1.8}); rumble(v,c,{g:1.8,a:.01,h:.2,d:1.4,lp:[420,60,1.1]}); noise(v,c,{g:.5,a:.004,h:.03,d:.7,bp:[3200,260,.55],q:.6});
+      for(const m of [1,1.5,2.01]) tone(v,c,'sawtooth',[220*m,58*m,.5],{g:.2/m,a:.008,h:.1,d:.7,lp:[2600,220,.6],hot:1});
       const s=T+5.7; duck(s,.8); crack(v,s,.7,1300); sub(v,s,1.05,74,.45); play(v,s,any('plate'),{g:.9,rate:.7,lp:2600,d:1.2});                // shutters unlock
       play(v,s+.09,B.groan,{g:.5,off:1,rate:[1.4,2,.7],a:.06,h:.55,d:.2,lp:2200}); play(v,s+.09,B.tear,{g:.17,off:.5,rate:[.42,.6,.7],a:.08,h:.52,d:.18,lp:2400}); rumble(v,s+.05,{g:.7,a:.05,h:.6,d:.25,lp:170});
       for(let t=.12;t<.76;t+=.058) click(v,s+t,R(.2,.34),R(700,1200)); clunk(v,s+.8,.75,.8);

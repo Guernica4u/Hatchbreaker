@@ -330,7 +330,7 @@ const selfTest=(t,yC)=>{const o=t<2.09?1:0,narrow=W/H<1.25,cols=narrow?3:6,m=max
 const BA=[0,2.09,3.7,4.6,5,5.6,6.2],BB=[0,2.6,5.7,6.8,8.5,10.3,10.95],warp=x=>{let i=0;while(i<5&&x>BB[i+1])i++;return BA[i]+(x-BB[i])*(BA[i+1]-BA[i])/(BB[i+1]-BB[i])};
 const power=t=>{const q=P(t,2.15,3.5);return q*q*(3-2*q)};
 const polyAt=(p,f)=>{const n=p.length-1,q=f*n,i=min(n-1,q|0),r=q-i;return[lerp(p[i][0],p[i+1][0],r),lerp(p[i][1],p[i+1][1],r)]};
-const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>3.44&&t<3.56?8:0))*u*SH,inn=out(P(t,2.08,2.26)),lock=io(P(t,3.52,3.68));
+const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>=3.5&&t<3.68?22*(1-(t-3.5)/.18):0))*u*SH,inn=out(P(t,2.08,2.26)),lock=io(P(t,3.52,3.68));
   g.save();g.translate(W/2+rnd(j,-j),yC+rnd(j,-j));g.scale(1,max(.01,inn));const a=min(H*.33,W*.3)*(1+lock*.5),b=a*1.32,al=clamp(inn)*(1-lock);
   // light the machine makes
   g.globalCompositeOperation='lighter';const fk=drop?rnd(.5):1-rnd(.12)*(1-p*.6);const dm=1-.62*lock;g.globalAlpha=clamp(p*p*.7*fk*dm);let q=b*(1.6+p*1.6);g.drawImage(GLOW,-q,-q*.62,q*2,q*1.24);g.globalAlpha=clamp((p-.3)*1.1*fk);q=W*(.3+.5*p*p);g.drawImage(GLOW,-q,-a*.1*(.4+p),q*2,a*.2*(.4+p));g.globalCompositeOperation='source-over';
@@ -346,7 +346,10 @@ const gauge=(t,yC)=>{const p=power(t),drop=false,j=(p*p*5+(drop?9:0)+(t>3.44&&t<
   const lit=drop?rnd(.35):p;fillP(box(bw,bh,c),'#5b2410',clamp(lit*3)*.9);fillP(box(bw*.985,bh*.86,c*.8),AMB,clamp(lit*1.7-.25));fillP(box(bw*.96,bh*.62,c*.6),HOT,clamp(lit*2-.8));if(p<.5)rect(-bw*.9*clamp(P(t,2.08,2.2)*1),-1.4*u,bw*1.8*P(t,2.08,2.2),2.8*u,AMB,.8*(1-p*2));
   if(p>.25&&seam<.5){for(let i=0;i<7;i++)rect(-bw,-bh+(i+.5)*bh*2/7,bw*2,1.2*u,'#401a0b',.35*(1-seam*2))}
   g.translate(0,-yb);
-  if(al>.02){const n=Math.round(p*100),z=a*.4;text(String(n),-a*.02,a*.42,z,drop?RED:p>=1?HOT:INK,al,'right',700,-.01,0);text('REACTOR',a*.08,a*.42-z*.42,z*.27,INK,.75*al,'left',600,.05,0);text(drop?'STALL':t>=3.5?'HOLDING':'SPOOLING',a*.08,a*.42,z*.33,drop?RED:AMB,al*(drop&&rnd()<.3?.3:1),'left',700,.03,0)}
+  if(al>.02){const n=p>=1?100:Math.min(99,Math.floor(p*100)),z=a*.4;text(String(n),-a*.02,a*.42,z,drop?RED:p>=1?HOT:INK,al,'right',700,-.01,0);text('REACTOR',a*.08,a*.42-z*.42,z*.27,INK,.75*al,'left',600,.05,0);text(drop?'STALL':t>=3.5?'ONLINE':'SPOOLING',a*.08,a*.42,z*.33,drop?RED:AMB,al*(drop&&rnd()<.3?.3:1),'left',700,.03,0)}
+  // it hits 100 and catches: rings of the gauge's own shape burst outward, and the light goes white
+  const hit=t-3.5;if(hit>=0&&hit<.3){const A=min(H*.33,W*.3);g.globalCompositeOperation='lighter';g.lineJoin='miter';for(let i=0;i<3;i++){const q=clamp((hit-i*.018)/.2);if(q<=0||q>=1)continue;const k=1+out(q)*(1.9-i*.35),o=[[0,A*k],[A*.98*k,A*k],[A*1.32*k,A*.66*k],[A*1.32*k,-A*.66*k],[A*.98*k,-A*k],[0,-A*k]];g.globalAlpha=(1-q)**1.4*(1-i*.25);g.strokeStyle=i?AMB:HOT;g.lineWidth=(16-i*4)*u*(1-q)+2*u;poly(g,[...o.flat(),...[...o].reverse().map(([x,y])=>[-x,y]).flat()]);g.stroke()}
+    const f=(1-clamp(hit/.24))**2;g.globalAlpha=.6*f*FL;const z=W*1.1;g.drawImage(GLOW,-z,-z*.62,z*2,z*1.24);g.globalAlpha=.42*f*FL;g.fillStyle='#ffe9c8';g.fillRect(-W,-H,W*2,H*2);g.globalCompositeOperation='source-over'}
   g.restore()};
 // arm schematic: groups light in turn. Polygons are solid parts, the lone pairs in `l` are detail lines
 const LIMB=[{p:[[-32,-82,8,-88,24,-78,26,-54,12,-44,-28,-44,-36,-58]],l:[-26,-74,4,-78,4,-78,14,-70,14,-70,14,-56,-26,-62,14,-62]},
