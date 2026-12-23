@@ -2,13 +2,13 @@
 
 Last updated: 2026-12-22
 
-**Told to "continue the last task"?** Pull, then do the first unticked step, starting with "Do this first" if it is there, then "Current task". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
+**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
 
 ## Who is on what
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. "Better fighting" is on `main` with the owner's changes; "Do this first" is next, then "Mech classes" step 1
+- Nobody. "Better fighting" is on `main` with the owner's changes; "Do this first" is next, then down the "Roadmap"
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
@@ -124,7 +124,28 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Where:** `blackout()` gives the enemy its arm back with `regrow(foe)`: skip that when it is short an arm. `execute()` runs the enemy's rip, grab and crush; branch there. Your own kick is `JOBS.boot`.
 - **Done when:** losing to a one-armed or armless enemy ends in the dark with the thump and R still reboots, and losing to a whole enemy is the same as before.
 
-## Current task: mech classes
+## Roadmap, in this order
+
+1. "Do this first" above
+2. Make tearing an arm off harder
+3. Rework the whole cockpit display
+4. Mech classes
+
+### [ ] Make tearing an arm off harder
+
+- **Owner:** ripping off someone's arm should be harder. How much was not said.
+- **Now**, clicking 4 times a second, 8 tries each: whole arm 0, damaged (40%) 8, broken 8; staggered: whole 7, damaged 8, broken 8. So anything damaged or staggered is close to free.
+- **Suggested:** a damaged arm should be a real fight at 4 to 5 clicks a second, a broken one likely but not certain, and a stagger should help without deciding it. Keep "the more damaged, the easier".
+- **Where:** `TUG` (`mine` is you pulling, `its` is the enemy pulling yours) and `pullOf()`. Measure with `armOdds(4,8)` and `armOdds(6,8)`. Check `snatchOdds(5)` too, so the enemy doesn't tear yours more easily than you tear its.
+
+### [ ] Rework the whole cockpit display
+
+- **Owner:** a complete rework of the HUD and UI. They don't like the current one. They also mentioned a filter that makes it look like you are looking through a mech's screen.
+- **Known tastes:** the mech figure must look like the real mech; two round heat gauges were rejected; messages are short machine readouts; the feel is Titanfall 1, industrial and military. The armour bar stays, its look can change.
+- **Suggested:** show the owner two or three pictures of different directions before building one. Cover everything: armour, heat, mech figure, enemy bar, compass, aim mark, messages, key prompts, title and pause screens, boot-up. Keep the filter light enough to see the fight.
+- **Where:** `game_hud.js`; title and pause screens are in `game.src.html`.
+
+## Then: mech classes
 
 The owner wants the first new class next. Tick these as you go.
 
@@ -157,7 +178,6 @@ They have not decided. Offer two or three ideas, don't guess.
 
 ## Later
 
-- Rework the whole cockpit display, with a filter so it looks like you see through a mech's screen (owner: "we might")
 - Fights with an objective, not just one enemy after another (owner)
 - Map: rain, storm and mud in an active war zone, ships overhead, gunfire in the distance, mountains around the edge. No sand dust there
 - Several enemy mechs at once
