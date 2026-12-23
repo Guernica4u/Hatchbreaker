@@ -174,11 +174,15 @@ The pilot grab in `JOBS.grab` is the best example. What made it work, after seve
 
 Everything about one body is in its description, `mech_1.js`, which a mech carries as `mech.spec`. Anything new that depends on the body goes there, not into the game code: write `a.spec...` for the one who acts and `v.spec...` for the one it is done to. `v.at('hatch')` gives a named place on the hull, out in the world.
 
-A second mech needs a file like it (`mech_2.js`). What still assumes there is only one:
+A second mech needs a file like it, `mech_N.js`, that sets `MECHS.mech_N`. The build picks it up by its name and packs the file in `model:'...'` once, however many mechs share it. `paint` colours it for you and for the enemy, `scale` resizes the model (only the model: the lengths in the description must fit the result).
 
-- `load()`: one `mech.glb`, cloned for the enemy, and both mechs get `MECH_1`
-- `game_mech.js` and `build_game.js`: paste in and export only `mech_1.js`. The packed model is a single `GLB`
-- `hud.setBody(portrait(model))`: once per mech model
+Until there is a select screen, the address chooses: `game.html?me=mech_2&foe=mech_1`. `mech_2.js` is a stand-in made from `mech_1.js` by scaling every length; replace the whole file with the real one. Then run `pair()` from `tools/dev.js` in every pairing.
+
+Between two different bodies the standing distances are corrected by `deeper(a,v)`, how much further out the other one's hatch sits. What to watch:
+
+- `load()` builds both mechs once. Changing mech without reloading the page is not possible yet
+- `inHull()` and `wallTry()` in `tools/dev.js` measure against the hull of the current mech, scaled. A body of another shape needs its own outline there
+- `portrait()` runs for the mech you wear only; the enemy has no outline on the display
 - **The finishers and the arm grab (`JOBS`) are choreography.** They take the distances, grab points and hand sizes from the description, but how far the body crouches and leans, and the paths in `SMASH`, `SLAM` and `LAUNCH`, are written for a mech of this height. All classes are meant to be about this tall. Look at each move again with a new body
 - The enemy always finishes you with `crush`, whatever its `finish` says: only that one ends in the lost screen
 
@@ -268,4 +272,4 @@ Before you call a step finished:
 - [ ] The round after it starts clean: doors, arms and paint are back
 - [ ] Played by hand with real keys and mouse
 
-**Nothing should have changed?** `same()` in `tools/dev.js` plays 14 fixed scenes (every punch, bot rounds, all finishers, both sides of the grapple, losing) with fixed randomness and gives one number for each, made from every joint in every frame. Run it once on a freshly loaded page before your change, and once on a freshly loaded page after: equal numbers mean nothing moved differently. A second run without a reload gives other numbers, because dents and the order of punches carry over. It does not cover colours, effects or sound. It takes about 20 seconds.
+**Nothing should have changed?** `same()` in `tools/dev.js` plays 14 fixed scenes (every punch, bot rounds, all finishers, both sides of the grapple, losing) with fixed randomness and gives one number for each, made from every joint in every frame. Run it once on a freshly loaded page before your change, and once on a freshly loaded page after: equal numbers mean nothing moved differently. Dents and a few other things carry over from scene to scene, so one changed scene can change all the later ones. To see which scenes really changed, run them one by one, `same('moving')`, in the same order on both versions, the ones you expect to change last. It does not cover colours, effects or sound. It takes about 20 seconds.

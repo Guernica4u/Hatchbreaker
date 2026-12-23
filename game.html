@@ -6546,6 +6546,8 @@ const JOBS={
   grab(j,t,d,once,a,v){const HOLD=v.spec.hold,{flat,hold:shutAt,grip:GRIP}=a.spec.hand,CB=v.spec.cabin,P=v.pilot,G=a.guard,T_=v.J.torso,r=rightOf(a),fc=fwdOf(a),own=q=>q.applyAxisAngle(UP,-a.yaw),IN=CB.in[v.kneel?'kneel':'slump'],{cock,hit,take,yank,out:OUT,up:UP_,end}=SMASH;
     // the way in and out: straight along the open hull, from arm's length (see gap), so nothing scrapes the walls. IN = how far short of the seat the palm stops
     const ax=T_.localToWorld(V3(0,0,1)).sub(T_.getWorldPosition(V3()));ax.y=clampN(ax.y,-.3,.3);ax.normalize();const aim=own(ax.clone().negate().addScaledVector(r,.25).normalize());j.ax=ax;
+    // a wreck rarely faces you squarely: the left hand wrenches it round before the punch, or the fingers scrape the cabin wall
+    if(v==foe&&t<hit)v.yaw=wrap(v.yaw+wrap(Math.atan2(a.pos.x-v.pos.x,a.pos.z-v.pos.z)-v.yaw)*(1-Math.exp(-14*d)));
     // both hands set off from wherever they are, so it can start out of any pose
     j.p0??={L:a.J.wristL.localToWorld(V3(0,-flat,0)),R:palmAt(a)};
     // left hand: slams onto the wreck's shoulder and holds it against the pull

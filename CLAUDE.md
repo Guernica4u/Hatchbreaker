@@ -23,6 +23,7 @@ python tools/serve.py     # test server on http://127.0.0.1:8137/game.html
 | `game.src.html` | The game: page, map, controls, camera, hits, limb damage, heat, enemy brain, hatch rip / pilot grab / crush (`JOBS`), rounds, frame loop (`tick`) |
 | `game_mech.js` | `Mech` class: posing, legs that plant and step, punches, hit boxes, dents, limp limbs, falling body |
 | `mech_1.js` | The description of the mech we have (`mech.spec`): sizes, hit boxes, reach, grab points, guard punches, poses, speed, armour, heat, style, finisher |
+| `mech_2.js` | A stand-in for the second mech, for testing only: `game.html?foe=mech_2`. The real one replaces it |
 | `viewer.src.html` | The full-strength attack animations live here (`MOVES`, `GUARD`, `BLOCK`); the build copies them into the game. Guard punches are in `mech_1.js` |
 | `game_hud.js` | Cockpit display: boot-up, armour, heat, mech outline, damage glitches |
 | `game_fx.js` / `game_sound.js` | Sparks, dust, oil, smoke / all sound, made in code, no audio files |

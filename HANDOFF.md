@@ -9,7 +9,7 @@ Last updated: 2026-12-23
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
-- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab and the reworked ground slams are on the branch `smash-grab`, waiting for the owner to play them. Mech class step 1 is done on the branch `mech-description`. Next: step 2
+- Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. The new pilot grab and the reworked ground slams are on the branch `smash-grab`, waiting for the owner to play them. Mech class steps 1 and 2 are done on the branch `mech-description` (it contains `smash-grab`), not yet played by hand. Next: step 3
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
@@ -199,7 +199,11 @@ The owner wants the first new class next. Tick these as you go.
    - **Built:** `mech_1.js`, carried by each mech as `mech.spec`. `same()` gives the same numbers before and after in all 14 scenes. New dials that are all 1 today: `armour`, `limb` (how much damage it takes) and `power` (how hard it hits).
    - **Left in the game code on purpose:** the crouches, leans and hand paths inside the finishers (`JOBS`). They fit a mech of this height, see "Adding a second mech body" in `FOR_CONTRIBUTORS.md`.
    - On the branch `mech-description`, which is built on `smash-grab`: merge that one first, or both together.
-2. [ ] **Room for several models.** `build_game.js` packs more than one mech file, `load()` builds you and the enemy from any two descriptions, and `portrait()` runs once per mech. Test with a second description that uses the current model, scaled a little and in another colour. Watch the file size: the page is about 10 MB to load.
+2. [x] **Room for several models.** `build_game.js` packs more than one mech file, `load()` builds you and the enemy from any two descriptions, and `portrait()` runs once per mech. Test with a second description that uses the current model, scaled a little and in another colour. Watch the file size: the page is about 10 MB to load.
+   - **Built:** every `mech_N.js` goes into the game, and each model file they name is packed once. `mech_2.js` is only a stand-in, the current mech at 94% in another colour: `game.html?foe=mech_2`, `?me=mech_2`, or both. The normal game still has `mech_1` on both sides, and the page is no bigger. The real light mech replaces `mech_2.js`.
+   - **Tested:** all four pairings with `pair()`: rounds, punches, grapple, pilot grab, crush, kick, losing. `same()` gave equal numbers in all 14 scenes before the grab fix below.
+   - **Not done:** `portrait()` runs only for the mech you wear, because the enemy's outline is no longer drawn. The game builds two mechs when it loads and cannot swap them later; the select screen (step 4) needs that.
+   - **Fixed on the way, in the normal game too:** pulling the pilot out of a wreck that stood turned away from you put the fingers up to .4 m into the cabin wall. The left hand now wrenches the wreck round to face you first; `wallTry()` measures 0 at every angle tried, up to .5 radians either way.
 3. [ ] **Abilities, the machinery only.** Two ability slots and one ultimate per mech, with cooldown, heat cost, keys, their charge on the display (the places are there, see the cockpit display), and the enemy able to use them. Try it with one plain test ability. The real ones come from the owner, see below.
 4. [ ] **Choosing a mech before the fight.** A simple screen with the mech turning slowly, its name and its abilities. Placeholders such as `mech_2` until the owner names them.
 5. [ ] **Fighting styles per class.** The five in `WAYS` are ready to hand out, once the owner says which fits which.
