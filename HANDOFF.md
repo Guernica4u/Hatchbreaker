@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 **Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
 
@@ -9,6 +9,24 @@ Last updated: 2026-12-22
 Write your name and step here and push it before you start. Clear it when you stop.
 
 - **Owner:** modelling the first new class, the light one (`mech_light.py`)
+  - 2026-12-22: body rebuilt. The owner wants it to look like Ronin merged with Northstar, and gave a picture of the first; this overrides "no copied shapes" for this mech. Curved nose, bent louvre, red slash, upright slit eye, deep jaw, framed shoulders; fins and lift jets on the back; a tidy roof. No logos. Tried and rejected: an egg-shaped hull, a flat brow over a square eye, and four block-out heads. Picture: `shots/light_mech_new.png`. Quick look: `MECH=light`, `MECH_OUT=<folder>`, `mech_blend.py -- preview`
+  - Wings removed, red changed to burnt orange, side of the jaw slate grey. The face opens as one door (`hatch_top`) and the front of the jaw folds down (`hatch_low`), with the first mech's cockpit behind. The leg has one joint more than the first mech's: hip, knee, `hock`, ankle
+  - **In the real game:** `game.html` now holds both mechs. The title page has two buttons, Your mech and Opponent; the choice sits in the address (`#me=light&foe=light`) and the page reloads. `LIT` = you are the light mech, `FLIT` = the enemy is. **Pushing this puts the light mech on the public page.** The page is 34 MB now, it was 19
+  - His poses, nine punches, jet slam and the way he fights as an enemy (`WAY`) are plain data in `game_light.js`, used by the game and the test room. `LIGHT_BODY` in `game_mech.js` holds what differs in the body (hit boxes, fists, doors, beaten poses, seat, where hands go)
+  - **Owner's rules for light mechs:** no block, Shift sprints. Many quick, small hits with little shake and little damage (`PW`, `tiny`), hold the button to keep punching, thinner armour (1.3 times the damage). Never reach in for the pilot by hand: the owner hates that animation on him
+  - **Jet slam (Q)**, `JET`: in place from a stand, forward at a walk, far at a sprint, dazes. As an enemy he uses it on you too (`foeSlam`)
+  - **Gutline (R)**, `GUT` and `JOBS.gut`. Far away: thrown, and it drags the enemy in. Inside 9.5 m he walks up and stabs instead, inside 4.9 m he stabs without a step. At 16% armour or less, or with F on a beaten enemy, it goes through the hatch: three heaves (click to haul faster) while the machine claws at it, then the pilot is torn out. Thrown: over your head on a slack line, caught, whipped down in front. By hand: held up on the barb, then beaten into the sand. The line is a simulated rope (`line.lay`), the pilot is dead weight on its end. The owner disliked the first version: stiff body, no tension, line like a rod. As an enemy he does not use it yet
+  - The owner found the light mech too fast, so punches, slam, Gutline and sprint were slowed on 2026-12-23
+  - **Heavy punch, every mech:** click = normal punch on release, hold .55 s and let go = heavy (`HOLD_`, `press`, `release`, `charging`; moves `hvL`, `hvR`, `l_hvL`, `l_hvR`). It goes through a block and stuns for `BREAK` = .6 s; your own guard stays down about a second. A timed block still beats it. Enemies wind one up in plain sight now and then, mostly at someone who blocks (`ai.heavy`)
+  - **Stuns are shorter** (owner: overpowered): timed block and torn arm .95 s (was 1.5), jet slam 1.25 (was 2.3), Gutline .7 (was 1.15), escaping a grapple .8 (was 1.3)
+  - **Limbs are harder to tear off, by weight** (`TUG.body`): light worst, first mech in between, `heavy` is ready for the heavy mech (set `heavy:true` in its body). Wins out of 5 at 5 / 7 / 9 clicks a second: first mech whole 0/0/5, damaged 0/5/5, broken 5/5/5; light mech whole 0/0/2, damaged 0/0/5, broken 0/4/5. The hatch battle on an armless enemy is unchanged (`TUG.pry`)
+  - The free hand in an arm grab finds the real armour (`brace`) when a light mech is involved. The hatch no longer flashes open at the start of the hatch battle: same two lines as on the branch `grab-test`
+  - His display and boot-up are the `light` skin in `game_hud.js` (`LT`): cold colours, pale shutters, no rust
+  - Bot, 5 rounds each, after all of this: light against first won 5 (27 to 48 s, badly hurt every time); first against light won 5 (16 to 21 s, still too easy); first against first won 4, lost 1. Light against light not run again. Not played by hand
+  - **Test room:** open `light_room.html` (built by `node build_room.js`). Export the model again with `MECH=light`, `MECH_OUT=<folder>`, `mech_blend.py -- final`
+  - **Merged on 2026-12-23:** the branch `grab-test` (smash-and-grab pilot grab, enemy that leaps for your arm, arm rip costs heat, hatch fixes, reactor start-up, new scream). Its files were combined into this folder by hand
+  - Still open: the core (ultimate), Gutline as an enemy, balance by hand
+- `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
 - Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
@@ -17,17 +35,26 @@ Write your name and step here and push it before you start. Clear it when you st
 
 These win over anything the finished steps below say.
 
-- **No swinging the torn arm.** It rips off and is slung away in one motion: back past the hip, then the body whips round (`discard()`, timing in `SLING`). The `club` job and the `carry` and `club` enemy modes are gone. The tear itself now does the damage: .18 armour off them, .12 off you.
+- **No swinging the torn arm.** It rips off and is thrown out and away in one motion (`discard()`, timing in `TOSS`). The `club` job and the `carry` and `club` enemy modes are gone. The tear itself now does the damage: .18 armour off them, .12 off you.
 - **The more an arm is damaged, the easier it tears**, now as a smooth slope (`pullOf()`) instead of three steps. Same odds as measured at 100%, 40% and 0.
 - **An arm short, no ripping.** With one arm gone or dead, F kicks the wreck onto its back and that ends the round (`JOBS.boot`). It must not open the hatch: the owner said so twice.
 - **One finisher per mech.** This mech crushes the pilot and throws them aside, always (`FINISH`). With no arms it headbutts. The owner likes the others and wants them **for the new classes**: `launch`, `thrash`, `hurl`, `stomp`. All still work and have test helpers.
 - **All enemies fight the same for now** (`STYLES=false`). Fighting styles belong to classes, so `WAYS` waits there until a class uses it.
-- **The arm rip is violent, with the hand high on the arm**, just below the elbow and not by the wrist (`GRAB.at`). Each click wrenches both machines, the shoulder comes loose as you win, then goes in three harder wrenches. Look at it with `slingSheet('name')`. The odds did not change.
+- **Screen messages are only about your own machine**: "Left arm disabled", "Left arm lost", "Left arm grappled", "Hull damage critical", "Overheated". Never what the enemy does, plans or has lost: the owner asked for those to go. You see that by looking at it.
+- **The pilot grab is one-armed now** (`JOBS.grab`, beats in `SMASH`, view in `CLEAR`). The owner disliked both two-handed ones, the fast and the slow. The open right hand draws back low, swings in, shuts on the pilot, strains, and hauls them out and up in one curve. The left arm hangs back and never touches the wreck, which also leaves the view clear. Look with `eyeGrab(true,'name')`.
+- **The torn arm goes the way it was being ripped**: out past the shoulder on that side, not forward. It leaves at the speed the hand has and the hand swings on after it (`discard()`, `TOSS`, `a.swing`). The owner calls the rip itself basically perfect: leave it. Check with `tearJump('L')`: the speed must not drop at the release.
+- **Tearing an arm costs heat** (`TUG.heat`): something for each click and for each second. Overheat and your hand lets go. It is also a little harder than before.
+- **Odds now**, 4 or 5 tries each, round 1. Tearing its arm: 4 clicks a second wins 0 on a whole or damaged arm, 3 of 4 on a broken one; 5 a second wins 0 of 4 whole, all damaged and broken. Keeping yours takes about 4 a second whole, 5 damaged, 6 to 7 broken. These replace every older odds table below.
+- **The enemy's grapple is a real attack** (`WIND`, `LEAP`, `SNATCH`): it sinks down, draws one hand back, then throws itself at you. Two solid punches stop the wind-up, a dash makes it miss, nothing stops the leap. Once it has you it heaves by itself (`TUG.click.haul`) and can't be shaken off in the first second. Look with `leapSheet('name')`, measure with `snatchOdds(5)`.
+- **The hatch of an armless enemy** is much easier (`TUG.pry`, counts their armour as well as their hull) and can be grabbed while you are overheated. The doors no longer fly open and snap shut when you take hold (`pryDoor()`).
+- **The arm rip is violent, with the hand high on the arm**, just below the elbow and not by the wrist (`GRAB.at`). Each click wrenches both machines, the shoulder comes loose as you win, then goes in three harder wrenches. Look at it with `slingSheet('name')`.
 - **Tearing an arm off takes two working arms**, for you and for the enemy (`gripOk`, `canGrip`, `canTake`). With one arm, E only says "Grapple offline".
-- **An enemy with no arms can still be grappled:** E goes for its hatch, as a click battle (`JOBS.pry`). Win and it breaks the machine and runs on into the normal hatch rip; lose and it shoves you off and rams. The more worn its hull, the easier. Won out of 6 at 4 clicks a second: whole hull 0, 40% hull 0, broken hull 3; at 6 clicks a second: 5, 6, 6. Helpers: `prySheet('name')`, `pryOdds(5)`. The enemy can't do this to you.
-- **Screen messages are machine readouts**, never someone talking: "Arm grappled", not "It wants your arm". No advice in them.
+- **An enemy with no arms can still be grappled:** E goes for its hatch, as a click battle (`JOBS.pry`). Win and it breaks the machine and runs on into the normal hatch rip; lose and it shoves you off and rams. The more worn it is, the quicker. Three clicks a second always wins, in 2 to 5 s. Helpers: `prySheet('name')`, `pryOdds(5)`. The enemy can't do this to you.
+- **Screen messages are machine readouts**, never someone talking. No advice in them.
 - **Torn shoulder** rebuilt (`buildStump()`): burst collar, snapped shaft, sheared pistons, hoses, wire looms.
 - **Mech display** is a picture of the real model, made when the game loads (`portrait()` to `hud.setBody`), so it can't drift from the mech. `tools/outline.py` is gone.
+- **Start-up:** when the reactor reaches 100 it catches with a bang, a burst of light and rings, and the shutters open straight after (`gauge()` in `game_hud.js`, `boot()` in `game_sound.js`).
+- **Pilot scream** rewritten (`screamBuf()`): rough and breaking, no vibrato. The owner disliked the old one. Not yet heard by them.
 - **Heat** is a row of blocks that grow toward the limit, bottom left. The two round gauges before it were both disliked.
 
 ## Done: better fighting
@@ -95,7 +122,7 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **Second finisher with no arms:** two blows take the doors off, the pilot falls out onto the sand and scrabbles away, and the next click stomps them (`JOBS.stomp`). Which of the two you get is decided at the first blow (`foe.fin`).
 - **Second finisher with both arms:** toss the pilot up, and the left ram straight punches them out of the arena (`JOBS.launch`, numbers in `LAUNCH`).
 - **Second finisher with one arm:** wind up and throw the pilot out of the arena (`JOBS.hurl`).
-- **Third finisher with one or both arms:** swing the pilot by the ankles and slam them into the ground five times (`JOBS.thrash`). It uses only the right hand, so it is in both lists.
+- **Third finisher with one or both arms:** drop the pilot, snatch them by one ankle, slam them into the ground six times and throw them across the arena, landing inside it (`JOBS.thrash`, beats in `SLAM`). Reworked because the body was stiff: now `whipped()` hangs the hips and chest from the fist as two weights, and the limbs flop. No mech uses it yet, see "One finisher per mech". To see it in a round, type `FINISH.hand='thrash'` in the console. It uses only the right hand, so it is in both lists.
 - **Which finisher you get is random**, until there is a cosmetic system to choose them (much later). A click with the pilot in hand picks from `FINISH`: `both` for two working arms, `one` for one, `none` for no arms. To add a finisher, write its `JOBS` entry and add its name to the right list.
 - **Rough:** in the hatch rip with one arm, the lower door opens with no hand on it. Not played by hand yet, and the sounds are reused ones.
 
@@ -135,8 +162,8 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 
 1. ~~"Do this first" above~~ done
 2. ~~Make tearing an arm off harder~~ done
-3. Rework the whole cockpit display (keep the mech figure, bottom right)
-4. Rework the pilot grab animation
+3. ~~Rework the whole cockpit display~~ done
+4. ~~Rework the pilot grab animation~~ done by the owner's Claude, one-armed
 5. Mech classes, all but the models
 
 ### [x] Make tearing an arm off harder
@@ -169,11 +196,10 @@ The owner picked this to come first. "Owner" lines are what they asked for. "Sug
 - **The abilities and core are placeholders.** They stay empty until the game passes `abilities:[0..1, 0..1]` and `core:0..1` to `hud.update`. In the console, `hud.update(0,{abilities:[1,.5],core:.6})` shows them charged.
 - **Checked:** four rounds with the bot without errors, the E stays on the arm while turning and switches sides, 1600x900 and 1024x640. Not yet played by hand.
 
-### [ ] Rework the pilot grab animation
+### [x] Rework the pilot grab animation
 
-- **Owner:** the animation where you grab the pilot gets reworked. What is wrong with it was not said, so **ask the owner first** what they want to see.
-- **Known from before:** live move, not a cutscene; nothing clips through the wreck; the left hand holds the wreck while the right goes in. The hatch rip before it and the crush and throw after it are liked, leave those alone.
-- **Where:** `JOBS.grab`, `HOLD`, `gap()`. Look at it with `grabSheet(true,'name')` and `grabLook`; `grabTry` measures how far the arms sink in.
+- **Owner:** first asked for faster and more brutal, then found that too fast, then found the slower two-handed one still bad and asked for **one arm**. That is what is in now, see "The pilot grab is one-armed now" at the top.
+- **Known:** live move, not a cutscene; nothing clips through the wreck. The hatch rip before it and the crush and throw after it are liked, leave those alone.
 
 ## Then: mech classes
 
@@ -182,7 +208,8 @@ The owner wants the first new class next. Tick these as you go.
 **Owner:**
 - Classes are not called light, medium and heavy. **The owner will name them.** Use plain placeholders such as `mech_2` until then.
 - The mech we have now is **light-medium**.
-- Every class has its own body, look, two abilities, one special (an ultimate), and its own finishers and fighting style.
+- Every class has its own body, look, **cockpit display**, two abilities, one special (an ultimate), and its own finishers, animations and fighting style.
+- Story so far: the mech we have came out of a scrapyard, the light one is fresh off the factory line.
 - The first new one is **a skinny, fast one**. Lean, long-legged Titans are the inspiration for the feel. The design must be our own.
 
 **What every class body will be like** (owner), so you can plan for it: about the same height as the mech we have, humanoid, two arms and two legs, and a main hull as tall as the current one, never short. Classes differ in build: the owner has reference pictures for the body types. The pilot sits in the hull behind a two-part hatch in all of them.
@@ -232,7 +259,7 @@ They have not decided. Offer two or three ideas, don't guess.
 - Hatch rip (F), pilot grab (E), then crush and throw (click), and the enemy does the same to you when you lose
 - **Cockpit:** snug seat, screens and gear beside the shoulders, stick consoles, foot cradles, overhead rack
 - **Your own shoulders:** your hull isn't drawn from inside, so high punches at full reach used to end in open air. `load()` now cuts the real shoulder mounts out of the hull (`MOUNT`, `flanks`) and closes them with a bearing cover. If the torso model changes near the shoulders, check it with `reachPair`
-- **Pilot grab:** the left hand holds the wreck up by the shoulder, the right goes straight in and out
+- **Pilot grab:** one arm, the right hand swings in and hauls the pilot out
 - **Web page:** GitHub Pages serves `main` at https://guernica4u.github.io/Hatchbreaker/. Every push updates it after a minute or two
 - **Heat:** punches and dashes share one gauge. Full means no dash and weak punches until it cools. Ripping a hatch clears it
 - **Limb damage** on both mechs: a dead arm hangs and can't punch or block, a dead leg drags, a dead eye loses track, a wrecked hull lets go of its hatch sooner. Lose both arms and you can only ram. Punches land where you look. You get half back between rounds
@@ -241,6 +268,5 @@ They have not decided. Offer two or three ideas, don't guess.
 ## Known rough edges
 
 - Fights have mostly been tested by a bot. It wins nearly every time, so the enemy is probably too easy
-- On a kneeling wreck, an arm can brush the hull by about 13 cm during the pilot grab
 - Sounds added with heat and limb damage have not been checked by ear
 - The enemy has no heat, only you do

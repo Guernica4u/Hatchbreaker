@@ -57,6 +57,7 @@ def hose(mat, pts, r, seg=8):
     o = bpy.data.objects.new('p', me); SC.collection.objects.link(o); PARTS.append((o, CUR[0]))
     for p in me.polygons: p.use_smooth = True
 
+BOLT = .017                                                                # size of the bolts on armour plates
 class Loft:
     """Closed body through a list of rings; its faces can then be plated with .plate()."""
     def __init__(s, mat, rings, bevel=.03, make=True):
@@ -81,7 +82,7 @@ class Loft:
         if bolts:
             c = sum(base, V()) / len(base)
             for p in ([s.at(k, i, a, b) + n * lift for a in u for b in v] if not cut else base[::2]):
-                q = p.lerp(c, .16) + n * t; rod('steel', q - n * .01, q + n * .009, .017, seg=6, bevel=0, smooth=False)
+                q = p.lerp(c, .16) + n * t; rod('steel', q - n * .01, q + n * .009, BOLT, seg=6, bevel=0, smooth=False)
         return n
     def pt(s, k, i, u, v, h=0): return s.at(k, i, u, v) + s.nrm(k, i) * h
 def slab(mat, base, n, t, ch, bevel=.008):
@@ -235,18 +236,21 @@ def skin(mat, prof, x0, x1, t, gap=.012, flare=0, sub=None):
             for g0, g1 in ((x0 + w * .07, m - .008), (m + .008, x1 - w * .07)): slab(RND.choice((mat, mat, mat, mat, 'primer', 'sand')), q(g0, g1, f0, f1, t), n, RND.choice((.01, .018, .026)), .008, .003)
         bolts([a.lerp(b, f) + V((x, 0, 0)) + n * t for f in (.06, .94) for x in (x0 + .03, x1 - .03)], n, .011)
 
-from mech_look import make_materials, SPEC
-MAT = make_materials()
-exec(compile(open(os.path.join(HERE, 'mech_parts.py')).read(), 'mech_parts.py', 'exec'))
+KIND = os.environ.get('MECH', '')                                       # '' is the first mech, 'light' the light one: its parts are in mech_light.py
+from mech_look import make_materials, NEW
+MAT = make_materials(NEW, .5) if KIND else make_materials()
+def run(f): exec(compile(open(os.path.join(HERE, f), encoding='utf-8').read(), f, 'exec'), globals())
+NAME = 'mech_' + KIND if KIND else 'mech'
+run(NAME + '.py' if KIND else 'mech_parts.py')
 
 # ---------- proportions: longer shins and thighs, everything above moves up ----------
 def stretch(z): return z + .56 * min(1, max(0, (z - 1.05) / .5)) + .44 * min(1, max(0, (z - 2.62) / .5))
 LEG = ('hip', 'knee', 'ankle'); ARM = ('shoulder', 'elbow', 'wrist', 'finger', 'thumb', 'ram')   # arms sit .35 higher on the tall torso
-for o, j in PARTS:
+for o, j in PARTS if not KIND else ():
     wide = -.03 if j.startswith(LEG) else -.16 if j.startswith(ARM) else 0; side = 1 if j.endswith('L') else -1      # broader hips and shoulders
     for v in o.data.vertices: v.co.x += wide * side; v.co.z = stretch(v.co.z) if j.startswith(LEG) else v.co.z + (1.28 if j.startswith(ARM) else 1.0)
 for k, (e, p, par) in list(JOINTS.items()):
-    if k != 'root': JOINTS[k] = (e, V((p.x + (-.03 if k.startswith(LEG) else -.16 if k.startswith(ARM) else 0) * (1 if k.endswith('L') else -1), p.y, stretch(p.z) if k.startswith(LEG) else p.z + (1.28 if k.startswith(ARM) else 1.0))), par)
+    if k != 'root' and not KIND: JOINTS[k] = (e, V((p.x + (-.03 if k.startswith(LEG) else -.16 if k.startswith(ARM) else 0) * (1 if k.endswith('L') else -1), p.y, stretch(p.z) if k.startswith(LEG) else p.z + (1.28 if k.startswith(ARM) else 1.0))), par)
 
 # ---------- join parts per joint, hang them on the joints ----------
 for name, (e, piv, par) in JOINTS.items():

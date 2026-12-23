@@ -46,7 +46,11 @@ if mode == 'pit':                      # quick look at the open cockpit; PIT=a, 
     for o in MESHES: o.hide_render = o.parent.name.startswith(('hatch', 'eye', 'finger', 'thumb'))
     for n, az, el, d in (('pit_a', 0, 8, 4.2), ('pit_b', -32, 18, 3.8), ('pit_c', 28, 22, 3.4)):
         if os.environ.get('PIT', n[-1]) == n[-1]: shot(cam, n, az, el, d, at=(0, -.2, 6.35), res=(760, 860), spp=24)
-if mode == 'preview':
+if mode == 'preview' and KIND:           # new mechs: VIEW=a|b|c|d for one picture, so several can be made side by side
+    cam = studio(); pose(STAND); fists('.L', 24, 34); fists('.R', 18, 26); bpy.context.view_layer.update(); JOINTS['root'][0].location.z -= min(low('ankle.L'), low('ankle.R')); W_ = os.environ.get('VIEW', 'abcd')
+    for k, n, az, el, d, at, res in (('a', 'angle', -34, 1, 17, (0, 0, 3.95), (1000, 1250)), ('b', 'front', 0, 2, 18.5, (0, 0, 3.95), (760, 1000)), ('c', 'side', 90, 2, 18.5, (0, 0, 3.95), (760, 1000)), ('d', 'back', 148, 8, 18.5, (0, 0, 3.95), (760, 1000)), ('e', 'hull', -28, 4, 8, (0, -.2, 6.1), (1000, 900)), ('f', 'legs', -38, 8, 10, (0, 0, 2.2), (900, 1000)), ('h', 'arm', -52, 4, 7, (-1.5, .2, 4.7), (800, 1100)), ('g', 'rear', 152, 8, 8, (0, .3, 6.1), (1000, 900))):
+        if k in W_: shot(cam, NAME + '_' + n, az, el, d, at=at, res=res, spp=32)
+if mode == 'preview' and not KIND:
     cam = studio()
     for n, az in (('p_front', 0), ('p_side', 55), ('p_back', 155)) if not os.environ.get('CLOSE') else (): shot(cam, n, az, 6, 18.5, res=(620, 760), spp=24)
     pose(GUARD); fists('.L', 30, 38); fists('.R', 26, 34); plant(); shot(cam, 'p_guard', -30, 1, 16.5, at=(0, 0, 4.25), res=(1000, 1150), spp=64)
@@ -98,7 +102,7 @@ if mode == 'final':
             if kind == 'orm': im.colorspace_settings.name = 'Non-Color'
             for m in MAT.values(): m.node_tree.nodes['BAKE'].image = im; m.node_tree.nodes.active = m.node_tree.nodes['BAKE']
             only([BK[g]]); bpy.ops.object.bake(type='EMIT'); print('MECH baked', g, kind, round(time.time() - T0), flush=True)
-            im.filepath_raw = os.path.join(TEX, f'mech_{g}_{kind}.png'); im.file_format = 'PNG'; im.save()
+            im.filepath_raw = os.path.join(TEX, f'{NAME}_{g}_{kind}.png'); im.file_format = 'PNG'; im.save()
             if kind == 'orm': im.scale(2048, 2048)                       # shine and metal don't need full size
     for o in BK.values(): bpy.data.objects.remove(o)
     for o in MESHES: o.hide_render = False
@@ -118,5 +122,5 @@ if mode == 'final':
         me.materials.clear()
         for m in uniq: me.materials.append(m)
         me.polygons.foreach_set('material_index', mi); me.attributes.remove(me.attributes['wpos'])
-    bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, 'mech.glb'), export_format='GLB', export_image_format='WEBP', export_image_quality=82, export_yup=True, export_attributes=False)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'mech.blend'), compress=True); print('MECH exported', round(time.time() - T0), os.path.getsize(os.path.join(HERE, 'mech.glb')) // 1024, 'KB')
+    bpy.ops.export_scene.gltf(filepath=os.path.join(HERE, NAME + '.glb'), export_format='GLB', export_image_format='WEBP', export_image_quality=82, export_yup=True, export_attributes=False)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, NAME + '.blend'), compress=True); print('MECH exported', round(time.time() - T0), os.path.getsize(os.path.join(HERE, NAME + '.glb')) // 1024, 'KB')

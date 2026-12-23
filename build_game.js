@@ -14,6 +14,7 @@ function slim(b){const n=b.readUInt32LE(12),j=JSON.parse(b.slice(20,20+n)),bin=b
   let off=0;const out=[];for(const w of views){w.v.byteOffset=off;w.v.byteLength=w.d.length;const pad=(4-w.d.length%4)%4;out.push(w.d,Buffer.alloc(pad));off+=w.d.length+pad}
   j.buffers=[{byteLength:off}];for(const k of['extensionsUsed','extensionsRequired'])j[k]=[...new Set([...(j[k]||[]),'KHR_mesh_quantization'])];let s=Buffer.from(JSON.stringify(j));s=Buffer.concat([s,Buffer.alloc((4-s.length%4)%4,32)]);
   const h=Buffer.alloc(20),h2=Buffer.alloc(8);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+s.length+off,8);h.writeUInt32LE(s.length,12);h.write('JSON',16);h2.writeUInt32LE(off);h2.write('BIN\0',4);return Buffer.concat([h,s,h2,...out])}
-const parts={THREE:t,LOADER:g,GLB:slim(fs.readFileSync(here('mech.glb'))).toString('base64'),PILOT:b64('pilot.glb'),FX:opt('game_fx.js'),SOUND:opt('game_sound.js'),HUD:opt('game_hud.js'),KIT:r(here('game_mech.js')).replace('/*MOVES*/',()=>moves)};
-let out=r(here('game.src.html'));for(const k in parts)out=out.replace(`/*${k}*/`,()=>parts[k]);fs.writeFileSync(here('game.html'),out);
-console.log('game.html',(out.length/1e6).toFixed(1)+' MB',Object.entries(parts).filter(([,x])=>!x).map(([k])=>'missing '+k).join(' '));
+const name='game.html';
+const parts={THREE:t,LOADER:g,GLB:slim(fs.readFileSync(here('mech.glb'))).toString('base64'),PILOT:b64('pilot.glb'),GLB2:slim(fs.readFileSync(here('mech_light.glb'))).toString('base64'),FX:opt('game_fx.js'),SOUND:opt('game_sound.js'),HUD:opt('game_hud.js'),KIT:r(here('game_mech.js')).replace('/*MOVES*/',()=>moves).replace('/*LIGHT*/',()=>opt('game_light.js'))};
+let out=r(here('game.src.html'));for(const k in parts)out=out.replace(`/*${k}*/`,()=>parts[k]);fs.writeFileSync(here(name),out);
+console.log(name,(out.length/1e6).toFixed(1)+' MB',Object.entries(parts).filter(([k,x])=>!x).map(([k])=>'missing '+k).join(' '));
