@@ -21,7 +21,7 @@ async function browser(url,use){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'
   const portFile=path.join(dir,'DevToolsActivePort');for(let i=0;!fs.existsSync(portFile)||!fs.readFileSync(portFile,'utf8').includes('\n');i++){if(gone||i>150)throw new Error('the browser did not start');await wait(200)}
   const port=fs.readFileSync(portFile,'utf8').split('\n')[0],tab=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type=='page');
   const ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=()=>no(new Error('no connection to the browser'))});
-  let n=0;const errors=[],open=new Map(),drop=why=>{for(const p of open.values())p.no(new Error(why));open.clear()};
+  let n=0,loads=0;const errors=[],open=new Map(),drop=why=>{for(const p of open.values())p.no(new Error(why));open.clear()};
   ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=open.get(m.id);open.delete(m.id);if(!p)return;return m.error?p.no(new Error(m.error.message)):p.ok(m.result)}
     if(m.method=='Runtime.exceptionThrown'){const d=m.params.exceptionDetails;errors.push((d.exception?.description||d.text).split('\n').slice(0,2).join(' '))}
     if(m.method=='Runtime.consoleAPICalled'&&m.params.type=='error')errors.push('console: '+m.params.args.map(a=>a.value??a.description??'').join(' ').split('\n')[0].slice(0,300));
@@ -32,7 +32,9 @@ async function browser(url,use){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'
   // gives up after `limit` s, so a loop that never ends is an error and not a tool that hangs
   const run=async(code,limit=180)=>{let t;const late=new Promise((_,no)=>t=setTimeout(()=>{send('Runtime.terminateExecution').catch(()=>{});no(new Error(`no answer after ${limit} s`))},limit*1000));
     try{const r=await Promise.race([send('Runtime.evaluate',{expression:code,awaitPromise:true,returnByValue:true}),late]);if(r.exceptionDetails)throw new Error((r.exceptionDetails.exception?.description||r.exceptionDetails.text).split('\n').slice(0,3).join(' '));return r.result.value}finally{clearTimeout(t)}};
-  const load=async pair=>{const[a,b]=pair.split('/');errors.length=0;await send('Page.navigate',{url:`${url}game.html#me=${a}&foe=${b}`});
+  const load=async pair=>{const[a,b]=pair.split('/');errors.length=0;
+    // a new address before the #, or a second load would only jump within the page
+    await send('Page.navigate',{url:`${url}game.html?${++loads}#me=${a}&foe=${b}`});
     if(!await run(`new Promise(r=>{const t=Date.now(),f=()=>{let s='load';try{s=state}catch{}if(s!='load')r(true);else if(Date.now()-t>90000||document.getElementById('go')?.textContent.startsWith('Could not load'))r(false);else setTimeout(f,100)};f()})`,120))throw new Error('the game never got to its title page');
     await run(`new Promise((ok,no)=>{const s=document.createElement('script');s.src='/dev.js';s.onload=()=>ok();s.onerror=()=>no(new Error('dev.js did not load'));document.head.append(s)})`);
     const got=await run(`(LIT?'light':'first')+'/'+(FLIT?'light':'first')`);if(got!=pair)throw new Error('the page shows '+got)};
