@@ -8,6 +8,7 @@ const chans=m=>{m.ch={};for(const q of m.keys)for(const n in q)if(n!='t'&&n!='e'
 // gets a mech's moves ready to play: a track per channel, and for each punch the arm, the strength and the time window in which the fist can connect
 const ready=b=>{for(const k in b.moves){const m=chans(b.moves[k]),c=m.ch;
   const ev=m.ev.find(e=>e[1]=='hit'||e[1]=='slam');m.id=k;m.k=ev[3];m.at=ev[0];m.arms=ev[1]=='slam'?['L','R']:[ev[2]];const K=c[m.arms[0]],i=K.findIndex(q=>q.t>=ev[0]-.035),a=K[i-1].t;m.swing=a;m.from=a+(ev[0]-a)*.3;m.until=ev[0]+.18}return b};
+const MECHS={};
 /*MECHS*/
 const REST=new T.Quaternion(),qa=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),eu=new T.Euler(),m1=new T.Matrix4(),m2=new T.Matrix4(),v1=V3(),v2=V3(),v3=V3();
 
@@ -149,4 +150,4 @@ class Mech{
   mend(){for(const j in this.skin)for(const m of this.skin[j]){const g=m.geometry;if(!g.userData.p0)continue;g.attributes.position.array.set(g.userData.p0);g.attributes.normal.array.set(g.userData.n0);g.attributes.position.needsUpdate=g.attributes.normal.needsUpdate=true}}
 }
 const basis=(a,n,o)=>{const z=V3().crossVectors(a,n).normalize();return o.makeBasis(a,V3().crossVectors(z,a).normalize(),z)};
-return{Mech,MECH_1,E,V3,clampN,clone,wrap,D}};
+return{Mech,MECHS,E,V3,clampN,clone,wrap,D}};

@@ -1,7 +1,7 @@
 // The mech we have, described in one place: everything about its body, moves and habits that another mech would have differently.
 // build_game.js pastes this into game_mech.js. A mech finds its description in `mech.spec`; joints and limb lengths come from the model itself.
 // Metres, seconds, degrees. Points marked "hull" are measured from the torso joint: x to its own left, y up, z forward. V3 = a point.
-const MECH_1=(()=>{
+MECHS.mech_1=(()=>{
 // punches thrown from behind the guard: shorter and lighter than the open ones, but whole-body punches. The other arm stays up
 {const[,a,,,b,c]=MOVES.hook.keys;a.L=[.1,-.02,3.0,1];a.Larc=[1.9,.05,1.5,1];a.pel=[-.12,-.76,.42];b.L=[-.5,-.05,2.95,1];c.L=[-.55,-.1,2.9,1];c.pel=[-.12,-.76,.46]}
 Object.assign(BLOCK,{L:[.84,.22,1.72,0],R:[.84,.17,1.72,0]});
@@ -28,7 +28,9 @@ const reel=chans({name:'Reel',chain:9,end:1.6,keys:[{t:.2,e:'out',pel:[.1,-.6,-.
 const falling={...GUARD,pel:[0,-.5,0],prot:[-6,0,0],tor:[10,0,0],L:[2.3,.1,-.2,0],R:[2.2,.2,-.3,0],Lp:[.6,-.6,-1],Rp:[.6,-.6,-1],fL:[.95,.75,.35,10,30],fR:[-.95,-.55,.7,-12,45]};
 const land=chans({name:'Land',chain:9,end:2.75,keys:[{t:.02,e:'lin',fL:[1.15,1.35,0,12,0],fR:[-1.05,-1.9,0,-10,80]},{t:.09,e:'out',pel:[0,-2.15,.25],prot:[15,-6,0],tor:[44,-13,-16],L:[2.35,-.35,-.6,0],R:[.55,-3.0,1.3,0],Lp:[.5,-.4,-1],Rp:[1,-.2,-.4]},{t:.32,e:'io',pel:[0,-2.05,.22],prot:[13,-6,0],tor:[40,-12,-15]},{t:1.15,e:'io',pel:[0,-2.0,.2],prot:[12,-5,0],tor:[37,-11,-14],L:[2.2,-.6,-.4,0],R:[.6,-2.95,1.25,0]},{t:1.45,e:'io',pel:[0,-1.9,.25],prot:[8,-2,0],tor:[12,-2,-4],L:[1.9,-1.3,.4,0],R:[1.4,-2.2,.9,0]},{t:2.0,e:'io',fR:GUARD.fR,pel:[-.12,-1.05,.12],prot:[6,0,0],tor:[17,0,5]},{t:2.35,e:'io',fL:GUARD.fL,pel:[.05,-.5,0],prot:[3,0,0],tor:[4,0,-4]}],ev:[[2.0,'stomp','R',.9],[2.35,'stomp','L',.7]]});
 const stun={...GUARD,pel:[.05,-.85,-.12],prot:[4,2,4],tor:[8,4,3],L:[1.55,-2.35,.55,0],R:[1.5,-2.3,.5,0],Lp:[1,-.2,-.8],Rp:[1,-.2,-.8]};
-return{name:'mech_1',
+return{name:'mech_1',model:'mech.glb',
+// colours laid over the model's own, [armour, inside of the cockpit]: own = when you wear it (null = as it is), foe = when the enemy does
+paint:{own:null,foe:['#c98f74','#e6d6c8']},
 
 /* ---- how it moves and fights ---- */
 moves:MOVES,sets:SETS,guardSets:GSET,                       // every punch, the order each fist throws them in, and the ones from behind the guard
@@ -74,7 +76,7 @@ flex:{from:[.5,-2.1,1.1],to:[.5,-.86,2.3]},                 // the arm check at 
 /* ---- places on it, all hull ---- */
 at:{seat:V3(0,1.27,-.03),lamp:V3(0,2.15,.35),hatch:V3(0,2.05,1),seam:V3(0,1.9,1.1),plate:V3(0,1.6,1.05),chest:V3(0,1.7,1),core:V3(0,1.4,.3),smokeA:V3(.5,2.4,-1.1),smokeB:V3(-.55,1.4,.7),wreckA:V3(.3,1.8,.6),wreckB:V3(-.3,1.8,.6),
   kick:{kneel:V3(0,2.3,1.05),slump:V3(0,2.05,1.05)},kicked:{kneel:V3(0,2.3,1.1),slump:V3(0,2.05,1.1)},kickView:V3(0,1.6,.6)},
-stump:.14,loose:V3(.16,.05,.34),                            // how far in the torn end sits, and how a shoulder comes out of its socket (left one)
+stump:[.14,1],loose:V3(.16,.05,.34),                            // how far in the torn end sits and its size, and how a shoulder comes out of its socket (left one)
 cabin:{in:{kneel:.38,slump:.3},out:1.75},                   // how far short of the seat a hand stops, and how far it has to come back out
 
 /* ---- where others hold it ---- */
