@@ -163,7 +163,7 @@ The pilot grab in `JOBS.grab` is the best example. What made it work, after seve
 1. **Stand at the right distance.** `gap(j)` sets it. Too close and the forearm lies sideways across their hull, and no elbow setting fixes that. This was the real cause of the clipping.
 2. **Go in along the opening**, not in a straight line from the shoulder.
 3. **Give the other hand a job.** It braces, pushes or holds. An idle arm looks dead.
-4. **Correct the last few centimetres** from where the palm really is (`j.fix`), because the arm solver lands slightly off.
+4. **Correct the last few centimetres** from where the palm really is (`j.fix`), because the arm solver lands slightly off. In a fast move, start correcting during the wind-up: once the hand is on its way in there is no time left, and it goes through a wall on some tries and not on others. Measure at least eight tries.
 5. **Move the victim too.** A grabbed machine should give, sway and be pulled.
 6. **Check it with `grabTry` and `grabLook`**, for a kneeling and a standing wreck, and from the enemy's side.
 
