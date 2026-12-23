@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. "Better fighting" is on `main` with the owner's changes; "Do this first" is next, then down the "Roadmap"
+- Palewoods (with Claude): "Do this first", then harder arm tearing, on the branch `one-armed-loss`
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
