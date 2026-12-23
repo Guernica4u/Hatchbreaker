@@ -8,7 +8,7 @@ Last updated: 2026-12-22
 
 Write your name and step here and push it before you start. Clear it when you stop.
 
-- Nobody. The one-armed loss and harder arm tearing are done on the branch `one-armed-loss`; the cockpit display is next
+- Nobody. The one-armed loss and harder arm tearing are on `main`; the cockpit display is next
 
 ## What the owner changed after playing "better fighting" (2026-12-22)
 
