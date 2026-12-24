@@ -32,6 +32,12 @@ const CHECKS={
     for(const[m,who]of[[me,'you'],[foe,'enemy']]){for(const s of['L','R']){if(m.gone[s]||!m.J['shoulder'+s].visible)bad.push(`${who}: arm ${s} still gone`);if(m.parts['arm'+s]<1)bad.push(`${who}: arm ${s} at ${m.parts['arm'+s]}`)}
       if(m.open||m.topless)bad.push(who+': hatch still open');for(const n of['hatch_top','hatch_low'])if(m.J[n].parent!=m.J.torso||m.J[n].position.distanceTo((m.home||home)[n])>.01)bad.push(`${who}: ${n} not back in place`)}
     if(state!='fight')bad.push('stuck in '+state);return bad}),
+  // pick a machine and its pilot is up on the deck soon; change your mind halfway and the two never share the ladder
+  'the hangar pilots take turns on the ladder':()=>{const bad=[],two=bay.people.filter(p=>p.path),up=p=>p.s>p.path[1][3]+.01,go=(id,s)=>{bay.focus(id);for(let i=0;i<s*60;i++){bay.tick(1/60);if(two.every(up))return bad.push('both on the ladder, on the way to '+id)}};
+    if(two.length!=2)return[two.length+' pilots with a way up, not 2'];
+    for(const[id,s]of[['first',2],['light',1],['first',3],['light',14],['first',14]])go(id,s);
+    for(const p of two)if(p.s!=(p.id=='first'?p.len:0))bad.push(`pilot of ${p.id}: ${p.s.toFixed(1)} of ${p.len.toFixed(1)} m`);
+    bay.far();for(let i=0;i<900;i++)bay.tick(1/60);if(two.some(p=>p.s))bad.push('not back in the line');return bad},
   'winning ends in "won"':()=>quick(()=>{const bad=[];for(const knee of[true,false]){clean(-2);beat(knee);if(state!='down'){bad.push('beaten enemy, but the game says '+state);continue}
       till(()=>{if(canRip())want.f=time+1;else if(canGrab())want.e=time+1;else if((me.held||me.job?.heave)&&time%.2<.02)hit('R');return state=='won'},1800);if(state!='won')bad.push(`${knee?'kneeling':'standing'} wreck: still ${state} after 30 s`)}
     return bad}),
