@@ -38,6 +38,11 @@ const CHECKS={
     for(const[id,s]of[['first',2],['light',1],['first',3],['light',14],['first',14]])go(id,s);
     for(const p of two)if(p.s!=(p.id=='first'?p.len:0))bad.push(`pilot of ${p.id}: ${p.s.toFixed(1)} of ${p.len.toFixed(1)} m`);
     bay.far();for(let i=0;i<900;i++)bay.tick(1/60);if(two.some(p=>p.s))bad.push('not back in the line');return bad},
+  // through a block too, 6 to 9 m back, not with a broken arm, not twice in a row, not from across the arena
+  'the ram shot throws them back':()=>LIT?[]:quick(()=>{const bad=[],go=(z,how)=>{clean(z);shotCd=0;ai.mode='x';if(how=='block'){ai.mode='block';ai.t=9;foe.block=true;run(.4)}if(how=='broken')me.parts.armL=0;const p=foe.pos.clone();ramShot();const j=me.job,was=!!j;ramShot();till(()=>!me.job,300);const o={was,blk:!!j?.blk,hp:ai.hp,back:foe.pos.distanceTo(p),mode:ai.mode};return o};
+    for(const how of FLIT?['open']:['open','block']){const o=go(-1,how);if(Math.abs(o.hp-.86)>.03)bad.push(`${how}: armour left ${o.hp.toFixed(2)}, not .86`);if(o.back<6||o.back>9)bad.push(`${how}: thrown ${o.back.toFixed(1)} m`);if(o.blk!=(how=='block'))bad.push(how+': guard up was '+o.blk);if(foe.gripBy||foe.vel.length()>9)bad.push(how+': never let go')}
+    ramShot();if(me.job)bad.push('ready again at once');clean(-1);shotCd=0;beginArm(foe,me,'R');ramShot();if(me.job)bad.push('starts while the enemy has your arm');if(go(-1,'broken').was)bad.push('fires with a broken arm');if(go(14).hp<1)bad.push('lands from 21 m');
+    clean(-1);shotCd=0;ai.hp=.1;ramShot();till(()=>!me.job,300);if(state!='down'||foe.gripBy)bad.push('the last of the armour: '+state);return bad}),
   'winning ends in "won"':()=>quick(()=>{const bad=[];for(const knee of[true,false]){clean(-2);beat(knee);if(state!='down'){bad.push('beaten enemy, but the game says '+state);continue}
       till(()=>{if(canRip())want.f=time+1;else if(canGrab())want.e=time+1;else if((me.held||me.job?.heave)&&time%.2<.02)hit('R');return state=='won'},1800);if(state!='won')bad.push(`${knee?'kneeling':'standing'} wreck: still ${state} after 30 s`)}
     return bad}),
