@@ -34,10 +34,25 @@ Write your name and step here and push it before you start. Clear it when you st
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
+## The first mech's paint: redo it
+
+The owner on the navy and bone white in test build 6: **"I don't like the paint jobs. Stop giving them their own super vibrant color."** That is a rule for every mech from now on: no mech gets a bright colour of its own.
+
+- [ ] Repaint the first mech in dull, worn military colours: greys, dark metal, drab greens or browns, low contrast between the two tones, markings barely there. They also asked to get away from the olive and sand it had before, so don't just go back
+- [ ] Show two or three versions as pictures first, in the arena sun and in the hangar, and let the owner pick
+- [ ] Friend and enemy stay nearly the same colour, the enemy with its red eye
+- Quick way: `tools/repaint.py`. Take the unpainted file first (`git checkout 7bb38f5 -- mech.glb`), change `PAINT`, run it, build. A starting point nobody has looked at yet: main `0x3a3e3f`, second `0x625f56`, marks `0x6a5636`
+- Only the paint. The model itself is the owner's
+
 ## The hangar: yours to finish
 
 The owner asked for it to be "super fleshed out", then said to leave it for you. What is there (`game_hangar.js`, rebuilt 2026-12-23) runs without errors in about 225 to 290 draw calls: ribbed walls, blast door, control room, lattice gantries whose clamps let go when a mech wakes, a crane carrying a spare arm, racks, carts, a lift truck, live screens, a crew that walks and welds, bay 3 with a half-built frame.
 
+- [ ] **The people (owner: one is "just in the default position, not lively at all", and "I don't want them just standing randomly").** Everyone needs a reason to be there. Either they work on the mech, or they stand ready to be sent to war
+  - Working: kneeling at an ankle with a wrench, welding a plate, reaching up into a knee, climbing the ladder, typing at a screen, waving the crane in. Hands on something, and moving the whole time
+  - Ready for war: pilots lined up in front of the blast door, helmets on, hands behind their backs, an officer walking along the line
+  - Where: `crew()` and `life()` in `game_hangar.js` (kinds `walk`, `stand`, `weld`). The stiff ones are the `stand` people and the two on the gantries, which are placed in `add()` under `if(pilot)`. Joints are named `p_upperL`, `p_foreL`, `p_thighL`, `p_shinL`, `p_head` and so on
+  - Check close-ups of each person, not only the whole hall
 - [ ] The wall panels are big flat squares. Give them ribs, seams, signs, cable trays
 - [ ] The key light burns the floor and washes the mech out pale. Lower it, let the navy show
 - [ ] The people in the control room are plain capsules. Use the pilot model, put desks and lit screens in there
@@ -61,7 +76,7 @@ The owner on the one in test build 6: **"This is hideous."** They didn't say whi
 - **Jet slam** was "curling into a ball". It is a jump now (`SLAM` in `game_light.js`)
 - **Gutline finish** was held so close it sat .5 m inside the cockpit. Everything is out at arm's length, and the throw is a full turn of the body
 - **The enemy's leap** (`crouch`, `leaping`, `missed`, `SNATCH`): backs off to 8 m, jumps .52 s, and the hand is already on its way. A dash beats it 6 of 6, standing still or walking back loses 6 of 6
-- **The first mech is navy and bone white** (`tools/repaint.py`, on the pictures inside `mech.glb`; `mech_look.py` still has the old olive, so run the script again after a new export). **The enemy wears nearly the same paint** with a red eye: the owner doesn't want friend and enemy to look so different
+- **The first mech is navy and bone white: rejected, see above** (`tools/repaint.py`, on the pictures inside `mech.glb`; `mech_look.py` still has the old olive, so run the script again after a new export). **The enemy wears nearly the same paint** with a red eye: the owner doesn't want friend and enemy to look so different
 - `mech_blend.py` could not build the first mech at all any more (a missing `SPEC` import). Fixed, not baked since
 - **Loading screen** (`LOAD`, `#load`; the look was rejected, see above): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
 - `tools/watch.js`: picture sheets, clipping and jump checks for any move in the viewer

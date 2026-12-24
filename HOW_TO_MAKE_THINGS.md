@@ -146,8 +146,10 @@ Read `MAKING_A_MECH.md`. **The owner decides the bodies.** Don't start one witho
 
 # 7. Colour and paint
 
-- One main colour, one second tone, one accent on less than a twentieth of it. **Dark and dirty beats bright.** Our first navy looked like a toy at half brightness; the right one looks nearly black in shade.
-- Disliked: orange on grey. Taken: white with red marks (the light mech), navy with bone white (the first mech). A new mech needs its own pair.
+- **No vibrant colours.** The owner: "Stop giving them their own super vibrant color." A mech is told apart by its shape, not by its paint. Greys, dark metal, drab tones, worn and dirty.
+- One main tone, one second tone close to it, markings barely there.
+- Rejected: orange on grey, navy with bone white. Taken: the light mech's pale armour with small red marks.
+- Show two or three paints as pictures before settling on one.
 - **You and the enemy wear nearly the same paint.** The owner said so. The enemy differs by its red eye and a slight warm tint, nothing more.
 - Wear goes where hands and edges are: bright scratches on corners, dirt in seams, rust running *down* from bolts.
 - Changing colours without a new bake: `tools/repaint.py`, half a minute.
@@ -158,6 +160,7 @@ Read `MAKING_A_MECH.md`. **The owner decides the bodies.** Don't start one witho
 The hangar (`game_hangar.js`) is the example.
 
 - **Ask what happens here, then build that.** A repair hall has a crane, racks, tool carts, hoses on the floor, someone welding. Random crates in the dark are not a place.
+- **People have a job.** Nobody just stands there, and nobody is ever in the pose the model came in. They work on something with their hands, or they are lined up ready to go to war.
 - **Things that move:** a crane that crawls, people walking, sparks, screens that change, steam. Five small ones are enough.
 - **Light in layers:** the thing you look at is brightest, a cool rim behind it, warm lamps far back, and enough soft light that nothing is plain black.
 - **Real things have a size.** Put a person in it. Doors 9 m, rails 1 m, a barrel 1.1 m.
