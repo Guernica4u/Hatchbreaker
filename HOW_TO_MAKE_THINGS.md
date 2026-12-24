@@ -2,6 +2,17 @@
 
 For anyone who wants to help, and for their Claude. It is long on purpose: almost every line is something that was made wrong first, shown to the owner, and thrown out. Read it before you model, animate or build anything, and use the checklists.
 
+**This page is the short course. The full notes are in the folder `notes/`, in six parts, each short enough to read in one go:**
+
+| Read | When |
+|---|---|
+| [`notes/1-what-the-owner-said.md`](notes/1-what-the-owner-said.md) | **Always, first.** Every piece of feedback so far, in the owner's words, with what to take from it, what is liked and must not be touched, and how to read what they say |
+| [`notes/2-animation-and-poses.md`](notes/2-animation-and-poses.md) | Any move. Both bodies measured, every pose number explained, the timing of every punch and big move |
+| [`notes/3-code-recipes.md`](notes/3-code-recipes.md) | Any move, ability or person. A complete example that runs, every helper, poses for people, the traps |
+| [`notes/4-models-paint-places.md`](notes/4-models-paint-places.md) | Props, weapons, paint, the hangar, new maps |
+| [`notes/5-effects-sound-display.md`](notes/5-effects-sound-display.md) | Every effect and sound with its strength, the view, the display, words on screen, menus |
+| [`notes/6-the-open-jobs.md`](notes/6-the-open-jobs.md) | A full brief for each open job: beat by beat, what the body does, what you see, what you hear, what will go wrong |
+
 `FOR_CONTRIBUTORS.md` explains how the code works. `MAKING_A_MECH.md` has the technique for a whole new mech body. This file is about **making it land**.
 
 Contents: 1 why things miss · 2 how to start a job · 3 animation · 4 the numbers · 5 the camera · 6 modelling · 7 colour and paint · 8 places (hangar, maps) · 9 sound, blood, effects · 10 checking your own work · 11 showing it · 12 worked examples · 13 what to tell your Claude
@@ -229,10 +240,24 @@ If one fails, fix it and take the pictures again. The first version of nearly ev
 
 **Losing to a kick.** It was a black screen and a thump. Now the picture flickers back just in time to see the boot coming, the glass cracks, and you go over backwards with the machine. **Show the worst moment, don't hide it.**
 
+**The lost combos.** A new feature (hold for a heavy punch) made ordinary punches wait until the button came up, and dropped a click if the other button was still down. Every test passed: the bot doesn't use a mouse. The owner felt it at once: *"There's no more combos."* Only 5 of 10 clicks threw a punch. **Test what the player does with their hands, not only what the game does.** `clicking(.35,.09)` in `tools/dev.js` presses real buttons.
+
+**The harpoon in the hand.** Clamped to the wrist it was solid, never slipped, passed every check, and was wrong: *"Make it so he's actually holding it, like it's a knife."* A thing can be free of faults and still not be what somebody would do.
+
 # 13. What to tell your Claude
 
 Copy this, fill in the last line:
 
-> Pull first. Read `HANDOFF.md`, then `HOW_TO_MAKE_THINGS.md` all the way through, then the parts of `FOR_CONTRIBUTORS.md` you need. Before you change anything, make a picture sheet of how it looks now and tell me in one sentence what is wrong with it. Change only that. Then make the same sheet again, from the side and from the cockpit, open both pictures, and go through the checklist in part 10 out loud. If anything on it fails, fix it and look again before you show me. Work on a branch. The job is: ...
+> Pull first. Read `HANDOFF.md`, then `HOW_TO_MAKE_THINGS.md` and `notes/1-what-the-owner-said.md` all the way through, then the other parts of `notes/` the table names for this job, and its brief in `notes/6-the-open-jobs.md`. Tell me in five lines what you learned that matters for this job. Before you change anything, make a picture sheet of how it looks now and tell me in one sentence what is wrong with it. Change only that. Then make the same sheet again, from the side and from the cockpit, open both pictures, and go through the checklist in part 10 out loud. If anything on it fails, fix it and look again before you show me. Work on a branch. The job is: ...
+
+Shorter ones for single steps:
+
+> Look only, change nothing: make picture sheets of [the move] from the side and the cockpit, open them, and list everything that is wrong, worst first, each with the time it happens.
+
+> Compare your new sheet with the old one, frame by frame. What got worse?
+
+> You are the owner. Read `notes/1-what-the-owner-said.md` again and tell me what they would complain about in these pictures.
+
+That last one is the most useful sentence on this page. Use it before every time you show something.
 
 If the result still feels off, don't say "make it better". Say which of the five parts in part 3 is weak: ready, wind-up, strike, hit or follow-through. That one sentence saves three rounds.

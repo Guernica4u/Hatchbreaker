@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first. **Making anything you can see (a move, a model, a place)? Read `HOW_TO_MAKE_THINGS.md` all the way through:** the owner asked for it because work kept missing the mark.
+**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first. **Making anything you can see (a move, a model, a place)? Read `HOW_TO_MAKE_THINGS.md` all the way through, and the parts of `notes/` it points to:** the owner asked for it because work kept missing the mark.
 
 ## Who is on what
 
@@ -43,6 +43,8 @@ Write your name and step here and push it before you start. Clear it when you st
 
 ## The first mech's paint: redo it
 
+Full brief with three palettes to try: `notes/6-the-open-jobs.md`, part E.
+
 The owner on the navy and bone white in test build 6: **"I don't like the paint jobs. Stop giving them their own super vibrant color."** That is a rule for every mech from now on: no mech gets a bright colour of its own.
 
 - [ ] Repaint the first mech in dull, worn military colours: greys, dark metal, drab greens or browns, low contrast between the two tones, markings barely there. They also asked to get away from the olive and sand it had before, so don't just go back
@@ -52,6 +54,8 @@ The owner on the navy and bone white in test build 6: **"I don't like the paint 
 - Only the paint. The model itself is the owner's
 
 ## The hangar: yours to finish
+
+Full brief, who stands where and doing what: `notes/6-the-open-jobs.md`, part F. Working poses for people: `notes/3-code-recipes.md`.
 
 The owner asked for it to be "super fleshed out", then said to leave it for you. What is there (`game_hangar.js`, rebuilt 2026-12-23) runs without errors in about 225 to 290 draw calls: ribbed walls, blast door, control room, lattice gantries whose clamps let go when a mech wakes, a crane carrying a spare arm, racks, carts, a lift truck, live screens, a crew that walks and welds, bay 3 with a half-built frame.
 
@@ -70,7 +74,7 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 
 ## Build these: the abilities and cores
 
-**The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit.
+**The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit. **Each one is planned beat by beat in `notes/6-the-open-jobs.md`, parts A to D.**
 
 Same for all: abilities on Q and R, the core on its own key (C is free, tell the owner). The display has the places already: `abilities:[0..1,0..1]` and `core:0..1` in `hud.update`. The names are working names, the owner gives the real ones. The numbers are starting points: play it, change them, write down what you changed.
 
@@ -112,6 +116,8 @@ The owner's own idea, by voice: "he throws the gut line, he flies in the air and
 After these: let the enemy use them too, each with a wind-up you can see coming. Ask the owner how strong they feel before changing anything else.
 
 ## The loading screen: redo the look
+
+Full brief with three directions: `notes/6-the-open-jobs.md`, part G.
 
 The owner on the one in test build 6: **"This is hideous."** They didn't say which part, so don't polish it, start the design over.
 
