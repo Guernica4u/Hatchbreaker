@@ -30,6 +30,12 @@ Write your name and step here and push it before you start. Clear it when you st
   - Still open: the core (ultimate), Gutline as an enemy, balance by hand
 - **Making another mech? Read `MAKING_A_MECH.md` first:** what we learned about modelling, what a new mech keeps, what it must have for itself.
 - `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
+  - Job 1 is done by Palewoods on the branch `game-test`: `node tools/test.js` checks the built game in about half a minute. Found with it, not fixed: aimed low, several enemy punches miss someone standing 4.3 m away, see the pull request
+  - Job 2 is done by Palewoods on the branch `bot-fights` (built on `game-test`): `node tools/balance.js` runs 400 bot fights and all arm-grab odds in about two minutes and writes `tools/reports/balance.md`
+  - Job 3 is done by Palewoods on the branch `clipping` (built on `bot-fights`): `node tools/clipping.js` steps through 380 moves in about a minute and a half and writes `tools/reports/clipping.md`. Worst: the light mech's feet go up to 1 m into the sand once it lies beaten on its back
+  - Job 4 is done by Palewoods on the branch `browsers` (built on `clipping`): `node tools/browsers.js` tries every browser it finds at five window sizes and writes `tools/reports/browsers.md`. Chrome and Firefox work everywhere; Edge still has to be run on a computer that has it
+  - Job 5 is done by Palewoods on the branch `page-size` (built on `browsers`): `node tools/size.js` weighs the page, tries 16 ways to shrink it on copies and writes `tools/reports/size.md`. 34 MB can become 19 MB without one changed pixel. The slow opening is the graphics card getting ready, not the size
+  - Job 6 is done by Palewoods on the branch `code-map`: `node tools/map.js` writes `tools/reports/code-map.md`, a list of every named function and settings block with its line and one sentence. A new function needs its sentence in `tools/map_notes.txt`; the script says which are missing.
 - Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
