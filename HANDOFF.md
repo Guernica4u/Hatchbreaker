@@ -56,11 +56,17 @@ Write your name and step here and push it before you start. Clear it when you st
    - Likely cause, read from the code, not yet looked at: in `JOBS.brace` both fists go to nearly the same place, `L:[-.5,-.42,1.72]` and `R:[-.5,-.5,2.08]`. That is .36 m apart in depth, and a fist is 1.1 m thick, so they sit inside each other
    - Put one forearm clearly in front of the other, a full arm's thickness apart (about 1.2 m), or don't cross them: two arms side by side, tilted, with a gap to see through. Then the two arms need to move a little on their own: one takes a hit, the other gives later
    - Check with pictures from the side, the front and the cockpit for the whole hold, not one frame. `clips` only knows the right arm against your own hull, not arm against arm
-5. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
-6. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
-7. Balance, by hand, with the owner
-8. The Gutline as an enemy weapon
-9. **After all that:** Meltdown and the light mech's core
+5. **Ram Shot is "a bit finicky".** The owner didn't say more, so these are guesses from reading the code. Try each by hand first
+   - **Q does nothing in the middle of a punch**, and says nothing (`me.act` in `ramShot`). While somebody is throwing punches that is most of the time. Remember the press for about .6 s and fire as soon as the punch may chain (as `want` does for F and E)
+   - It is just as silent when he is overheated or it is still recharging. Give a small click and a short message
+   - **A miss costs the full 8 s.** He steps aside or you are a bit too far at .66 s (`reach` 5.9, facing within .6 rad), and it is gone. Give most of the wait back on a miss (2 s is enough), as the Gutline does when it is called off
+   - Once it is winding up, help more: turn a little toward him, close the distance from further away
+   - Done when: Q pressed at any moment of a string of punches fires every time, and it lands on someone who only walks
+6. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
+7. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+8. Balance, by hand, with the owner
+9. The Gutline as an enemy weapon
+10. **After all that:** Meltdown and the light mech's core
 
 ### Experiments (owner, 2026-12-23, by voice)
 
@@ -112,7 +118,7 @@ Same for all: abilities on Q and R, the core on its own key (C is free, tell the
 
 ### [x] 1. First mech, Q: Ram Shot
 
-Built 2026-12-23. **The owner has not played it yet.** `SHOT` has the numbers, `ramShot` starts it, `JOBS.shot` is the move, `snd.ramshot` the four sounds.
+Built 2026-12-23. The owner on it: **"a bit finicky", see "What comes first now".** `SHOT` has the numbers, `ramShot` starts it, `JOBS.shot` is the move, `snd.ramshot` the four sounds.
 
 - Fist lands at .66 s, the piston fires at .72. .14 armour, 8 s wait, .18 heat, thrown back about 7.5 m, reels .9 s after the slide. Lands from up to 8 m away if you face him
 - Through a block it does the same, throws his arms wide and wears both of them by .15

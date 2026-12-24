@@ -101,6 +101,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 
 - First mech: "a little bit too heavy. His hits take a little bit too long and they do a little bit too much damage." → Heavy should be felt in the hit, not in the waiting.
 - Brace: "it ain't bad", but "his arms are literally like stuck together." → Two limbs need air between them. Crossed arms are one in front of the other, never one inside the other.
+- Ram Shot: "a bit finicky." → A key press must always do something: the move, or a reason why not.
 
 ## The display and words
 
