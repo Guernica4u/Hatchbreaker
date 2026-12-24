@@ -97,6 +97,11 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 | Loading screen | "This is hideous". Two builds later: "still really, really bad" | Nobody had touched it. See part 6 |
 | Hangar crew, second version | "Everyone is in the same exact outfit, and a lot of them are just doing hoopla" | Clothes say what somebody does: overalls, welding mask, hi-vis, flight suit, officer's cap. And from far away it must be clear what each one is working on, or they are just waving their arms |
 
+## After Ram Shot and Brace (2026-12-23)
+
+- First mech: "a little bit too heavy. His hits take a little bit too long and they do a little bit too much damage." → Heavy should be felt in the hit, not in the waiting.
+- Brace: "it ain't bad", but "his arms are literally like stuck together." → Two limbs need air between them. Crossed arms are one in front of the other, never one inside the other.
+
 ## The display and words
 
 - "Why is it talking like there's a god inside of my Titan? Just say 'arm grappled'." → Short machine readouts.

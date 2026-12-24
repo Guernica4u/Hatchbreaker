@@ -47,11 +47,20 @@ Write your name and step here and push it before you start. Clear it when you st
 2. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
    - Clothes by job: mechanics in worn overalls, a welder with mask and apron, signaller and driver in hi-vis, pilots in flight suits with helmets, an officer in a cap and coat, control room in shirts and headsets. Different heights and builds, some sleeves rolled up. Dull colours, nothing bright but the hi-vis
    - Go through all 22 and ask what each is doing. If you can't tell from the far camera, give them a real task with a thing in their hands that touches the mech, or take them out. Fewer people who really work beat 22 who fidget
-3. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
-4. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
-5. Balance, by hand, with the owner
-6. The Gutline as an enemy weapon
-7. **After all that:** Brace, Meltdown and the light mech's core
+3. **The first mech is a bit too heavy.** "His hits take a little bit too long and they do a little bit too much damage." *A little* of both, not a new fighter
+   - Quicker: `me.rate` runs all his punches, nothing sets it for you today. Try 1.15 when you are the first mech, in `build()`. That leaves him as an enemy alone; the times in `MOVES` would change both
+   - Less damage: the `hurtFoe(pw*(mv.jab?.042:.06)...)` line in `onHit`. Try 15 % less for him only (`!LIT`). Look at the heavy punches, Ram Shot and Brace too, so they stay in proportion
+   - More punches a second also means more heat a second (`warm`, .11 each). Lower it by about as much as the speed goes up
+   - Then `clicking(.35,.09)`, so no clicks get lost, and `node tools/balance.js`. He won 100 of 100 before, so a harder fight is fine
+4. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
+   - Likely cause, read from the code, not yet looked at: in `JOBS.brace` both fists go to nearly the same place, `L:[-.5,-.42,1.72]` and `R:[-.5,-.5,2.08]`. That is .36 m apart in depth, and a fist is 1.1 m thick, so they sit inside each other
+   - Put one forearm clearly in front of the other, a full arm's thickness apart (about 1.2 m), or don't cross them: two arms side by side, tilted, with a gap to see through. Then the two arms need to move a little on their own: one takes a hit, the other gives later
+   - Check with pictures from the side, the front and the cockpit for the whole hold, not one frame. `clips` only knows the right arm against your own hull, not arm against arm
+5. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
+6. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+7. Balance, by hand, with the owner
+8. The Gutline as an enemy weapon
+9. **After all that:** Meltdown and the light mech's core
 
 ### Experiments (owner, 2026-12-23, by voice)
 
@@ -114,7 +123,7 @@ Built 2026-12-23. **The owner has not played it yet.** `SHOT` has the numbers, `
 
 ### [x] 2. First mech, R: Brace
 
-Built 2026-12-23. **The owner has not played it yet.** `BRACE` has the numbers, `digIn` starts it, `JOBS.brace` is the move, `soak` is what a hit does to you in it, `snd.brace` the sounds and the third number of `snd.hum` the hum.
+Built 2026-12-23. The owner on it: "it ain't bad", but **the arms look stuck together, see "What comes first now"**. `BRACE` has the numbers, `digIn` starts it, `JOBS.brace` is the move, `soak` is what a hit does to you in it, `snd.brace` the sounds and the third number of `snd.hum` the hum.
 
 - Hold R, at most 3.25 s. He drops low with his forearms crossed and can turn but not walk. Let go: arms open, the right fist lands .44 s later
 - A quarter of each hit gets through, the rest is stored. No worn limbs, hardly any push. The punch does .08 plus .9 of what is stored, .3 at most. Three normal punches make about .22. 10 s wait, .22 heat altogether
