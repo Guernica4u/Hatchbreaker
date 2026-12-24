@@ -31,6 +31,7 @@ Write your name and step here and push it before you start. Clear it when you st
 - **Making another mech? Read `MAKING_A_MECH.md` first:** what we learned about modelling, what a new mech keeps, what it must have for itself.
 - `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
   - Job 1 is done by Palewoods on the branch `game-test`: `node tools/test.js` checks the built game in about half a minute. Found with it, not fixed: aimed low, several enemy punches miss someone standing 4.3 m away, see the pull request
+  - Job 2 is done by Palewoods on the branch `bot-fights` (built on `game-test`): `node tools/balance.js` runs 400 bot fights and all arm-grab odds in about two minutes and writes `tools/reports/balance.md`
 - Nobody on the rest. The new cockpit display is on `main`, not yet played by hand. Next: the pilot grab animation, ask the owner first
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
