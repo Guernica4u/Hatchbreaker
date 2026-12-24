@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first.
+**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first. **Making anything you can see (a move, a model, a place)? Read `HOW_TO_MAKE_THINGS.md` all the way through:** the owner asked for it because work kept missing the mark.
 
 ## Who is on what
 
@@ -34,9 +34,33 @@ Write your name and step here and push it before you start. Clear it when you st
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
+## The hangar: yours to finish
+
+The owner asked for it to be "super fleshed out", then said to leave it for you. What is there (`game_hangar.js`, rebuilt 2026-12-23) runs without errors in about 225 to 290 draw calls: ribbed walls, blast door, control room, lattice gantries whose clamps let go when a mech wakes, a crane carrying a spare arm, racks, carts, a lift truck, live screens, a crew that walks and welds, bay 3 with a half-built frame.
+
+- [ ] The wall panels are big flat squares. Give them ribs, seams, signs, cable trays
+- [ ] The key light burns the floor and washes the mech out pale. Lower it, let the navy show
+- [ ] The people in the control room are plain capsules. Use the pilot model, put desks and lit screens in there
+- [ ] The floor lamps are black boxes from the front, and the lift truck is crude
+- [ ] Bay numbers on the wall are half behind the gantry beam
+- [ ] Look at it in all three views: from far, on each mech, and in red for the opponent. Then the owner has to see it
+- Keep: both mechs standing in it, the flight into the eye at the end, and its speed (one mesh per material through `pour`)
+
+## Test build 6 (2026-12-23, owner's words, typed)
+
+- **Losing to a one-armed enemy:** "make the enemy actually kick you". He does (`JOBS.boot` on you, `blackout`, `execute`). The dead screen flickers back as the foot comes, the glass cracks, and you go over with the machine and see it (`me.rag` in `camera()`), then the thump and dark
+- **Jet slam** was "curling into a ball". It is a jump now (`SLAM` in `game_light.js`)
+- **Gutline finish** was held so close it sat .5 m inside the cockpit. Everything is out at arm's length, and the throw is a full turn of the body
+- **The enemy's leap** (`crouch`, `leaping`, `missed`, `SNATCH`): backs off to 8 m, jumps .52 s, and the hand is already on its way. A dash beats it 6 of 6, standing still or walking back loses 6 of 6
+- **The first mech is navy and bone white** (`tools/repaint.py`, on the pictures inside `mech.glb`; `mech_look.py` still has the old olive, so run the script again after a new export). **The enemy wears nearly the same paint** with a red eye: the owner doesn't want friend and enemy to look so different
+- `mech_blend.py` could not build the first mech at all any more (a missing `SPEC` import). Fixed, not baked since
+- **Loading screen** (`LOAD`, `#load`): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
+- `tools/watch.js`: picture sheets, clipping and jump checks for any move in the viewer
+- **Ideas for the missing abilities, nobody has chosen yet, don't build them:** FM-07: *Ram shot* (left piston fires on contact, breaks a block, throws them back) and *Brace* (plants its feet, takes hits, gives them all back in one blow), core *Meltdown* (no overheating and burning fists for a few seconds, then a forced shutdown). LM-02 core: *Wirework* (three lines into arms and chest, then one pull)
+
 ## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
 
-These win over older lines. On the branch `grab-test`, label "TEST BUILD 5". The owner played build 4 and liked it ("these are actually good"); build 5 is their list after that and has not been played yet.
+These win over older lines. On the branch `grab-test`, label "TEST BUILD 6". The owner has played up to build 5; build 6 has not been played yet.
 
 - **The light mech rips the hatch and grabs the pilot by hand too** (F, then E). His finisher is not the crush: he throws the pilot into the sky and **punches them into oblivion** (`FINISH.light`, `JOBS.launch` with the heavy left punch, meeting point `LAUNCH.light`). Winning the hatch battle runs on into the same rip. R on a beaten enemy is still the Gutline.
 - **The close Gutline is its own job now**, `stab()`, times in `STAB`. The owner found the normal stab too fast to see and the finisher "finicky". Causes: the wind-up was off screen, the arm covered the view, the hands were below the picture during the heaves, and the fist teleported 2.2 m twice.

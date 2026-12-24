@@ -237,7 +237,7 @@ def skin(mat, prof, x0, x1, t, gap=.012, flare=0, sub=None):
         bolts([a.lerp(b, f) + V((x, 0, 0)) + n * t for f in (.06, .94) for x in (x0 + .03, x1 - .03)], n, .011)
 
 KIND = os.environ.get('MECH', '')                                       # '' is the first mech, 'light' the light one: its parts are in mech_light.py
-from mech_look import make_materials, NEW
+from mech_look import make_materials, NEW, SPEC
 MAT = make_materials(NEW, .5) if KIND else make_materials()
 def run(f): exec(compile(open(os.path.join(HERE, f), encoding='utf-8').read(), f, 'exec'), globals())
 NAME = 'mech_' + KIND if KIND else 'mech'

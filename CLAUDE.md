@@ -4,6 +4,7 @@ A first-person mech brawler. You are the machine: punch, block, dash, break the 
 
 - **"Continue the last task"** means: pull, open `HANDOFF.md`, and do the first unticked step, going down the "Roadmap". Don't stop to ask what the task is.
 - **First time in this repo:** read `FOR_CONTRIBUTORS.md`. It explains how the code fits together, how to test, and what has already been tried and rejected.
+- **Making anything visible (a move, a model, a place):** read `HOW_TO_MAKE_THINGS.md` first, all of it, and go through its checklist with pictures before you show anyone.
 - **Making or changing a mech:** read `MAKING_A_MECH.md` first. It has what the owner liked, rejected, and what every new mech needs.
 - Update `HANDOFF.md` with every change.
 

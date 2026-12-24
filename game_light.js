@@ -24,7 +24,14 @@ const hv=(s,k)=>{const o=s=='L'?'R':'L';return{name:'Heavy punch',heavy:1,chain:
 MOVES.l_hvL=hv('L',1);MOVES.l_hvR=hv('R',-1);
 const SETS={L:['l_jab','l_jab','l_body','l_jab','l_hook','l_jab','l_upper'],R:['l_cross','l_rbody','l_cross','l_back','l_cross','l_over']};
 // first ability. Straight up and down from a standstill; the game and the room carry it forward at a walk and further at a sprint. up / down = when it leaves and lands
-const SLAM={name:'Jet slam',up:.34,down:1.15,chain:1.75,end:2.2,keys:[{t:.32,e:'io',pel:[0,-1.45,-.1],prot:[14,0,0],tor:[14,0,0],L:[2.2,-1.6,-.4,0],R:[2.2,-1.6,-.4,0],Lp:[1,0,-1],Rp:[1,0,-1]},{t:.78,e:'out',pel:[0,2.6,.5],prot:[-6,0,0],tor:[-10,0,0],L:[.8,1.9,.7,0],R:[.8,1.9,.7,0],Lp:[1,.2,.2],Rp:[1,.2,.2],fL:f(.9,.1,2.3,6,34),fR:f(-.9,-.6,2.0,-6,44)},{t:.95,e:'lin',pel:[0,2.65,.7],prot:[2,0,0],tor:[-12,0,0]},{t:1.14,e:'in',pel:[0,-1.25,1.1],prot:[24,0,0],tor:[24,0,0],L:[.55,1.0,3.9,2],R:[.55,1.0,3.9,2],Larc:[.7,5.6,4.4,2],Rarc:[.7,5.6,4.4,2],Lp:[1,0,0],Rp:[1,0,0],fL:f(1.1,1.4,0,10),fR:f(-1.1,-.2,0,-20,20)},{t:1.45,e:'lin',pel:[0,-1.32,1.1],prot:[24,0,0],tor:[26,0,0],L:[.55,.92,3.9,2],R:[.55,.92,3.9,2]},{t:1.85,e:'io',pel:[0,-.6,.4],prot:[8,0,-6],tor:[8,0,0],L:[1.4,-.7,1.85,0],R:[1.45,-.6,1.5,0]}],ev:[[.34,'jet','',.75],[1.15,'slam','L',1.8]]};
+// A jump, not a hop with the knees tucked: feet stay planted while it loads, everything stretches on the way up with the legs trailing, arms go overhead, one knee drives up at the top, then down on both fists
+const SLAM={name:'Jet slam',up:.34,down:1.15,chain:1.75,end:2.2,keys:[
+ {t:.26,e:'io',pel:[0,-1.55,-.2],prot:[18,0,0],tor:[20,0,0],L:[1.6,-1.35,-1.35,0],R:[1.6,-1.35,-1.35,0],Lp:[.7,.3,-1],Rp:[.7,.3,-1],fL:f(1.05,.7,0,8),fR:f(-1.05,-.6,0,-14,6)},
+ {t:.34,e:'in',pel:[0,-.1,.15],prot:[4,0,0],tor:[2,0,0],L:[1.35,-.6,1.4,0],R:[1.35,-.6,1.4,0],fL:f(1.0,.35,0,6,30),fR:f(-1.0,-.65,0,-10,38)},
+ {t:.52,e:'out',pel:[0,2.7,.35],prot:[-9,0,0],tor:[-13,0,0],L:[.95,2.15,.75,0],R:[.95,2.15,.75,0],Lp:[1,.1,.2],Rp:[1,.1,.2],fL:f(.92,-.35,1.95,4,56),fR:f(-.92,-1.0,1.8,-4,66)},
+ {t:.76,e:'out',pel:[0,4.25,.45],prot:[-10,0,0],tor:[-15,0,0],L:[.85,2.3,.2,0],R:[.85,2.3,.2,0],fL:f(.95,-.2,3.6,4,46),fR:f(-.95,-1.45,3.45,-4,72)},
+ {t:.93,e:'io',pel:[0,4.0,.75],prot:[4,0,0],tor:[-10,0,0],L:[.8,2.25,-.35,0],R:[.8,2.25,-.35,0],fL:f(1.0,1.1,3.95,6,14),fR:f(-.95,-1.5,3.25,-6,64)},
+ {t:1.14,e:'in',pel:[0,-1.25,1.1],prot:[24,0,0],tor:[24,0,0],L:[.55,1.0,3.9,2],R:[.55,1.0,3.9,2],Larc:[.7,5.6,4.4,2],Rarc:[.7,5.6,4.4,2],Lp:[1,0,0],Rp:[1,0,0],fL:f(1.1,1.4,0,10),fR:f(-1.1,-.5,0,-20,38)},{t:1.45,e:'lin',pel:[0,-1.32,1.1],prot:[24,0,0],tor:[26,0,0],L:[.55,.92,3.9,2],R:[.55,.92,3.9,2]},{t:1.85,e:'io',pel:[0,-.6,.4],prot:[8,0,-6],tor:[8,0,0],L:[1.4,-.7,1.85,0],R:[1.45,-.6,1.5,0]}],ev:[[.34,'jet','',.75],[1.15,'slam','L',1.8]]};
 // how far it flies: standing, walking, sprinting (metres), picked by how fast it is going
 const LEAP=v=>v<1.5?0:v<7?5.5:12;
 // arms while sprinting: elbows bent, swinging against the legs. a = where in the stride, 0 to 2 pi, left foot landing at 0

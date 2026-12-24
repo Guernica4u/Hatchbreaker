@@ -2,6 +2,7 @@
 
 Everything you need to work on Hatchbreaker, for people and for their Claude. Three files, in this order:
 
+0. `HOW_TO_MAKE_THINGS.md`, before you make anything that can be seen.
 1. `HANDOFF.md`: what to build now, step by step. **"Continue the last task" means: open it and do the first unticked step.**
 2. This file: how the game works inside, how to test it, and what has already been tried.
 3. `CLAUDE.md`: the short version. Claude Code reads it by itself.

@@ -72,7 +72,7 @@ class Mech{
   walk(d){const c=Math.cos(this.yaw),n=Math.sin(this.yaw),sp=Math.hypot(this.vel.x,this.vel.z);
     for(const s of['L','R']){const F=this.feet[s],O=this.feet[s=='L'?'R':'L'],f=this.cur['f'+s],dx=f[0]-F.lx,dz=f[1]-F.lz;F.lx=f[0];F.lz=f[1];F.x+=dx*c+dz*n;F.z+=-dx*n+dz*c;
       const X0=this.pos.x+f[0]*c+f[1]*n,Z0=this.pos.z-f[0]*n+f[1]*c;
-      if(F.u>=0){F.u+=d/F.dur;const u=Math.min(1,F.u),e=u*u*(3-2*u),left=(1-u)*F.dur+F.dur*.55,tx=X0+this.vel.x*left,tz=Z0+this.vel.z*left;F.x=F.fx+(tx-F.fx)*e;F.z=F.fz+(tz-F.fz)*e;F.yaw=F.fy+wrap(this.yaw-F.fy)*e;F.lift=Math.sin(Math.PI*u)*F.h;
+      if(F.u>=0){F.u+=d/F.dur;const u=Math.min(1,F.u),e=u*u*(3-2*u),left=(1-u)*F.dur+F.dur*.55,tx=X0+this.vel.x*left,tz=Z0+this.vel.z*left;const nx=F.fx+(tx-F.fx)*e-F.x,nz=F.fz+(tz-F.fz)*e-F.z,go=Math.hypot(nx,nz),most=(20+sp)*d,q=go>most?most/go:1;F.x+=nx*q;F.z+=nz*q;F.yaw=F.fy+wrap(this.yaw-F.fy)*e;F.lift=Math.sin(Math.PI*u)*F.h;
         if(u>=1){F.u=-1;F.lift=0;F.still=0;if(this.lame[s]>.5){this.sp.pelv[1]-=2;this.sp.torv[1]+=(s=='L'?1:-1)*34}this.sp.pelv[1]-=.9+sp*.16;this.sp.torv[1]+=(s=='L'?1:-1)*(5+sp*2);this.on('step',s,clampN(.4+sp*.09,.4,1))}}
       else{const ex=F.x-X0,ez=F.z-Z0,er=Math.hypot(ex,ez),ey=Math.abs(wrap(this.yaw-F.yaw));F.still+=d;
         if(O.u<0&&!this.fall&&(er>.5||ey>.42||(F.still>.45&&!this.act&&(er>.14||ey>.12))||(sp>1.5&&F.still>.05&&O.still<F.still&&er>.25))){F.u=0;F.fx=F.x;F.fz=F.z;F.fy=F.yaw;F.dur=clampN(.42-sp*.035,.2,.42);F.h=clampN(.16+sp*.06,.16,.5)*(1-.93*this.lame[s])}
