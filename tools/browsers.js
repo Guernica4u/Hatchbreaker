@@ -57,8 +57,9 @@ async function layout(b,p,s,mech){const r=row(b,s),got={};let n=0;const check=as
   p.errors.forEach(e=>r.errors.add(e));(await p.run('errs')).forEach(e=>r.errors.add(e))}
 
 const names=Object.keys(FOUND).filter(b=>FOUND[b]),version={},t0=Date.now(),log=m=>console.error(`${Math.round((Date.now()-t0)/1000)} s  ${m}`),fail=(b,s,what)=>e=>row(b,s).errors.add(what+': '+e.message);
-if(!names.length)stop('None of Chrome, Edge and Firefox found');
-serve(path.join(__dirname,'..','game.html')).then(async url=>{fs.rmSync(PICS,{recursive:true,force:true});
+module.exports={KIND,FOUND};
+if(require.main===module&&!names.length)stop('None of Chrome, Edge and Firefox found');
+if(require.main===module)serve(path.join(__dirname,'..','game.html')).then(async url=>{fs.rmSync(PICS,{recursive:true,force:true});
   for(const b of names)await KIND[b](FOUND[b],true)(url,async p=>{version[b]=p.version;for(const s of SIZES){await speed(b,p,s).catch(fail(b,s,'fight'));log(`speed ${b} ${s.join('x')}: ${Math.round(rows[b+s.join('x')].fps)} frames a second`)}}).catch(e=>SIZES.forEach(s=>fail(b,s,'browser')(e)));
   await sideBySide(names.flatMap(b=>SIZES.flatMap(s=>['first','light'].map(m=>[b,s,m]))),([b,s,m])=>KIND[b](FOUND[b])(url,p=>layout(b,p,s,m)).catch(fail(b,s,`text check, ${m} mech`)).then(()=>log(`text ${b} ${s.join('x')} ${m}`)),4);
   const R=Object.values(rows),T=R.flatMap(r=>r.text.map(t=>({...t,r}))),same=new Map();for(const t of T){const k=t.mech+'|'+t.label+'|'+t.x;(same.get(k)||same.set(k,{...t,at:[]}).get(k)).at.push(t.r.b+' '+t.r.s.join('x'))}
