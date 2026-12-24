@@ -27,7 +27,7 @@ Write your name and step here and push it before you start. Clear it when you st
   - Bot, 5 rounds each, after all of this: light against first won 5 (27 to 48 s, badly hurt every time); first against light won 5 (16 to 21 s, still too easy); first against first won 4, lost 1. Light against light not run again. Not played by hand
   - **Test room:** open `light_room.html` (built by `node build_room.js`). Export the model again with `MECH=light`, `MECH_OUT=<folder>`, `mech_blend.py -- final`
   - **Merged on 2026-12-23:** the branch `grab-test` (smash-and-grab pilot grab, enemy that leaps for your arm, arm rip costs heat, hatch fixes, reactor start-up, new scream). Its files were combined into this folder by hand
-  - Still open: the core (ultimate), Gutline as an enemy, balance by hand
+  - Still open: the core (ultimate, idea chosen, see "The light mech's core"), Gutline as an enemy, balance by hand
 - **Making another mech? Read `MAKING_A_MECH.md` first:** what we learned about modelling, what a new mech keeps, what it must have for itself.
 - `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
   - Job 1 is done by Palewoods on the branch `game-test`: `node tools/test.js` checks the built game in about half a minute. Found with it, not fixed: aimed low, several enemy punches miss someone standing 4.3 m away, see the pull request
@@ -67,6 +67,21 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 - [ ] Look at it in all three views: from far, on each mech, and in red for the opponent. Then the owner has to see it
 - Keep: both mechs standing in it, the flight into the eye at the end, and its speed (one mesh per material through `pour`)
 
+## The light mech's core
+
+**The owner chose this on 2026-12-23**, by voice: "he throws the gut line, he flies in the air and he swings him and then he slams him on the ground ... and then also at the end make him jet down and then like knee him or something." It has no name yet: the owner names things. Not started; ask the owner before building it.
+
+1. **Hook:** throws the Gutline into the chest
+2. **Up:** jets fire, he shoots into the sky with the line paying out below him
+3. **Swing:** the line goes tight, the enemy is torn off the ground and swung round under him in one big circle, limp, arms and legs streaming out behind
+4. **Slam:** over the top and down, the enemy hits the ground on his back
+5. **Knee:** he lets go of the line, turns over in the air, jets straight down and lands knee first on the enemy's chest
+
+- It is an ultimate: charges up during the fight (the ring is on the display already, `core:0..1` in `hud.update`), and is not a finisher, so the enemy can live through it
+- Still open, for the owner: how much it hurts, how it charges, which key, and whether the enemy light mech can do it to you
+- What exists to build it from: the thrown Gutline and its rope (`JOBS.gut`, `line`), the jets and the jump (`SLAM`, `soar`), the limp body on a haul (`fly` in `JOBS.gut`), falling bodies (`ragdoll`)
+- Watch out: this is seen from inside the cockpit. While he swings, the enemy must stay in view, and the view must not chase him round, or the player spins (part 5 of `HOW_TO_MAKE_THINGS.md`)
+
 ## The loading screen: redo the look
 
 The owner on the one in test build 6: **"This is hideous."** They didn't say which part, so don't polish it, start the design over.
@@ -86,7 +101,7 @@ The owner on the one in test build 6: **"This is hideous."** They didn't say whi
 - `mech_blend.py` could not build the first mech at all any more (a missing `SPEC` import). Fixed, not baked since
 - **Loading screen** (`LOAD`, `#load`; the look was rejected, see above): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
 - `tools/watch.js`: picture sheets, clipping and jump checks for any move in the viewer
-- **Ideas for the missing abilities, nobody has chosen yet, don't build them:** FM-07: *Ram shot* (left piston fires on contact, breaks a block, throws them back) and *Brace* (plants its feet, takes hits, gives them all back in one blow), core *Meltdown* (no overheating and burning fists for a few seconds, then a forced shutdown). LM-02 core: *Wirework* (three lines into arms and chest, then one pull)
+- **Ideas for the missing abilities, nobody has chosen yet, don't build them:** FM-07: *Ram shot* (left piston fires on contact, breaks a block, throws them back) and *Brace* (plants its feet, takes hits, gives them all back in one blow), core *Meltdown* (no overheating and burning fists for a few seconds, then a forced shutdown). (The light mech's core is decided, see "The light mech's core")
 
 ## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
 
