@@ -12,11 +12,11 @@ const serve=file=>{if(!fs.existsSync(file))stop('No such file: '+file+'. Run nod
   return new Promise(r=>server.listen(0,'127.0.0.1',()=>r(`http://127.0.0.1:${server.address().port}/`)))};
 
 // does the jobs side by side, one browser each, as many at once as the computer has room for
-const sideBySide=async(jobs,work)=>{const left=[...jobs],many=Math.max(1,Math.min(left.length,Math.floor(os.cpus().length/3),Math.floor(os.freemem()/1.6e9)));await Promise.all(Array.from({length:many},async()=>{while(left.length)await work(left.shift())}))};
+const sideBySide=async(jobs,work,most=99)=>{const left=[...jobs],many=Math.max(1,Math.min(left.length,most,Math.floor(os.cpus().length/3),Math.floor(os.freemem()/1.6e9)));await Promise.all(Array.from({length:many},async()=>{while(left.length)await work(left.shift())}))};
 
 // a hidden browser of its own, given to use(page). page.load('first/light') opens a pairing, page.run(code) runs code in it, page.errors collects what went wrong
-async function browser(url,use){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mechtest-'));let chrome;try{
-  chrome=spawn(findBrowser(),['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--no-default-browser-check','--mute-audio','--window-size=1280,720','--enable-unsafe-swiftshader','--disable-background-timer-throttling','about:blank'],{stdio:'ignore'});
+async function browser(url,use,{exe,flags=[]}={}){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mechtest-'));let chrome;try{
+  chrome=spawn(exe||findBrowser(),['--headless=new','--remote-debugging-port=0','--user-data-dir='+dir,'--no-first-run','--no-default-browser-check','--mute-audio','--window-size=1280,720','--enable-unsafe-swiftshader','--disable-background-timer-throttling',...flags,'about:blank'],{stdio:'ignore'});
   live.add(chrome);let gone=false;chrome.on('exit',()=>{gone=true;live.delete(chrome)});chrome.on('error',()=>{gone=true;live.delete(chrome)});
   const portFile=path.join(dir,'DevToolsActivePort');for(let i=0;!fs.existsSync(portFile)||!fs.readFileSync(portFile,'utf8').includes('\n');i++){if(gone||i>150)throw new Error('the browser did not start');await wait(200)}
   const port=fs.readFileSync(portFile,'utf8').split('\n')[0],tab=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type=='page');
@@ -39,6 +39,6 @@ async function browser(url,use){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'
     await run(`new Promise((ok,no)=>{const s=document.createElement('script');s.src='/dev.js';s.onload=()=>ok();s.onerror=()=>no(new Error('dev.js did not load'));document.head.append(s)})`);
     const got=await run(`(LIT?'light':'first')+'/'+(FLIT?'light':'first')`);if(got!=pair)throw new Error('the page shows '+got)};
   for(const d of['Runtime','Log','Page','Inspector'])await send(d+'.enable');
-  await use({run,load,errors});await send('Browser.close').catch(()=>{});
+  await use({run,load,errors,send});await send('Browser.close').catch(()=>{});
 }finally{if(live.has(chrome)){await Promise.race([new Promise(r=>chrome.on('exit',r)),wait(3000)]);if(live.has(chrome))chrome.kill()}for(let i=0;i<10;i++)try{fs.rmSync(dir,{recursive:true,force:true});break}catch{await wait(300)}}}
 module.exports={serve,sideBySide,browser,stop,PAIRS:['first/first','first/light','light/first','light/light']};
