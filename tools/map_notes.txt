@@ -814,6 +814,7 @@ quake = Your landing from the jet slam.
 foeSlam = Starts the enemy's jet slam.
 foeFlies = The enemy's flight during its jet slam.
 foeQuake = The enemy's landing from its jet slam.
+jetTakes = A hit during the jet slam: takes some force out of it, or ends it if it was a heavy punch. True = it goes on.
 near_ = Whether a finisher holds you close to the wreck.
 drive = Your own mech every frame: walking, turning, blocking, aiming.
 apart = Keeps the mechs apart and inside the arena.

@@ -94,7 +94,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 | Harpoon | "The model is pretty bad", then "I don't like the handle" | See part 4 |
 | Hangar | "Make it super fleshed out" | See part 4 |
 | Hangar people | "In the default position, not lively at all. Make it look like they're working on the mech, or ready to be sent out into war" | Nobody just stands there |
-| Loading screen | "This is hideous". Two builds later: "still really, really bad" | Nobody had touched it. See part 6 |
+| Loading screen | "This is hideous". Two builds later: "still really, really bad" | Nobody had touched it. What they want: "cool cinematic shots": two mechs in the rain, a cockpit lit by the sparks of its hatch being torn out, a pilot sitting on a cliff edge with the mech looking at them, an engineer repairing a mech. See part 6 |
 | Hangar crew, second version | "Everyone is in the same exact outfit, and a lot of them are just doing hoopla" | Clothes say what somebody does: overalls, welding mask, hi-vis, flight suit, officer's cap. And from far away it must be clear what each one is working on, or they are just waving their arms |
 
 ## After Ram Shot and Brace (2026-12-23)
@@ -102,6 +102,11 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - First mech: "a little bit too heavy. His hits take a little bit too long and they do a little bit too much damage." → Heavy should be felt in the hit, not in the waiting.
 - Brace: "it ain't bad", but "his arms are literally like stuck together." → Two limbs need air between them. Crossed arms are one in front of the other, never one inside the other.
 - Ram Shot: "a bit finicky." → A key press must always do something: the move, or a reason why not.
+
+- Jet slam: a normal punch must not cancel it, "just make it a little bit weaker". Only a charged punch stops it. → Being hit costs you something, it doesn't take your move away.
+- Close Gutline: "Make it so the melee gut line can't miss, and if it really has to, don't say it on the screen" and give the ability back. → Never spend somebody's ability on nothing. Its animation: "I still don't like it."
+- "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." → A run is not a fast walk. Both feet leave the ground, the body leans and bounces, the arms swing in an arc from the shoulder, not in and out.
+- Sounds: "There's nothing about the sounds really that bad. They're just not that good."
 
 ## The display and words
 

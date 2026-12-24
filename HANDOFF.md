@@ -16,6 +16,8 @@ Write your name and step here and push it before you start. Clear it when you st
   - **Owner's rules for light mechs:** no block, Shift sprints. Many quick, small hits with little shake and little damage (`PW`, `tiny`), hold the button to keep punching, thinner armour (1.3 times the damage). ~~Never reach in for the pilot by hand~~ (changed on 2026-12-23, see "Light mech finishers" below)
   - **Jet slam (Q)**, `JET`: in place from a stand, forward at a walk, far at a sprint, dazes. As an enemy he uses it on you too (`foeSlam`)
   - **Gutline (R)**, `GUT` and `JOBS.gut`. Far away: thrown, and it drags the enemy in. Inside 9.5 m he walks up and stabs instead (`stab`, rebuilt, see below). At 16% armour or less, or with F on a beaten enemy, it goes through the hatch: three heaves (click to haul faster) while the machine claws at it, then the pilot is torn out. Thrown: over your head on a slack line, caught, whipped down in front. The line is a simulated rope (`line.lay`), the pilot is dead weight on its end. The owner disliked the first version: stiff body, no tension, line like a rod. As an enemy he does not use it yet
+  - **A punch no longer cancels the jet slam** (2026-12-23, owner). Every solid punch on the way takes a quarter of the force out of it, down to half (`JET.lose`, `JET.least`, `jetTakes`): .13 armour clean, .098, .073, .065. A heavy punch still knocks it out of the air, and so do Ram Shot and a charged Brace. Same rules for the enemy's slam on you
+  - **The close Gutline doesn't miss any more** (2026-12-23, owner). He turns to the enemy by himself, runs them down, and they can't dodge once the fist is loaded: 79 of 80 against dodging enemies, the other one was thrown. If it misses all the same: no message, and it is ready again at once. Further than `GUT.side` off to the side the key does nothing and costs nothing
   - The owner found the light mech too fast, so punches, slam, Gutline and sprint were slowed on 2026-12-23
   - **A click punches at once.** (2026-12-23, the owner: "there's no more combos".) The heavy punch had made normal ones wait for the button to come up, and dropped the second button while the first was down: at a calm pace only 5 of 10 clicks threw a punch. Now 10 of 10 for the light mech, 8 of 10 for the first (his punches are longer, one waits in line). Check with `clicking(.35,.09)` in `tools/dev.js` after every change to the mouse
   - **Heavy punch, every mech:** a click is a normal punch, keep holding and that punch is drawn back; hold .55 s and let go = heavy (`HOLD_`, `press`, `release`, `charging`; moves `hvL`, `hvR`, `l_hvL`, `l_hvR`). It goes through a block and stuns for `BREAK` = .6 s; your own guard stays down about a second. A timed block still beats it. Enemies wind one up in plain sight now and then, mostly at someone who blocks (`ai.heavy`)
@@ -43,37 +45,54 @@ Write your name and step here and push it before you start. Clear it when you st
 
 ## What comes first now (owner, 2026-12-23, by voice: "do the abilities later")
 
-1. **The loading screen.** The owner again: "still really, really bad". See "The loading screen: redo the look"
-2. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
+1. **The loading screen.** The owner again: "still really, really bad". They have said what they want now: **cinematic shots**, four of them, listed in `notes/6-the-open-jobs.md`, part G. See "The loading screen: redo the look"
+2. **The light mech's walk and run.** "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." So: a walk of its own, a run of its own, and arms that swing. What eight pictures of `Sprint` from the side show (`sheet('run',[['Sprint',[1,1.1,1.2,1.3,1.4,1.5,1.6,1.7]]],4)`):
+   - It is a fast walk: one foot is always on the ground, never both in the air. `walk()` in `game_mech.js` lifts a foot only while the other one stands (`O.u<0`), and only .5 m at most (`F.h`). It was made for walking
+   - The arms stay stretched out in front and the fists go straight in and out, like pistons: `RUN` in `game_light.js` moves almost only the third number (ahead, .75 m) and hardly the height (.1 m). A real swing is an arc from the shoulder, with the elbow bending as the fist comes up and opening as it goes back. Also the swing runs on its own clock (`me.stride`), not on the feet
+   - The body stays upright at one height: 11 degrees of lean in all, no bounce, no turning of the hips against the shoulders
+   - The knees don't come up, the foot doesn't push off, the back leg doesn't stretch out behind
+   - **Make instead:** one run cycle on one clock for everything, about .55 s for two steps at 9.6 m/s (so about 2.6 m a step). Push off from a stretched back leg, both feet in the air for a moment, the front knee high, land under the body, sink, push again. Lean 15 to 20 degrees, hips up and down about .3 m, shoulders turning against the hips. Elbows bent, fists pumping from the hip to the chest, opposite to the legs. The feet must not slide: the foot on the ground stays where it is
+   - From the cockpit: a fist comes up into view on each side in turn, the view dips on each landing. Not more than now, or it makes people sick
+   - **The walk** is a different movement, not a slow run: long, easy steps for his long legs, the foot clearly picked up (.5 m or more, now it is .16 plus a little for speed), swung through and set down heel first, the weight rolling over it, hips swaying a little to the standing side, arms hanging loose or in guard. Fewer and longer steps than now (`F.dur`, and `er>.25` in `walk()` starts a new step far too early). The first mech uses the same `walk()`: make the numbers part of the body (`LIGHT_BODY`), so his doesn't change
+   - Starting, stopping, turning and going into a punch or the jet slam from the run must be smooth. Then the same run for him as an enemy
+3. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
    - Clothes by job: mechanics in worn overalls, a welder with mask and apron, signaller and driver in hi-vis, pilots in flight suits with helmets, an officer in a cap and coat, control room in shirts and headsets. Different heights and builds, some sleeves rolled up. Dull colours, nothing bright but the hi-vis
    - Go through all 22 and ask what each is doing. If you can't tell from the far camera, give them a real task with a thing in their hands that touches the mech, or take them out. Fewer people who really work beat 22 who fidget
-3. **The first mech is a bit too heavy.** "His hits take a little bit too long and they do a little bit too much damage." *A little* of both, not a new fighter
+4. **The first mech is a bit too heavy.** "His hits take a little bit too long and they do a little bit too much damage." *A little* of both, not a new fighter
    - Quicker: `me.rate` runs all his punches, nothing sets it for you today. Try 1.15 when you are the first mech, in `build()`. That leaves him as an enemy alone; the times in `MOVES` would change both
    - Less damage: the `hurtFoe(pw*(mv.jab?.042:.06)...)` line in `onHit`. Try 15 % less for him only (`!LIT`). Look at the heavy punches, Ram Shot and Brace too, so they stay in proportion
    - More punches a second also means more heat a second (`warm`, .11 each). Lower it by about as much as the speed goes up
    - Then `clicking(.35,.09)`, so no clicks get lost, and `node tools/balance.js`. He won 100 of 100 before, so a harder fight is fine
-4. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
+5. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
    - Likely cause, read from the code, not yet looked at: in `JOBS.brace` both fists go to nearly the same place, `L:[-.5,-.42,1.72]` and `R:[-.5,-.5,2.08]`. That is .36 m apart in depth, and a fist is 1.1 m thick, so they sit inside each other
    - Put one forearm clearly in front of the other, a full arm's thickness apart (about 1.2 m), or don't cross them: two arms side by side, tilted, with a gap to see through. Then the two arms need to move a little on their own: one takes a hit, the other gives later
    - Check with pictures from the side, the front and the cockpit for the whole hold, not one frame. `clips` only knows the right arm against your own hull, not arm against arm
-5. **Ram Shot is "a bit finicky".** The owner didn't say more, so these are guesses from reading the code. Try each by hand first
+6. **Ram Shot is "a bit finicky".** The owner didn't say more, so these are guesses from reading the code. Try each by hand first
    - **Q does nothing in the middle of a punch**, and says nothing (`me.act` in `ramShot`). While somebody is throwing punches that is most of the time. Remember the press for about .6 s and fire as soon as the punch may chain (as `want` does for F and E)
    - It is just as silent when he is overheated or it is still recharging. Give a small click and a short message
    - **A miss costs the full 8 s.** He steps aside or you are a bit too far at .66 s (`reach` 5.9, facing within .6 rad), and it is gone. Give most of the wait back on a miss (2 s is enough), as the Gutline does when it is called off
    - Once it is winding up, help more: turn a little toward him, close the distance from further away
    - Done when: Q pressed at any moment of a string of punches fires every time, and it lands on someone who only walks
-6. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
-7. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
-8. Balance, by hand, with the owner
-9. The Gutline as an enemy weapon
-10. **After all that:** Meltdown and the light mech's core
+7. **Optimize the game, a lot** (owner, by voice). It must look the same afterwards: pictures before and after, side by side. Measure first, on a slow computer too, not only a fast one, and write the numbers here before and after
+   - **Download:** `game.html` is 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves; it was written before the hangar model (14 MB), so weigh again. Its ways without a changed pixel come first
+   - **Opening:** the wait is mostly the graphics card getting ready (same report). Only build what the hangar needs, get the arena ready while the player is choosing
+   - **Frames:** last measured, a fight is 224 draw calls and 623,000 triangles, the hangar about 200 and 900,000. Try: simpler copies of far mechs and people, fewer triangles in the shadow pass, a smaller shadow picture, parts that never move joined together, no new objects every frame in `tick`, `pose` and `game_fx.js` (they make small stutters), a cap on sparks, smoke and scars
+   - **Memory:** two open tabs crash the browser. Free the hangar while fighting, throw away the packed text of the models once they are unpacked
+   - **Slow computers:** lower the picture size by itself when frames take too long, and get it back when they don't
+   - Goal to start with: a steady 60 pictures a second on an ordinary laptop, under 25 MB, no stutter on the first punch or finisher
+8. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+9. Balance, by hand, with the owner
+10. The Gutline as an enemy weapon
+11. **Two new people models, for later** (owner): **an engineer and a ground soldier.** Today everyone is the pilot model in the same gear. The engineer: worn overalls or work trousers, tool belt, gloves, welding mask that flips up, no armour. The soldier: helmet, plate carrier, rifle, pack, weathered. Same skeleton and joint names as `pilot.glb` (`pilot_blend.py`), so every pose and walk fits them at once. Light: they stand in the hangar by the dozen, so well under the pilot's triangles, and mind the size of the page. They also solve "everyone is in the same exact outfit"
+12. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
+13. **After all that:** Meltdown and the light mech's core
 
 ### Experiments (owner, 2026-12-23, by voice)
 
 Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.
 
 - [ ] **A view from physically inside the cockpit.** "Where you're actually looking like you're inside of the cockpit. Like, not how it looks now, like you're physically inside of the cockpit." Suggestions, not the owner's words: the pilot's seat, consoles, frame and hatch around you in 3D, the outside seen through a screen or slit, the display on real screens in there, your hands on the sticks, the cabin shaking a moment after the machine. The first mech already has a modelled cockpit (`mech_cockpit.py`). Show a still picture or two before building it. The arms and the enemy must stay easy to see
-- [ ] **A complete sound redesign.** All of `game_sound.js`, not a few fixes. Not said yet: what is wrong with the sounds now, and whether recorded sounds are allowed (today everything is made in code, and the page is already 48 MB). Ask that first, then make three or four key sounds (a step, a punch, a hit, the hatch) and let the owner listen before doing the rest
+- [ ] **A complete sound redesign.** All of `game_sound.js`, not a few fixes. The owner: "There's nothing about the sounds really that bad. They're just not that good." So nothing to repair, the whole level has to go up: more weight, more layers, more air around them. Not said yet: whether recorded sounds are allowed (today everything is made in code, and the page is already 48 MB). Ask that first, then make three or four key sounds (a step, a punch, a hit, the hatch) and let the owner listen before doing the rest
 
 **The web page has a front page now:** `index.html`, with links to the game, the animation viewer and `roadmap.html`. Shared style and pictures are in `site/`. `roadmap.html` is the public side of this file: when you finish a step, move its line there too, and change the date.
 
@@ -165,11 +184,12 @@ After these: let the enemy use them too, each with a wind-up you can see coming.
 
 ## The loading screen: redo the look
 
-Full brief with three directions: `notes/6-the-open-jobs.md`, part G.
+Full brief with the owner's four shots: `notes/6-the-open-jobs.md`, part G.
 
 The owner on the one in test build 6: **"This is hideous."** They didn't say which part, so don't polish it, start the design over.
 
 - [ ] A new look. What is there now, so you don't make it again: a flat outline drawing of a mech on a blue glow, a big title, a striped orange bar, a large percentage and a line of tips
+- [ ] **Decided by the owner on 2026-12-23: "cool cinematic shots".** The four they named are in the brief, part G. This wins over the ideas below
 - [ ] Worth trying: a real picture of the mechs from the game instead of a drawing (it has to show before the models have arrived, so a small image packed into the page), a dark hangar, very little text. Show the owner two or three clearly different ones as pictures before building one
 - [ ] It appears twice: when the game opens, and between hangar and fight with who fights whom. Both need the new look
 - Keep what works underneath: `LOAD` in `game.src.html` (`step`, `show`, `done`, `fail`), which follows the real download and the unpacking. Only the look is wrong: `#load` in the page and its styles

@@ -4,81 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hatchbreaker roadmap</title>
-<!-- the public side of HANDOFF.md. When a step there is finished, move its line here too -->
-<meta name="description" content="What is in Hatchbreaker, what comes next, and what comes later.">
+<!-- The public side of HANDOFF.md. Everything on the page comes from PARTS, NEXT and TRIES in the script at the bottom:
+     change a number there (2 in the game, 1 needs work, 0 not started) and every meter follows. Change DATE too. -->
+<meta name="description" content="How far Hatchbreaker is, piece by piece, and what comes next.">
 <link rel="stylesheet" href="site/site.css">
 <style>
+:root{--done:#c9c8c2;--work:#d8823c;--todo:#ffffff14}
 .top{padding:34px 0 0}
 .top a{color:var(--dim);text-decoration:none}.top a:hover{color:var(--ink)}
 h1{font-size:clamp(46px,8vw,92px);margin:34px 0 14px}
 .lead{color:var(--dim);font-size:20px}
-section{display:grid;grid-template-columns:230px 1fr;gap:14px 48px;padding:44px 0 8px;margin-top:44px;border-top:1px solid #ffffff40}
-section>div>h2{font-size:34px}
-section>div>p{color:var(--dim);font-size:16px;margin-top:8px}
-.now h2{color:var(--go)}
-ul{list-style:none;margin:0;padding:0}
-li{padding:0 0 22px}
-li h3{font-size:22px;margin-bottom:5px}
+.meter{display:flex;gap:3px;height:22px}
+.meter i{flex:1;background:var(--todo);box-shadow:inset 0 0 0 1px #ffffff2e}
+.meter i.s2{background:var(--done);box-shadow:none}.meter i.s1{background:var(--work);box-shadow:none}
+.all{margin:44px 0 0}
+.all .meter{height:44px;gap:2px}
+.all h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:16px}
+.key{display:flex;flex-wrap:wrap;gap:8px 30px;margin-top:14px;color:var(--dim)}
+.key b{color:var(--ink)}
+.key span::before{content:"";display:inline-block;width:13px;height:13px;margin-right:9px;vertical-align:-1px;background:var(--todo);box-shadow:inset 0 0 0 1px #ffffff55}
+.key .s2::before{background:var(--done);box-shadow:none}.key .s1::before{background:var(--work);box-shadow:none}
+.over{display:grid;grid-template-columns:1fr 1fr;gap:20px 56px;margin-top:44px}
+.over a{display:grid;grid-template-columns:150px 1fr 64px;gap:16px;align-items:center;text-decoration:none}
+.over a:hover b{text-decoration:underline}
+.over span{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.big{font-size:40px;margin:76px 0 6px}
+.sub{color:var(--dim);margin-bottom:22px}
+ol,ul{list-style:none;margin:0;padding:0}
+.next li{display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-top:1px solid var(--line)}
+.next li>b{font-size:26px;line-height:1.1;color:var(--work)}
+h3{font-size:22px;margin-bottom:4px}
 li p{color:var(--dim)}
-.done ul{columns:2;column-gap:40px}
-.done li{padding:0 0 12px;break-inside:avoid}
-@media(max-width:760px){section{grid-template-columns:1fr;gap:22px}.done ul{columns:1}}
+.part{display:grid;grid-template-columns:260px 1fr;gap:18px 48px;padding:30px 0 20px;border-top:1px solid #ffffff40;margin-top:26px;scroll-margin-top:10px}
+.part h2{font-size:30px;margin-bottom:12px}
+.part>div>p{color:var(--dim);margin-top:10px;font-size:16px}
+.part li{display:grid;grid-template-columns:1fr 108px;gap:4px 20px;padding:0 0 16px}
+.part li h3{font-size:20px;margin-bottom:2px}
+.tag{font-size:15px;color:var(--dim);text-align:right;padding-top:2px}
+.tag.s1{color:var(--work)}.tag.s2{color:var(--done)}
+.s0 h3{color:#bdbbb4}
+.tries{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tries li{background:var(--panel);border:1px solid var(--line);padding:22px 24px 26px}
+@media(max-width:860px){.over,.tries{grid-template-columns:1fr}.part{grid-template-columns:1fr}.over a{grid-template-columns:118px 1fr 56px;gap:12px}.all .meter{height:34px;gap:1px}.part li{grid-template-columns:1fr 96px;gap:4px 12px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav class="top"><a href="./">Hatchbreaker</a></nav>
   <h1>Roadmap</h1>
-  <p class="lead">The game is not finished. This is where it stands and where it is going. Updated 23 December 2026.</p>
-
-  <section class="now"><div><h2>Trying out now</h2><p>Built, and waiting to be played.</p></div><ul>
-    <li><h3>Ram Shot</h3><p>FM-07's first ability. The fist lands, then the piston inside the arm fires. It goes through a block.</p></li>
-    <li><h3>Brace</h3><p>FM-07's second ability. He digs in, soaks up hits, and gives them all back in one punch.</p></li>
-    <li><h3>The new hangar</h3><p>A real repair hall with a crew at work. The pilot climbs up to the mech you choose.</p></li>
-    <li><h3>FM-07 in dark steel</h3><p>New worn paint.</p></li>
-  </ul></section>
-
-  <section><div><h2>Next</h2></div><ul>
-    <li><h3>A new loading screen</h3><p>The current one goes. Real pictures, very little text.</p></li>
-    <li><h3>A hangar crew that isn't all one person</h3><p>Different clothes for different jobs, and everyone doing real work.</p></li>
-    <li><h3>A slightly lighter FM-07</h3><p>Punches a bit quicker, damage a bit lower.</p></li>
-    <li><h3>Better arms in Brace</h3><p>They look stuck together right now.</p></li>
-    <li><h3>A more reliable Ram Shot</h3><p>It should fire every time you press it, and land more often.</p></li>
-    <li><h3>A smaller download</h3><p>The game is one 48 MB file. It should open faster.</p></li>
-    <li><h3>Beaten mechs that lie right</h3><p>Feet and hands still sink into the ground when a mech falls.</p></li>
-    <li><h3>Fairer fights</h3><p>FM-07 wins too easily and LM-02 has it harder. Both need tuning by hand.</p></li>
-    <li><h3>Enemies that use the Gutline</h3><p>If you can harpoon them, they should be able to harpoon you.</p></li>
-  </ul></section>
-
-  <section><div><h2>Later</h2></div><ul>
-    <li><h3>The other abilities</h3><p>FM-07 gets Meltdown, a few seconds of burning fists and no overheating. LM-02 gets its big one: hook them, fly up, swing them round, slam them down and land on them knee first.</p></li>
-    <li><h3>More mechs</h3><p>Each with its own body, cockpit, abilities, finishers and way of fighting.</p></li>
-    <li><h3>The storm map</h3><p>Rain and mud in an active war zone. Ships overhead, guns in the distance, mountains all around.</p></li>
-    <li><h3>Fights with a goal</h3><p>Something to do besides beating one enemy after another.</p></li>
-    <li><h3>Several enemies at once</h3></li>
-    <li><h3>Different pilots</h3></li>
-  </ul></section>
-
-  <section><div><h2>Experiments</h2><p>We try these on the side. They only stay if they turn out better.</p></div><ul>
-    <li><h3>Really inside the cockpit</h3><p>A new view where you sit in the machine and look out of it, with the cockpit around you.</p></li>
-    <li><h3>A complete sound redesign</h3><p>Every sound in the game, made again from scratch.</p></li>
-  </ul></section>
-
-  <section class="done"><div><h2>In the game</h2></div><ul>
-    <li>Two mechs, FM-07 and LM-02</li>
-    <li>Full sets of punches, and heavy punches</li>
-    <li>Blocking, timed blocks and dashing</li>
-    <li>Armour that dents, limbs that break</li>
-    <li>Tearing arms off, and losing your own</li>
-    <li>Ripping the hatch and pulling the pilot out</li>
-    <li>Finishers for two arms, one arm and none</li>
-    <li>Jet Slam and Gutline for LM-02</li>
-    <li>Enemies with their own fighting styles</li>
-    <li>A different cockpit display for each mech</li>
-    <li>The desert arena</li>
-    <li>The animation test page</li>
-  </ul></section>
+  <p class="lead">The game is not finished. This is how far each part of it is, and what comes next. <span id="date"></span></p>
+  <section class="all"><h2 id="sum"></h2><div class="meter" id="all" role="img"></div><div class="key" id="key"></div></section>
+  <nav class="over" id="over" aria-label="Every part of the game"></nav>
+  <h2 class="big">Up next</h2><p class="sub">In this order.</p>
+  <ol class="next" id="next"></ol>
+  <h2 class="big">Every part</h2><p class="sub">Each block in a meter is one piece of the game.</p>
+  <div id="parts"></div>
+  <h2 class="big">Experiments</h2><p class="sub">Tried on the side. They only stay if they turn out better. Not counted above.</p>
+  <ul class="tries" id="tries"></ul>
+  <noscript><p>This page needs JavaScript. The same list is in HANDOFF.md on GitHub.</p></noscript>
 </div>
 <footer><div class="wrap"><a href="./">Home</a><a href="game.html">Play</a><a href="animations.html">Animation test</a><a href="https://github.com/Guernica4u/Hatchbreaker">GitHub</a></div></footer>
+<script>
+const DATE='23 December 2026';
+// 2 = in the game, 1 = in the game but needs work, 0 = not started
+const PARTS=[
+['Mechs','The machines you can fight in.',[
+ [1,'FM-07','Slow, tough, hits hard. A little too heavy right now: punches should come a bit quicker and do a bit less damage.'],
+ [1,'LM-02','Light, fast and fragile. Sprints instead of blocking, but it walks and runs badly.'],
+ [0,'The next mech','With its own body, cockpit, abilities and finishers.']]],
+['Abilities','Two abilities and one big one, the core, for each mech.',[
+ [2,'Jet Slam','LM-02. Up on the jets and down on top of them. A punch weakens it, a charged punch stops it.'],
+ [1,'Gutline','LM-02. A harpoon you throw, or stab with up close. The close-up animation has to get better.'],
+ [1,'Ram Shot','FM-07. The fist lands, then the piston in the arm fires. A bit finicky to use.'],
+ [1,'Brace','FM-07. Soaks up hits and gives them back in one punch. His arms look stuck together.'],
+ [0,'Meltdown','FM-07 core. Burning fists and no overheating for a few seconds, then he shuts down for a moment.'],
+ [0,'LM-02 core','Hook them, fly up, swing them round, slam them down and land on them knee first.']]],
+['Fighting','What you do with your two arms.',[
+ [2,'Punches','Hooks, uppercuts, body shots, backhands and a two-handed smash. Different for each mech.'],
+ [2,'Heavy punches','Hold the button and let go. Goes through a block.'],
+ [2,'Blocking','Block just before the hit and the enemy staggers.'],
+ [2,'Dashing and heat','Punches and dashes heat you up. Too hot and you slow down.'],
+ [2,'Limb damage','Arms go limp, legs drag, the eye goes half blind. On both mechs.'],
+ [2,'Tearing arms off','Grab one and click faster than they do. They can do it to you.']]],
+['Finishers','How a fight ends.',[
+ [2,'Ripping the hatch','Then pull the pilot out.'],
+ [2,'Crush','FM-07. The pilot, in your fist.'],
+ [2,'Throw and punch','LM-02. Up into the sky, and a punch on the way down.'],
+ [2,'Gutline finish','LM-02. Through the hatch, up close or thrown.'],
+ [2,'One arm left','Kick them down.'],
+ [2,'No arms left','Headbutt the hatch until it gives.'],
+ [2,'Losing','They do it all to you.'],
+ [1,'Three spare ones','Slammed by the ankle, a one-armed throw and a stomp. They work, and wait for the next mechs.'],
+ [1,'How a beaten mech lies','Feet and hands still sink into the ground.']]],
+['Enemies','Who you fight.',[
+ [2,'Fighting styles','Some rush you, some wait, some go for your arms.'],
+ [2,'The leap','They jump at you and grab an arm.'],
+ [1,'Using abilities','They can Jet Slam you. The Gutline comes next, then the rest.'],
+ [1,'Fair fights','FM-07 wins too easily, LM-02 has it harder.'],
+ [0,'Several at once','']]],
+['Places','',[
+ [2,'The desert arena',''],
+ [2,'The hangar','Where you pick your mech and your opponent.'],
+ [1,'The hangar crew','Everyone wears the same outfit, and not everyone does real work yet.'],
+ [0,'The storm map','Rain and mud in a war zone. Ships overhead, guns in the distance, mountains all around.']]],
+['Screens and sound','',[
+ [2,'FM-07 cockpit display','With its own start-up.'],
+ [2,'LM-02 cockpit display','With its own start-up.'],
+ [1,'Loading screens','The current one goes. Cinematic shots take its place.'],
+ [1,'Sounds','They work, but they could be a lot better.']]],
+['People','Everyone who is not a machine.',[
+ [2,'The pilot','In the seat, in your fist, or on the run.'],
+ [0,'An engineer','Overalls, tool belt and welding mask. For the hangar and the loading screens.'],
+ [0,'A ground soldier','Helmet, armour and rifle.'],
+ [0,'Different pilots','']]],
+['The game around it','',[
+ [2,'Rounds','One enemy after another, each a bit harder.'],
+ [0,'Fights with a goal','Something to do besides beating the next enemy.'],
+ [0,'Choosing your finisher','For now each mech has its own.']]],
+['Under the hood','',[
+ [2,'Runs in the browser','One file, nothing to install.'],
+ [2,'Animation test','Every move from the outside, in slow motion if you like.'],
+ [2,'Automatic tests','A bot plays whole fights and reports what breaks.'],
+ [1,'Speed','It should run smoothly on an ordinary laptop, without stutters.'],
+ [1,'Download size','48 MB is too big.']]]];
+const NEXT=[
+ ['New loading screens','Cinematic shots: two mechs in the rain. A cockpit lit up by sparks as its hatch is torn off. A pilot on the edge of a cliff with the mech standing by. An engineer repairing a machine.'],
+ ['A real walk and run for LM-02','Now it takes stubby little steps, just faster when it sprints, and its arms go in and out like pistons. It should stride, lean and push off the ground.'],
+ ['A better hangar crew','Different clothes for different jobs, and everyone doing something real.'],
+ ['A slightly lighter FM-07','Quicker punches, a bit less damage.'],
+ ['Better arms in Brace','So they stop looking stuck together.'],
+ ['A more reliable Ram Shot','It should fire every time you press the button.'],
+ ['A big optimization pass','Smoother on slower computers, quicker to open, and a much smaller download than 48 MB.'],
+ ['Beaten mechs that lie right','No more feet in the ground.'],
+ ['Fairer fights','Tuned by hand, by playing.'],
+ ['Enemies with the Gutline','If you can harpoon them, they can harpoon you.'],
+ ['The last two abilities','Meltdown and the LM-02 core. After that: the next mech, the storm map, and engineer and soldier models.']];
+const TRIES=[
+ ['Really inside the cockpit','A view where you sit in the machine and look out of it, with the cockpit around you.'],
+ ['A complete sound redesign','Every sound in the game, made again from scratch.']];
+
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},add=(p,...k)=>(p.append(...k),p),$=i=>document.getElementById(i),
+  WORD=['Not started','Needs work','In the game'],count=(L,s)=>L.filter(x=>x[0]==s).length,
+  say=L=>`${count(L,2)} in the game, ${count(L,1)} needing work, ${count(L,0)} not started`,
+  fill=(m,L)=>{m.setAttribute('role','img');m.setAttribute('aria-label',say(L));for(const x of[...L].sort((a,b)=>b[0]-a[0])){const i=el('i','s'+x[0]);i.title=`${x[1]}: ${WORD[x[0]]}`;m.append(i)}return m},
+  every=PARTS.flatMap(p=>p[2]),id=n=>n.toLowerCase().replace(/ /g,'-');
+$('date').textContent=`Updated ${DATE}.`;
+$('sum').textContent=`${count(every,2)} of ${every.length} pieces are finished`;fill($('all'),every);
+for(const s of[2,1,0])$('key').append(add(el('span','s'+s),el('b','',count(every,s)+' '),WORD[s].toLowerCase()));
+for(const[n,,L]of PARTS){const a=el('a');a.href='#'+id(n);$('over').append(add(a,el('b','',n),fill(el('div','meter'),L),el('span','',`${count(L,2)} of ${L.length}`)))}
+NEXT.forEach(([n,p],i)=>$('next').append(add(el('li'),el('b','',i+1+''),add(el('div'),el('h3','',n),el('p','',p)))));
+for(const[n,p,L]of PARTS){const s=el('section','part'),ul=el('ul');s.id=id(n);for(const[k,t,x]of L)ul.append(add(el('li','s'+k),add(el('div'),el('h3','',t),...x?[el('p','',x)]:[]),el('div','tag s'+k,WORD[k])));
+  $('parts').append(add(s,add(el('div'),el('h2','',n),fill(el('div','meter'),L),el('p','',`${count(L,2)} of ${L.length} finished. ${p}`)),ul))}
+for(const[n,p]of TRIES)$('tries').append(add(el('li'),el('h3','',n),el('p','',p)));
+</script>
 </body>
 </html>

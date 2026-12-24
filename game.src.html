@@ -195,10 +195,11 @@ function happen(m,n,s,k){const mine=m==me,far=mine?1:clampN(1.2-m.pos.distanceTo
   if(n=='step'||n=='stomp'){const p=m.w('ankle'+s);p.y=.05;fx.dust(p,k*(n=='stomp'?.9:.5));snd.step(k*(mine?1:.75*far),mine?(s=='L'?-.25:.25):pan(p));if(mine){shake(k*.1);kick([k*9,0,(s=='L'?-1:1)*k*7],[0,-k*.5,0])}else shake(k*.05*far)}
   if(n=='begin'&&mine&&k)warm(k[0]=='g'?.045:k=='smash'||k=='l_twin'?.2:LIT?.042:.11);
   if(n=='swing'){snd.swing(k*(mine?1:.8),mine?(s=='L'?-.4:.4):pan(m.pos));if(mine){const q=LIT&&k<.6?.3:1;kick([-5*q,(s=='L'?-1:1)*9*q,(s=='L'?1:-1)*12*q],[0,0,q])}}
-  if(n=='slam'){const p=m.w('wristL').add(m.w('wristR')).multiplyScalar(.5);if(p.y<3.2){p.y=.05;if(m.act?.m==K.LIGHT.SLAM){m.slam=mine?m.slam:null;return mine?quake(p):foeQuake(p)}fx.dust(p,k);fx.chunks?.(p,V3(0,1,0),.6,'#6b5f4c');snd.step(1.3,mine?0:pan(p));shake(.5*far)}}}
+  if(n=='slam'){const p=m.w('wristL').add(m.w('wristR')).multiplyScalar(.5);if(p.y<3.2){p.y=.05;if(m.act?.m==K.LIGHT.SLAM){const w=m.slam?.weak??1;m.slam=mine?m.slam:null;return mine?quake(p,w):foeQuake(p,w)}fx.dust(p,k);fx.chunks?.(p,V3(0,1,0),.6,'#6b5f4c');snd.step(1.3,mine?0:pan(p));shake(.5*far)}}}
 
 /* ---------- THE HIT: the fist is already stopped on the armour when this runs ---------- */
 function onHit(a,v,mv,s,c){const mine=a==me,set=dug(v),front=Math.abs(wrap(Math.atan2(a.pos.x-v.pos.x,a.pos.z-v.pos.z)-v.yaw))<1.15,held_=v.block&&(!v.act||v.act.m.jab)&&front,timed=held_&&!mine&&onTime(),smash_=held_&&mv.heavy&&!timed,blocked=held_&&!smash_||set,kind=blocked?'block':c.zone,part0=partOf(c.j,c.zone),part=a.lowN>.5&&part0=='torso'?armBy(v,c.p,s).replace('arm','leg'):part0,k=mv.k,f=c.n.clone().negate();f.y*=.4;f.normalize();
+  rides=!blocked&&jetTakes(v,mv.heavy,c.p);
   const pw=k*({body:part[0]=='l'?.8:1,head:1.35,arm:.72,block:v.dead('L')||v.dead('R')?.34:.14}[kind])*strength(a,mv.arms);
   a.recoil(mv.arms,blocked);v.hitBy(f,c.p,k*(set?.18:blocked?.4:kind=='arm'?.7:1)*(mine?1:.85));
   // contact: flash, sparks, chunks, a scar and a real dent in the plate
@@ -213,8 +214,8 @@ function onHit(a,v,mv,s,c){const mine=a==me,set=dug(v),front=Math.abs(wrap(Math.
     st.combo=blocked?0:st.combo+1;st.comboT=2.6;harm(v,part,pw*(blocked?.4:{a:.29,l:.26,t:.075,h:.12}[part[0]])*(mv.jab?.7:1));if(!blocked&&(part=='torso'||part=='head'))harm(v,armBy(v,c.p,s),pw*(.1+.14*Math.min(1,Math.abs(v.local(c.p).x))));hurtFoe(pw*(mv.jab?.042:.06),k,kind,mv.jab||tiny)}
   else{const dir=-Math.sign(V3().copy(c.p).sub(me.pos).applyAxisAngle(UP,-me.yaw).x||1)*clampN(Math.abs(c.p.clone().sub(me.pos).dot(right()))*1.4,.2,1);
     if(timed)stagger(a,c.p,c.n);else if(blocked){harm(me,part[0]=='a'?part:mv.arms[0]=='L'?'armR':'armL',.05*k);snd.hit(k*.9,'block',pn);shake(.28);kick([14,dir*14,dir*10],[-dir*1.5,-.6,-2.6]);hud.hurt(.35*k,dir)}
-    else{snd.hurt(k,pn);snd.hit(k*.6,kind,pn);shake((.45+k*.35)*(tiny?.5:1));kick([-22*k,-dir*46*k,-dir*42*k],[-dir*3.6*k,-1,-5*k]);hud.hurt(k,dir);if(k>.85&&me.act&&!me.act.hit)me.stop(.45)}
-    if(!blocked)harm(me,part,k*strength(a,mv.arms)*{a:.24,l:.24,t:.08,h:.12}[part[0]]);if(!blocked&&(part=='torso'||part=='head'))harm(me,armBy(me,c.p,s),k*.1);const guard=(me.parts.armL+me.parts.armR)/2;if(!timed)hurtMe((tiny?2.9:1)*k*strength(a,mv.arms)*(blocked&&!set?.02+.05*(1-guard):.085)*(kind=='arm'?.6:1)*(.85+.1*round),k)}}
+    else{snd.hurt(k,pn);snd.hit(k*.6,kind,pn);shake((.45+k*.35)*(tiny?.5:1));kick([-22*k,-dir*46*k,-dir*42*k],[-dir*3.6*k,-1,-5*k]);hud.hurt(k,dir);if(!rides&&k>.85&&me.act&&!me.act.hit)me.stop(.45)}
+    if(!blocked)harm(me,part,k*strength(a,mv.arms)*{a:.24,l:.24,t:.08,h:.12}[part[0]]);if(!blocked&&(part=='torso'||part=='head'))harm(me,armBy(me,c.p,s),k*.1);const guard=(me.parts.armL+me.parts.armR)/2;if(!timed)hurtMe((tiny?2.9:1)*k*strength(a,mv.arms)*(blocked&&!set?.02+.05*(1-guard):.085)*(kind=='arm'?.6:1)*(.85+.1*round),k)}rides=false}
 // a block raised just before the hit: the blow is thrown back and the attacker stands wide open for a moment.
 // It counts from the key press, and only after your guard was down a while, so holding or tapping Shift is a plain block
 // how long a broken guard leaves you open
@@ -233,11 +234,11 @@ const partOf=(j,z)=>/shoulder|elbow|wrist|ram/.test(j)?'arm'+j.slice(-1):/hip|kn
 const armBy=(v,p,s)=>{const x=v.local(p).x;return'arm'+(Math.abs(x)>.12?x>0?'L':'R':s=='L'?'R':'L')};
 function harm(v,p,x){if(state!='fight'||dug(v))return;const P=v.parts,was=P[p];if(was<=0)return;P[p]=Math.max(0,was-x);if(was>=.5&&P[p]<.5){const q=spotOf(v,p);fx.sparks(q,UP,.8,1.2);snd.spark(.8);scorch(v,p)}if(P[p]<=0)wreck(v,p)}
 function wreck(v,p){const q=spotOf(v,p),mine=v==me,o=v.facing();scorch(v,p);snd.snap(mine?0:pan(q));freeze(.09);v.jit=.08;for(const n of[UP,o,o.clone().negate()])fx.sparks(q,n,1.1,1.1);fx.chunks(q,o,mine?.5:1.3);fx.oil(q,o,.9);if(p!='head')fx.puff(q,UP,1.6,'#c9c6bd');
-  if(p.startsWith('arm')){const s=p.slice(-1);v.queue=v.queue.filter(x=>x[0]!=s);if(v.act?.m.arms?.includes(s))v.stop(.45);v.sway[s][3]=mine?2:-4;v.sway[s][2]=(s=='L'?1:-1)*3}
+  if(p.startsWith('arm')){const s=p.slice(-1);v.queue=v.queue.filter(x=>x[0]!=s);if(!rides&&v.act?.m.arms?.includes(s))v.stop(.45);v.sway[s][3]=mine?2:-4;v.sway[s][2]=(s=='L'?1:-1)*3}
   if(p.startsWith('leg'))v.sp.pelv[1]-=5;
   if(mine)hud.message(PART[p]+(p=='torso'?' breached':' disabled'),1.5,{l:'Mobility reduced',t:'Hatch seal weak',h:'Tracking lost'}[p[0]]);
   if(mine&&p.startsWith('arm')&&v.dead('L')&&v.dead('R'))later(1.55,()=>{if(state=='fight')hud.message('Both arms disabled',1.7,'Ram only')});
-  if(mine){shake(.6);snd.warn();hud.glitch(.8)}else{shake(.25);foe.stop(.7);ai.left=0;foe.block=false;if(ai.mode=='stun')ai.t=Math.max(ai.t,.75);else{ai.mode='hurt';ai.t=.75}}}
+  if(mine){shake(.6);snd.warn();hud.glitch(.8)}else{shake(.25);if(rides)return;foe.stop(.7);ai.left=0;foe.block=false;if(ai.mode=='stun')ai.t=Math.max(ai.t,.75);else{ai.mode='hurt';ai.t=.75}}}
 // scorched plate: each limb gets its own copy of the paint the first time it needs it
 function scorch(v,p){const f=v.parts[p]<=0?.36:v.parts[p]<.5?.7:1,s=p.slice(-1);for(const j of LIMBS[p.slice(0,3)]||[])for(const m of v.skin[j+s]||[]){if(!m.userData.own){if(f==1)continue;const a=m.material,c=a.clone();c.onBeforeCompile=a.onBeforeCompile;m.userData.own=a.color.clone();m.material=c}m.material.color.copy(m.userData.own).multiplyScalar(f)}}
 function repair(v,k){for(const p in v.parts){v.parts[p]=Math.min(1,v.parts[p]+k);scorch(v,p)}}
@@ -258,6 +259,7 @@ const jobs=[],later=(t,f)=>jobs.push({t,f});
 function hurtFoe(d,k,kind,light){if(state!='fight')return;ai.hp=Math.max(0,ai.hp-d);ai.taken+=k;ai.takenT=2.2;
   if(ai.mode=='stun'){if(kind!='block')foe.stop(.3+.2*k)}
   else if(ai.mode=='leap'||ai.mode=='reach'&&(ai.poise-=light?k*.4:k)>0){}
+  else if(rides){}
   else if(kind!='block'&&!ai.mad&&light&&!foe.act){foe.stop(.3);ai.mode='hurt';ai.t=.12;ai.left=0}else if(kind!='block'&&!ai.mad&&!light){if(!foe.act||foe.act.m.swing===undefined||k>=.9||foe.act.t<foe.act.m.swing){foe.stop(.35+.3*k);ai.mode='hurt';ai.t=.2+.26*k;ai.left=0}}
   if(ai.hp<.55)fx.smoke('a',()=>foe.J.torso.localToWorld(V3(.5,2.4,-1.1)),.5);if(ai.hp<.28)fx.smoke('b',()=>foe.J.torso.localToWorld(V3(-.55,1.4,.7)),.8);
   if(ai.hp<=0){state='down';quit(foe);foe.vel.set(0,0,0);foe.kneelDown(k*(kind=='head'?1.2:1)>=1.15);snd.stagger(pan(foe.pos));ai.glow.emissiveIntensity=.4;freeze(.16);slowTo=.3;slowT=.8}}
@@ -515,7 +517,8 @@ function discard(d){for(const a of[me,foe]){const C=a.ripped;if(!C)continue;C.t+
 /* ---------- Gutline, the light mech's harpoon: a barbed head on a cable. It swings it overhead, throws, and hauls whatever it bites straight in.
    On a machine that is nearly finished, or already beaten, it goes through the hatch instead and brings the pilot back out on it ---------- */
 // near: inside this he doesn't throw it, he walks up and drives it in by hand. touch: this close he doesn't even take a step
-const GUT={near:9.5,touch:4.9,wait:9,range:24,kill:.16,speed:52,wind:.36};let gutCd=0;
+// near = closer than this he stabs instead of throwing. side = how far off to the side (radians) he still turns to him by himself for that; past it nothing happens and nothing is spent
+const GUT={near:9.5,side:1.3,touch:4.9,wait:9,range:24,kill:.16,speed:52,wind:.36};let gutCd=0;
 // The weapon itself, about 2.2 m long, nose along +z: a cable eye at the tail, cable wound round the shaft, a white-plated body, a forged head and two hinged flukes that spring open once it is in.
 // No handle: up close the fist shuts round the shaft itself, where the cable is wound, and holds it like a knife.
 // GRIPZ = the tail, HOLDZ = where the hand is, TIP = the point. Built from flat, bevelled pieces with the same worn metal as the torn shoulders
@@ -546,7 +549,7 @@ const line=(()=>{const n=34,g=new T.CylinderGeometry(.034,.034,1,7).rotateX(Math
       for(let k=0;k<16;k++){P[0].copy(a);P[n].copy(b);for(let i=0;i<n;i++){dv.copy(P[i+1]).sub(P[i]);const q=dv.length()||1e-4;if(q<=seg&&slack>.02)continue;dv.multiplyScalar((q-seg)/q*.5);if(i)P[i].add(dv);if(i<n-1)P[i+1].sub(dv)}}for(let i=1;i<n;i++)if(P[i].y<.06)P[i].y=.06}
     P[0].copy(a);P[n].copy(b);const tight=1-smooth(0,.09,slack);if(tight>0)for(let i=1;i<n;i++){P[i].lerp(dv.lerpVectors(a,b,i/n),tight);if(tight>.98)V[i].copy(P[i])}for(let i=0;i<n;i++){m.position.copy(P[i]).add(P[i+1]).multiplyScalar(.5);if(hum){const e=Math.sin(Math.PI*(i+.5)/n)*hum*.11;m.position.y+=Math.sin(t*95+i*.7)*e;m.position.x+=Math.cos(t*83+i*.9)*e}m.lookAt(P[i+1]);m.scale.set(1,1,Math.max(.01,P[i].distanceTo(P[i+1])*1.08));m.updateMatrix();o.setMatrixAt(i,m.matrix)}o.instanceMatrix.needsUpdate=true}}})();
 const gutReady=()=>LIT&&gutCd<=0&&!me.act&&!me.job&&!me.held&&!me.gripBy&&!me.dead('R')&&!foe.gripBy&&foe.height<1;
-function gutline(end){if(!gutReady()&&!(end&&!me.job&&!me.gripBy))return;if(!end)gutCd=GUT.wait;const dist=foe.pos.distanceTo(me.pos);begin(me,'gut',foe);Object.assign(me.job,{near:dist<GUT.near,end:!!end,aim:Math.abs(bearing())<.42&&dist<GUT.range});snd.swing(.8,.4);warm(.08)}
+function gutline(end){if(!gutReady()&&!(end&&!me.job&&!me.gripBy))return;const dist=foe.pos.distanceTo(me.pos);if(!end&&dist<GUT.near&&Math.abs(bearing())>GUT.side)return snd.click?.();if(!end)gutCd=GUT.wait;begin(me,'gut',foe);Object.assign(me.job,{near:dist<GUT.near,end:!!end,aim:Math.abs(bearing())<.42&&dist<GUT.range});snd.swing(.8,.4);warm(.08)}
 // the haul stops dead and the arms don't: they come over from behind, swing past in front, and only then sink into the dazed pose
 const WHIP={...K.STUN,pel:[0,-1.05,.1],prot:[8,0,0],tor:[27,0,-5],L:[1.15,-1.05,1.95,0],R:[1.25,-1.4,1.7,0]},whipOver=v=>{v.idle=WHIP;v.ease=6.5;later(.34,()=>{if(v.idle==WHIP){v.idle=K.STUN;v.ease=3.6}})};
 const hatchOf=v=>v.J.torso.localToWorld(V3(0,v.spec.light?1.35:1.95,v.spec.light?1.35:1.1));
@@ -577,10 +580,14 @@ function stab(j,t,d,once,a,v){const G=myGuard,r=rightOf(a),f=fwdOf(a),base=a.pos
       rest=W(glide([[0,1.6,4.7,.9],[.1,1.95,4.05,.45],[.24,1.5,5.0,1.35],[S_.coil,1.95,5.05,.25],[S_.coil+.5,2.0,5.0,.1]],t)),n0=mark.clone().sub(rest).normalize(),goal=mark.clone().addScaledVector(j.n1??=n0.clone(),-(TIP-HOLDZ)+.8);if(u<=0)j.n1=n0;
     // rising a little out of the hip, like a right straight
     hold_(rest.lerp(goal,u**1.5).addScaledVector(UP,-.18*Math.sin(Math.PI*u)),n0.lerp(j.n1,u).normalize(),smooth(0,.09,t));wield(a);barb.visible=t>.08;flukes(0,d);
-    const U_=smooth(0,.7,u);a.idle={...G,pel:[-.2*c+.32*U_,-.55-.35*c-.1*U_,-.1-.5*c+1.5*U_],prot:[3-5*c+15*U_,0,-6-18*c+46*U_],tor:[3-6*c+15*U_,0,-8-32*c+82*U_],L:[1.35+.2*c,-.6-.5*c,2.0-.5*c-1.0*U_,0],fL:[1.05,1.0+1.0*U_,0,8,0],fR:[-1.15,-1.15,0,-30,10+34*U_]};a.ease=u>0?34:13;stand(u>0?4.75:5.9,u>0?20:6,u>0?17:9);
+    const U_=smooth(0,.7,u);a.idle={...G,pel:[-.2*c+.32*U_,-.55-.35*c-.1*U_,-.1-.5*c+1.5*U_],prot:[3-5*c+15*U_,0,-6-18*c+46*U_],tor:[3-6*c+15*U_,0,-8-32*c+82*U_],L:[1.35+.2*c,-.6-.5*c,2.0-.5*c-1.0*U_,0],fL:[1.05,1.0+1.0*U_,0,8,0],fR:[-1.15,-1.15,0,-30,10+34*U_]};a.ease=u>0?34:13;
+    // he can't be shaken off: you turn with him, run him down whichever way he goes, and once the fist is loaded he has no dodge left. The lunge covers whatever is still between you
+    const run_=v.vel.clone().add(v.push).setY(0);if(!j.end){view.yaw=wrap(view.yaw+clampN(wrap(Math.atan2(to.x,to.z)-view.yaw),-5.5*d,5.5*d));if(near_){ai.hopT=Math.max(ai.hopT||0,time+.3);v.push.multiplyScalar(Math.exp(-14*d))}}
+    if(u>0)a.vel.copy(to).multiplyScalar(clampN((l-4.75)/Math.max(.02,S_.hold+S_.in-g),-9,34)/(l||1)).addScaledVector(run_,.9);else{stand(5.9,7,j.end?9:14);if(!j.end)a.vel.add(run_.multiplyScalar(.8))}
     if(kill&&!follow&&view.idle>.2)follow=Object.assign(()=>hatchOf(v),{k:4,min:-.62});
     once(.03,()=>{snd.servo?.(.9,.3);snd.swing(.6,.3)});once(.09,()=>{snd.grab(.8);snd.hit(.35,'block',.3);kick([-3,3,-3],[0,0,-.4])});if(near_&&!j.w1){j.w1=1;snd.servo?.(1,.3);snd.step(.7,.2)}if(u>0&&!j.w2){j.w2=1;snd.swing(2.2,.2);snd.step(1.3,0);fx.dust(a.w('ankleR').setY(.08),1.3);kick([7,-9,6],[0,-.2,2.4]);view.fovv+=70}
-    if(!near_&&t>1.7||u>=1&&l>6.6){hud.message('Gutline missed',.8);j.miss??=t}if(j.miss!==undefined){j.k='gut';barb.visible=false;return 0}
+    // should he get away all the same: not a word, and the Gutline is ready again at once
+    if(!near_&&t>2.6||u>=1&&l>7.4){if(!j.end)gutCd=0;st.heat=Math.max(0,st.heat-.08);barb.visible=false;return 0}
     if(u<1)return 99;
     j.hit=t;j.kill=kill;j.n1.normalize();const n=v.facing(),p=mark;fx.impact(p,n,1.1,'body',f);fx.sparks(p,n,1.4,1.2);fx.chunks(p,n,.9);fx.oil(p,n,.4);v.dent('torso',p,n,1.2);v.hitBy(f,p,1.5);v.push.addScaledVector(f,kill?2:3);snd.hit(2.1,'body',0);snd.step(1.4,0);snd.tear(.3);fx.burst(p,.25);freeze(.12);shake(.75);kick([-15,-9,9],[0,0,3.4]);view.fovv-=90;
     if(kill){gutKill(v);j.f0=v.facing()}else{v.gripBy=j;v.act=null;v.slam=null;v.queue.length=0;v.block=false;v.idle=null;ai.mode='held';ai.left=0}hud.message(kill?'Hatch pierced':'Gutline in',.9);j.from=undefined;return 99}
@@ -1085,7 +1092,7 @@ function soak(d){const j=me.job;j.held+=d*(1-BRACE.take);snd.brace('soak',stored
 
 /* ---------- the light mech's own: a sprint instead of a guard, and the jet slam ---------- */
 // drift = metres you fly from a stand, a walk and a sprint without touching a key, push = the same with W held all the way, turn = how fast the keys take over
-const JET={wait:8,reach:5.6,daze:1.25,drift:[0,7,12.5],push:[10,14,18],turn:4.5};let slamCd=0,jetN=0;
+const JET={wait:8,reach:5.6,daze:1.25,drift:[0,7,12.5],push:[10,14,18],turn:4.5,lose:.75,least:.5};let slamCd=0,jetN=0;
 function sprint(d,on){slamCd=Math.max(0,slamCd-d);gutCd=Math.max(0,gutCd-d);const go=on&&keys.shift&&inp.z>0&&!me.act&&!me.job&&!me.gripBy&&!me.held&&!st.hot&&Math.min(me.parts.legL,me.parts.legR)>0;me.run=(me.run||0)+((go?1:0)-(me.run||0))*(1-Math.exp(-(go?5:8)*d));view.fovT=8*me.run;if(!me.act)me.charged=false;
   const v=Math.hypot(me.vel.x,me.vel.z);me.stride=((me.stride||0)+d*(.75+v*.075))%1;const A=K.LIGHT.RUN(me.stride*2*Math.PI),G=K.LIGHT.FIGHT,r=me.run;me.guard=r<.02?myGuard:{...myGuard,L:myGuard.L.map((x,i)=>x+([1.05,-.75,2.1,0][i]+(A.L[i]-[1.5,-1,1.25,0][i])*.9-x)*r),R:myGuard.R.map((x,i)=>x+([1.05,-.75,2.1,0][i]+(A.R[i]-[1.5,-1,1.25,0][i])*.9-x)*r),prot:[4+7*r,0,-10+10*r],tor:[4+4*r,0,Math.cos(me.stride*2*Math.PI)*9*r]};if(r>.5&&me.ease<14)me.ease=14;else if(r<=.5&&me.ease==14)me.ease=8}
 // up on the jets and down with both fists. It goes as far as you were already moving: straight up from a stand, further at a walk, furthest at a sprint
@@ -1098,17 +1105,21 @@ function soar(to,dist,d){const m=me.act?.m;if(m!=K.LIGHT.SLAM){me.slam=null;retu
   if(l)v.lerp(fwdOf(me).multiplyScalar(inp.z/l).addScaledVector(rightOf(me),inp.x/l).multiplyScalar(JET.push[j.go]*(inp.z<0?.6:1)/air),1-Math.exp(-JET.turn*d));
   // it comes down in front of the enemy, not inside or behind it, unless you steer clear past its side
   const out=v.clone();if(foe.height<1&&dist>.1){const n=to.clone().divideScalar(dist),a=v.dot(n),most=Math.max(0,(dist-NEAR-.4)/left);if(a>most&&v.clone().addScaledVector(n,-a).length()*left<3)out.addScaledVector(n,most-a)}return[out.x,out.z]}
+// punched on the way (yours or the enemy's): the slam goes on, but every solid punch takes some of the force out of it, down to JET.least. A heavy punch still knocks it out of the air,
+// and so do Ram Shot and a charged Brace, which end the move themselves. rides = this hit doesn't stop it
+let rides=false;function jetTakes(v,heavy,p){const j=v.slam;if(!j||v.act?.m!=K.LIGHT.SLAM||v.act.t>=K.LIGHT.SLAM.down)return false;if(heavy){v.stop(.6);v.slam=null;return false}
+  j.weak=Math.max(JET.least,(j.weak??1)*JET.lose);const q=v.J.torso.localToWorld(V3(rnd()<.5?-1:1,1.7,-1.6));fx.sparks(q,UP,.9,1.1);fx.puff(q,UP,1.2,'#8d8a84');snd.spark(.7);return true}
 // both fists meet the ground: whoever is standing close is thrown back and dazed
-function quake(p){fx.slam?.(p,1.6);fx.chunks(p,UP,1.6,'#6b5f4c');fx.sparks(p.clone().setY(.4),UP,1.6,1.3);if(MAP.sand)fx.downwash?.(p);snd.touchdown(0);freeze(.07);shake(.95);kick([26,0,0],[0,-3,-1]);const to=foe.pos.clone().sub(p).setY(0),l=to.length();if(state!='fight'||foe.height>1||l>JET.reach)return;to.normalize();const q=foe.J.torso.localToWorld(V3(0,1.2,1));
-  hurtFoe(.13,1.2,'body');for(const n of['legL','legR'])harm(foe,n,.16);foe.hitBy(to,q,1.1);foe.jit=.07;if(state=='fight'){reel();ai.t=JET.daze;hud.message('Hostile dazed',1.2)}hud.land(1.2,.5,.55,'body')}
+function quake(p,w=1){fx.slam?.(p,1.6*w);fx.chunks(p,UP,1.6*w,'#6b5f4c');fx.sparks(p.clone().setY(.4),UP,1.6,1.3);if(MAP.sand)fx.downwash?.(p);snd.touchdown(0);freeze(.07*w);shake(.95*w);kick([26*w,0,0],[0,-3,-1]);const to=foe.pos.clone().sub(p).setY(0),l=to.length();if(state!='fight'||foe.height>1||l>JET.reach)return;to.normalize();const q=foe.J.torso.localToWorld(V3(0,1.2,1));
+  hurtFoe(.13*w,1.2*w,'body');for(const n of['legL','legR'])harm(foe,n,.16*w);foe.hitBy(to,q,1.1);foe.jit=.07;if(state=='fight'){reel();ai.t=JET.daze*w;hud.message('Hostile dazed',1.2)}hud.land(1.2,.5,.55,'body')}
 
 // the enemy's version. The eye flares and it crouches first, so there is time to dash out from under it
 function foeSlam(to,dist){const m=K.LIGHT.SLAM;ai.slamT=rnd(8,11);foe.slam={dir:to.clone().normalize(),go:Math.max(0,dist-4.2),jet:false};foe.queue.length=0;foe.act={m,t:0,from:K.clone(foe.cur),to:foe.goal(),n:0,hit:false,swung:true};ai.left=0;ai.mode='rest';ai.t=.9;snd.telegraph(pan(foe.pos));ai.glow.emissiveIntensity=9;hud.message('Jets hot',.8)}
 function foeFlies(d,to,dist){const m=K.LIGHT.SLAM,j=foe.slam,a=foe.act;if(a.m!=m){foe.slam=null;return}foe.rate=.9;const up=a.t>=m.up&&a.t<=m.down;if(up&&!j.jet){j.jet=true;snd.vent(1);snd.incoming?.(.8,pan(foe.pos));for(const s of['L','R'])fx.dust(foe.w('ankle'+s).setY(.1),1.6)}
   if(up&&rnd()<.7)fx.puff?.(foe.J.torso.localToWorld(V3(rnd()<.5?-1:1,1.7,-1.6)),V3(0,-1,0),.8,'#cfd8dd');if(!j.jet){j.dir=to.clone().normalize();j.go=Math.max(0,dist-4.2);foe.yaw=wrap(foe.yaw+wrap(Math.atan2(to.x,to.z)-foe.yaw)*(1-Math.exp(-6*d)))}
   const v=up?j.go/(m.down-m.up)*foe.rate:0,k=1-Math.exp(-18*d);foe.vel.x+=(j.dir.x*v-foe.vel.x)*k;foe.vel.z+=(j.dir.z*v-foe.vel.z)*k;if(a.t>m.chain)foe.slam=null}
-function foeQuake(p){fx.slam?.(p,1.6);fx.chunks(p,UP,1.6,'#6b5f4c');fx.sparks(p.clone().setY(.4),UP,1.6,1.3);snd.touchdown(pan(p));const o=me.pos.clone().sub(p).setY(0),l=o.length();shake(clampN(1.1-l/14,.15,.8));if(state!='fight'||l>JET.reach||me.dodge>0||me.slam&&me.act?.t<K.LIGHT.SLAM.down)return;o.normalize();
-  hurtMe(.1,1);if(state!='fight'||dug(me))return;if(me.job?.k=='brace')quit(me);for(const n of['legL','legR'])harm(me,n,.12);me.push.addScaledVector(o,9);me.stop(.6);me.queue.length=0;hud.hurt(1,0);hud.glitch(1);kick([-34,rnd(-20,20),rnd(-24,24)],[0,-1,-4]);snd.hurt(1,0);freeze(.06);hud.message('Systems dazed',1)}
+function foeQuake(p,w=1){fx.slam?.(p,1.6);fx.chunks(p,UP,1.6,'#6b5f4c');fx.sparks(p.clone().setY(.4),UP,1.6,1.3);snd.touchdown(pan(p));const o=me.pos.clone().sub(p).setY(0),l=o.length();shake(clampN(1.1-l/14,.15,.8));if(state!='fight'||l>JET.reach||me.dodge>0||me.slam&&me.act?.t<K.LIGHT.SLAM.down)return;o.normalize();
+  hurtMe(.1*w,1);if(state!='fight'||dug(me))return;if(me.job?.k=='brace')quit(me);for(const n of['legL','legR'])harm(me,n,.12*w);me.push.addScaledVector(o,9*w);me.stop(.6*w);me.queue.length=0;hud.hurt(1,0);hud.glitch(1);kick([-34,rnd(-20,20),rnd(-24,24)],[0,-1,-4]);snd.hurt(1,0);freeze(.06);hud.message('Systems dazed',1)}
 
 /* ---------- one frame of the player ---------- */
 // moves that walk you up to the wreck and hold you there. What you do with the pilot in your hand (crush, launch, hurl, thrash) or on the ground (stomp) leaves your feet and your aim alone

@@ -136,13 +136,26 @@ Finished when: from each of the three views you can name what every person is do
 
 *"This is hideous."* Don't repair it. Rejected: line drawing, blue glow, orange striped bar, big percentage.
 
-Make three small pictures first (just an HTML page, nothing wired up) and show them:
+**The owner has decided: "cool cinematic shots".** Real scenes with our own mechs and people, like frames from a film. One fills the whole screen, a different one each time. Theirs, in their order:
 
-1. **In the dark hangar.** A real picture from the game: the mech half in shadow, only its eye and one edge lit. As it loads, lamps come on one after another. No bar: the light *is* the bar. Small text at the bottom: what is loading
-2. **From inside.** The pilot's hands and the dead cockpit, switches lighting up one by one as parts load, the last one turns the screen on and that is the title page
-3. **Plain and confident.** Black. The game's name, small, off to one side. A single thin white line that grows. One close-up photo of worn metal behind it, very dark
+| Shot | What is in it | Light and camera |
+|---|---|---|
+| **1. Two mechs in the rain** | FM-07 and LM-02 facing each other or locked together. Water running off the plates, splashing at the feet, steam from the vents | Night or storm. Lit from behind, so the rain and the edges shine. Low camera, long lens. One eye glowing in each hull |
+| **2. The hatch comes off** | Inside the cockpit, a pilot in the seat, and the other mech's hand tearing the hatch away. The cockpit "is lit up by all the sparks" | Almost black, only the sparks light it, hard and orange, from the gap. The pilot's face or visor catches it. Wide lens, close |
+| **3. The pilot on the cliff** | A pilot sitting on the edge of a cliff on a mountain, legs hanging over. The mech stands beside, looking down at the pilot | Quiet. Evening or early morning, haze in the valley, long shadows. Pilot small, mech huge, a lot of sky. This one must feel like friendship |
+| **4. The engineer** | An engineer repairing a mech: up on the arm or in an open panel, welding or with a wrench, tools about | Hangar, one work lamp and the welding light. Close on the hands and the panel, the mech's bulk filling the background |
 
-- The picture has to show at once, before the 17 MB arrive: one WebP, 1600 wide, under 150 KB, inside the page near the top
+How to get there:
+
+- They are **pictures**, made once and packed in, not scenes that run. So they can be as rich as you like. Take them in Blender (`mech.blend`, `mech_light.blend`, `pilot_blend.py`, `hangar_blend.py`) with real light, depth of field, rain and haze, or in the game with a free camera if that looks as good
+- Pose the mechs by hand for it: weight on one leg, head turned, fingers doing something. Never the guard pose, never standing straight
+- Leave a quiet, dark corner for the small text. Nothing else on the screen: the name of what is loading and a thin line, or no line at all
+- A very slow push in or drift (3 % over ten seconds) makes a still picture feel like film. No other movement
+- Shot 4 wants the engineer model, which is still to come. The pilot model in work clothes will do until then, or start with the other three
+- Original mechs and people only. Nothing copied from Titanfall, not even the framing of a known poster
+- **Show the owner shot 1 first,** finished, before making the other three
+
+- The picture has to show at once, before the 17 MB arrive: one WebP, 1600 to 1920 wide, 150 to 250 KB, inside the page near the top. The first screen needs one packed in; the others can come along with the rest of the page
 - One line of text at a time, no tips that lecture. In the fight screen: `LM-02  against  FM-07`, that's all
 - Same look for both: opening the game, and going from hangar to fight
 - The working part stays: `LOAD.step(share,text)`, `show(text)`, `done()`, `fail(e)`. It sets `--p` from 0 to 1 on `#load`, so the design can be driven from CSS alone

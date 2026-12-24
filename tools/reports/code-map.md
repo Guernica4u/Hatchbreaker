@@ -9,328 +9,399 @@ Made by `node tools/map.js`. Run it again after a change, because the lines move
 
 ## game.src.html
 
-The game: page, map, controls, hits, enemy, finishers, rounds. 318 entries. 193 small functions without a name are not listed; look at the entry above them.
+The game: page, map, controls, hits, enemy, finishers, rounds. 389 entries. 228 small functions without a name are not listed; look at the entry above them.
 
 | Line | Name | What | What it does |
 |---:|---|---|---|
-| 30 | `$` | function | Finds a part of the page by its name. |
-| 30 | `UP` | settings | The direction straight up. |
-| 30 | `rnd` | function | Random number. |
-| 30 | `smooth` | function | Smooth step from 0 to 1 between two values. |
-| 32 | `ASK` | settings | Choices given in the address of the page, for testing. |
-| 32 | `HAS2` | settings | Whether the light mech's model is in the page. |
-| 32 | `PICK` | settings | Which mech you and your opponent get. |
-| 32 | `LIT` | settings | Whether you are the light mech. |
-| 32 | `FLIT` | settings | Whether your opponent is the light mech. |
-| 33 | `stub` | function | Stands in for a missing part, such as the sound, so the game still runs. |
-| 33 | `stub > get` | function | Answers every request of the stand-in with something that does nothing. |
-| 36 | `newHud` | function | Makes the cockpit display for your mech. |
-| 41 | `SUN` | settings | Direction of the sun. |
-| 43 | `sr` | function | Random numbers that are the same every time, so the map always looks alike. |
-| 44 | `canvasTex` | function | Paints a picture and makes it usable on models. |
-| 45 | `speck` | function | Scatters specks over a picture, without a seam. |
-| 46 | `height` | function | Height of the ground at a place. |
-| 47 | `draw` | function | Paints a ground picture in given colours. |
-| 53 | `grime` | function | Paints a dirty, rusty metal picture. |
-| 57 | `box` | function | Builds the shape of a shipping container. |
-| 57 | `box > UVGenerator.generateTopUV` | function | Lays the picture on the container's flat sides. |
-| 57 | `box > UVGenerator.generateSideWallUV` | function | Lays the picture on the container's ribbed sides. |
-| 59 | `crate` | function | Puts one container on the map. |
-| 60 | `ring` | function | Places things in a ring around the arena. |
-| 65 | `im` | function | Places many copies of one shape cheaply. |
-| 69 | `rock` | function | Builds one rock. |
-| 76 | `view` | settings | Your view: direction, shaking, zoom. |
-| 76 | `inp` | settings | Which way you are walking. |
-| 77 | `myGuard` | settings | Your guard pose, seen from the cockpit. |
-| 77 | `myBlock` | settings | Your block pose, seen from the cockpit. |
-| 77 | `OFF` | settings | Pose of your mech while it is switched off. |
-| 78 | `GUARD0` | settings | Copy of the first mech's guard, to go back to. |
-| 78 | `OFF0` | settings | Copy of the first mech's switched-off pose, to go back to. |
-| 78 | `HEAD` | settings | Height of your eye on the hull. |
-| 78 | `NEAR` | settings | How close the two mechs can get, in metres. |
-| 78 | `SEAT` | settings | Where the pilot sits. |
-| 78 | `MOUNT` | settings | Where your shoulder mounts are. |
-| 80 | `suitUp` | function | Sets everything that depends on which mech you sit in. |
-| 82 | `st` | settings | Your state: health, heat, hits in a row. |
-| 82 | `ai` | settings | The enemy's state: health, what it is doing, for how long. |
-| 83 | `right` | function | Direction to your right. |
-| 83 | `pan` | function | How far left or right a sound comes from. |
-| 84 | `shake` | function | Shakes the view. |
-| 86 | `kick` | function | Jolts the view in a direction. |
-| 87 | `freeze` | function | Stops time for a moment on a hard hit. |
-| 89 | `MAP` | settings | What the ground of this map is made of. |
-| 90 | `NAMES` | settings | Names of the enemies, one per round. |
-| 91 | `parse` | function | Unpacks a model that is stored in the page. |
-| 93 | `detailMap` | runs once | Paints the fine scratches and chips of the armour. |
-| 94 | `detailMap > poly` | function | Paints one chip. |
-| 98 | `detail` | function | Adds that fine detail to a material. |
-| 98 | `detail > m.onBeforeCompile` | function | Changes the material's program so it uses the detail. |
-| 113 | `portrait` | function | Takes the pictures of a mech's parts for the cockpit display. |
-| 121 | `SRC` | settings | The loaded models: both mechs and the pilot. |
-| 122 | `load` | function | Loads all models and opens the hangar. |
-| 126 | `build` | function | Puts the two chosen mechs into the arena. |
-| 130 | `build > on` | function | Passes on what your mech does, for sound and effects. |
-| 130 | `build > on (2)` | function | Passes on what the enemy does. |
-| 137 | `build > mk` | function | Makes a metal material for the shoulder mounts. |
-| 138 | `build > disc` | function | Adds one round piece to a shoulder mount. |
-| 145 | `CARD` | settings | What the hangar says about each mech. |
-| 148 | `hangarUI` | function | Gets the title page ready. |
-| 149 | `show` | function | Shows one mech on the choice page. |
-| 151 | `enter` | function | From the title page into the hangar. |
-| 152 | `swap` | function | Switches to the other mech. |
-| 153 | `takeIt` | function | Takes the mech shown, first yours, then the opponent's. |
-| 154 | `back` | function | One step back in the choice. |
-| 155 | `toHangar` | function | Leaves the fight and goes back to the hangar. |
-| 157 | `hangar` | function | One frame of the hangar, and the fade into the fight. |
-| 159 | `inside` | function | Switches between seeing your mech from inside and from outside. |
-| 160 | `place0` | function | Puts both mechs in their places before the start. |
-| 163 | `happen` | function | Sound and effects for steps, swings and other moves. |
-| 170 | `onHit` | function | Everything that follows when a punch lands. |
-| 190 | `BREAK` | settings | How long a broken guard leaves you open, in seconds. |
-| 191 | `TIMED` | settings | The well-timed block: how short before the hit, the rest needed, how long the enemy reels. |
-| 191 | `onTime` | function | Whether your block was raised just in time. |
-| 192 | `stagger` | function | Throws the blow back when a block was well timed. |
-| 195 | `reel` | function | Makes the enemy reel, wide open. |
-| 198 | `partOf` | function | Which body part a joint belongs to. |
-| 198 | `LIMBS` | settings | The joints of an arm and of a leg. |
-| 199 | `PART` | settings | Names of the body parts for messages. |
-| 199 | `spotOf` | function | Where a body part is in the world. |
-| 200 | `strength` | function | How hard a mech hits, by its arms, charge and heat. |
-| 200 | `legs` | function | How fast a mech can walk with its damaged legs. |
-| 202 | `armBy` | function | Which arm is on the side that was hit. |
-| 203 | `harm` | function | Damages one body part. |
-| 204 | `wreck` | function | What happens when a body part breaks. |
-| 211 | `scorch` | function | Darkens a damaged part. |
-| 212 | `repair` | function | Heals all body parts by an amount. |
-| 214 | `armless` | function | Whether both your arms are gone. |
-| 214 | `canButt` | function | Whether you can headbutt the beaten enemy now. |
-| 216 | `ram` | function | Throws the whole hull at the other mech. |
-| 217 | `ramming` | function | Moves such a ram on and checks whether it hits. |
-| 221 | `wounds` | function | Sparks and smoke of broken parts, and the failing picture. |
-| 224 | `warm` | function | Adds heat, and overheats you when it is full. |
-| 225 | `cool` | function | Takes heat away. |
-| 226 | `later` | function | Does something after a number of seconds. |
-| 227 | `hurtFoe` | function | Takes health from the enemy and lets it react. |
-| 233 | `hurtMe` | function | Takes health from you, and ends the fight at zero. |
-| 238 | `hop` | function | The enemy jumps out of the way. |
-| 239 | `think` | function | The enemy's mind, every frame: come closer, circle, punch, block, grab. |
-| 262 | `strike` | function | The enemy throws a punch. |
-| 265 | `mirror` | function | Turns a right-handed pose into a left-handed one. |
-| 266 | `WIND` | runs once | Poses of the enemy winding up to grab your arm. |
-| 267 | `LEAP` | runs once | Poses of the enemy leaping at your arm. |
-| 268 | `SNATCH` | settings | How often and how fast the enemy goes for your arm. |
-| 273 | `BASE` | settings | How an enemy fights: distances, speeds and chances. |
-| 273 | `WAYS` | settings | What each named enemy does differently. |
-| 280 | `STYLES` | settings | Whether those differences are switched on. |
-| 280 | `way` | function | How this enemy fights right now, also when badly hurt. |
-| 282 | `giveGround` | function | Lets a badly hurt enemy back off. |
-| 284 | `nextArm` | function | Which of your arms the enemy goes for. |
-| 285 | `canTake` | function | Whether it could grab an arm now. |
-| 286 | `wantArm` | function | Rolls the dice whether it tries. |
-| 287 | `lunge` | function | Starts the enemy's grab for your arm. |
-| 288 | `choose` | function | Decides what the enemy does next. |
-| 289 | `attack` | function | Starts a warning and then a row of punches. |
-| 292 | `makePilot` | function | Builds a pilot with their body, poses and loose limbs. |
-| 293 | `makePilot > j` | function | Adds one box to the simple pilot, used when the model is missing. |
-| 296 | `makePilot > A.sit` | function | Pose: sitting in the seat. |
-| 297 | `makePilot > A.fear` | function | Pose: panicking in the seat. |
-| 298 | `makePilot > A.held` | function | Pose: struggling in the fist. |
-| 300 | `makePilot > A.crawl` | function | Pose: crawling away on their back. |
-| 301 | `makePilot > A.limp` | function | Pose: hanging lifeless. |
-| 304 | `makePilot > flop` | function | Lets the limbs hang and swing like weights. |
-| 311 | `makePilot > m.onBeforeCompile` | function | Makes the pilot's material less shiny. |
-| 312 | `makePilot > shade` | function | Switches the pilot's shadow on or off. |
-| 313 | `makePilot > aim` | function | Turns a limb so it points a given way. |
-| 315 | `makePilot > hang` | function | Lays out the leg they hang by. |
-| 318 | `makePilot > shove` | function | Puts their hands on the metal that holds them, pushing. |
-| 322 | `makePilot > P.update` | function | One frame of the pilot. |
-| 331 | `aimYaw` | function | Which way a mech looks. |
-| 331 | `rightOf` | function | Direction to a mech's right. |
-| 331 | `fwdOf` | function | Direction a mech looks in. |
-| 331 | `LEFT` | settings | The direction to the left, in the mech's own frame. |
-| 332 | `bearing` | function | How far the enemy is off the middle of your view. |
-| 332 | `near` | function | Whether the enemy is close enough and in front of you. |
-| 333 | `GRIP` | settings | How far the fingers close around the pilot. |
-| 333 | `want` | settings | Which finisher key you pressed, and until when it counts. |
-| 333 | `settled` | function | Whether the beaten enemy has come to rest. |
-| 333 | `oneArm` | function | Whether you have a broken or missing arm. |
-| 333 | `canEnd` | function | Whether you can start a finisher now. |
-| 333 | `canRip` | function | Whether you can tear the hatch open now. |
-| 333 | `canBoot` | function | Whether you can kick the wreck over now. |
-| 333 | `canGrab` | function | Whether you can grab the pilot now. |
-| 334 | `begin` | function | Starts a finisher or grab. |
-| 337 | `reach` | function | Puts a hand on a point in the world. |
-| 338 | `bump` | function | Shakes the view, less when it is not your own move. |
-| 339 | `SMASH` | settings | Moments of the pilot grab. |
-| 342 | `CLEAR` | settings | How the grab is held so you can see it. |
-| 343 | `RIP` | settings | How long tearing the hatch open takes. |
-| 343 | `POP` | settings | When the hatch doors come off. |
-| 343 | `gap` | function | How far from the enemy you stand during each finisher. |
-| 345 | `heaves` | function | How far the pulls have come, and how hard you strain. |
-| 346 | `H1` | settings | Moments of the first row of pulls on the hatch. |
-| 346 | `H2` | settings | Moments of the second row of pulls on the hatch. |
-| 349 | `GIVE` | settings | Pulls that really open the doors a little, and by how much. |
-| 349 | `creak` | function | How much the doors bend during a pull. |
-| 352 | `RP` | settings | Where and how the hands hold the hatch doors. |
-| 356 | `blowOff` | function | Throws one part of a mech off. |
-| 357 | `toss` | function | Turns parts into a loose slab that flies. |
-| 359 | `slab` | function | Moves such a loose slab on until it lies still. |
-| 367 | `SLAM` | settings | Moments of the ground slams. |
-| 368 | `LAUNCH` | settings | Moments of the toss and punch. |
-| 371 | `FINISH` | settings | Which finisher ends the pilot, with and without arms. |
-| 371 | `finisher` | function | Picks the finisher. |
-| 373 | `BUTT` | settings | How you stand for the headbutt. |
-| 375 | `HOLD` | settings | Where the left hand braces the wreck. |
-| 381 | `TUG` | settings | How strong each side pulls in an arm fight. |
-| 381 | `TUG.rate` | function | How often the enemy clicks per second. |
-| 383 | `GRAB` | settings | How the hand closes on an arm. |
-| 385 | `muscle` | function | How much a mech's weight adds to its pull. |
-| 386 | `pullOf` | function | How strong the pull is for an arm this worn. |
-| 387 | `lerp` | function | Slides from one number to another. |
-| 390 | `brace` | function | Where the free hand pushes during an arm grab. |
-| 392 | `palmOf` | function | Where a mech's palm is. |
-| 392 | `facingArm` | function | The arm on the other side. |
-| 394 | `armAt` | function | Which enemy arm you are looking at and can grab. |
-| 396 | `gripOk` | function | Whether anything stands in the way of a grab. |
-| 396 | `canGrip` | function | Whether you can grab an arm now. |
-| 396 | `canPry` | function | Whether you can grab the hatch of an armless enemy now. |
-| 397 | `tugging` | function | Whether you are pulling at something right now. |
-| 397 | `onHatch` | function | Whether a finisher has its hands on the hatch. |
-| 398 | `beginArm` | function | Starts an arm fight. |
-| 400 | `struggle` | function | Counts one click in an arm fight. |
-| 402 | `letGo` | function | Ends a grip. |
-| 404 | `quit` | function | Breaks off a finisher or grab. |
-| 409 | `wreckMat` | settings | Materials of torn metal. |
-| 410 | `stump` | function | Gives a torn-off shoulder, built only once per kind. |
-| 411 | `buildStump` | function | Builds what is left where an arm came off. |
-| 411 | `buildStump > tint` | function | Colours a shape point by point. |
-| 411 | `buildStump > hex` | function | Makes a colour, lighter or darker. |
-| 413 | `buildStump > add` | function | Adds one piece to the stump, sooty toward the bottom. |
-| 415 | `buildStump > rag` | function | Makes a ragged edge. |
-| 416 | `buildStump > wave` | function | Makes an uneven wave. |
-| 418 | `buildStump > shell` | function | Builds a torn tube of plate. |
-| 420 | `buildStump > shell > at` | function | Finds the number of one corner of that tube. |
-| 422 | `buildStump > cyl` | function | Adds a round rod. |
-| 424 | `buildStump > pipe` | function | Adds a bent pipe or hose. |
-| 445 | `tearOff` | function | Tears an arm off. |
-| 453 | `regrow` | function | Gives a mech its arms back. |
-| 454 | `letFly` | function | Lets go of a torn-off arm so that it flies. |
-| 458 | `TOSS` | settings | How long throwing the arm away takes. |
-| 459 | `discard` | function | Moves the hand that throws a torn-off arm away. |
-| 474 | `GUT` | settings | Distances and times of the harpoon. |
-| 475 | `A` | function | Adds one piece to the harpoon's head. |
-| 478 | `line` | runs once | The harpoon's cable. |
-| 482 | `line > lay` | function | Lays the cable between two points, like a real rope. |
-| 486 | `gutReady` | function | Whether you can use the harpoon now. |
-| 487 | `gutline` | function | Starts the harpoon. |
-| 488 | `hatchOf` | function | Where a mech's hatch is. |
-| 490 | `gutKill` | function | Marks the enemy as beaten when the harpoon goes through its hatch. |
-| 491 | `JOBS` | settings | All finishers and grabs, one frame at a time. |
-| 492 | `JOBS.gut` | function | The harpoon: swing, throw, pull in, or bring the pilot out. |
-| 492 | `JOBS.gut > at` | function | A point seen from where you stand. |
-| 492 | `JOBS.gut > own` | function | Turns a direction into the mech's own frame. |
-| 492 | `JOBS.gut > hand` | function | Where the right hand is. |
-| 494 | `JOBS.gut > put` | function | Puts the right hand somewhere. |
-| 494 | `JOBS.gut > point` | function | Places the harpoon's head and points it. |
-| 496 | `JOBS.gut > palm` | function | Where the right palm is. |
-| 496 | `JOBS.gut > inHand` | function | Holds the harpoon's head in the fist. |
-| 523 | `JOBS.gut > pulse` | function | One short strong pull. |
-| 539 | `JOBS.gut > land` | function | The pilot hits the ground. |
-| 571 | `JOBS.pry` | function | Pulling at the hatch of an enemy without arms. |
-| 586 | `JOBS.arm` | function | Pulling at an arm until it comes off or gets free. |
-| 605 | `JOBS.arm > q` | function | One of the jerks in which the shoulder gives way. |
-| 611 | `JOBS.arm > own` | function | Turns a direction into the mech's own frame. |
-| 615 | `JOBS.arm > m` | function | Mirrors a hand position for the other side. |
-| 620 | `JOBS.rip` | function | Tearing the hatch open with both hands. |
-| 624 | `JOBS.rip > turn` | function | How a hand is turned while the door opens. |
-| 624 | `JOBS.rip > turn > m` | function | Mixes the start and the end of that turn. |
-| 655 | `JOBS.grab` | function | Pulling the pilot out with one hand. |
-| 655 | `JOBS.grab > own` | function | Turns a direction into the mech's own frame. |
-| 679 | `JOBS.grab > mx` | function | Mixes the pose back into the guard. |
-| 686 | `JOBS.stomp` | function | Stepping on the pilot. |
-| 697 | `JOBS.thrash` | function | Beating the ground with the pilot, then throwing them. |
-| 697 | `JOBS.thrash > sd` | function | Which side a swing goes to. |
-| 705 | `JOBS.thrash > at` | function | A point seen from the mech. |
-| 716 | `JOBS.thrash > run` | function | How far a throw can go before the edge of the arena. |
-| 722 | `JOBS.hurl` | function | Throwing the pilot with one arm. |
-| 726 | `JOBS.hurl > follow` | function | Lets the view follow the pilot. |
-| 730 | `JOBS.launch` | function | Tossing the pilot up and punching them away. |
-| 731 | `JOBS.launch > meet` | function | Where the fist meets the pilot. |
-| 735 | `JOBS.launch > follow` | function | Lets the view follow the pilot. |
-| 746 | `JOBS.boot` | function | Kicking the wreck over when an arm is missing. |
-| 759 | `JOBS.butt` | function | The headbutts, four blows until it is over. |
-| 785 | `JOBS.crush` | function | Crushing the pilot in the fist and throwing them away. |
-| 793 | `LEG` | settings | Length of the leash between fist and hips when the pilot hangs by an ankle. |
-| 793 | `TRUNK` | settings | Length between hips and chest of such a pilot. |
-| 795 | `grasp` | function | Where a held pilot is carried. |
-| 795 | `PALM` | settings | Place of the palm on the hand. |
-| 795 | `palmAt` | function | Where the palm is in the world. |
-| 797 | `whipped` | function | Lets a pilot held by the ankle swing like a whip. |
-| 799 | `whipped > far` | function | Keeps two weights at the right distance. |
-| 807 | `carry` | function | Keeps the held pilot in the palm. |
-| 807 | `carry > R_` | function | Where a joint of the right arm is. |
-| 815 | `hold` | function | Keeps the arm up while holding a pilot. |
-| 817 | `topple` | function | Lets a wreck without a pilot fall over. |
-| 818 | `topple > follow` | function | Lets the view follow the falling wreck. |
-| 819 | `falling` | function | Waits until the wreck lies down, then calls the win. |
-| 820 | `actions` | function | Starts the finisher you asked for, and shows the key hints. |
-| 821 | `dropAll` | function | Clears everything loose before a new fight. |
-| 825 | `blackout` | function | You are beaten: the view goes dark and changes to outside. |
-| 826 | `execute` | function | The enemy walks up and finishes you. |
-| 829 | `execute > follow` | function | Lets the view follow the enemy. |
-| 833 | `thump` | function | The end when the enemy kicks you over. |
-| 834 | `blackEnd` | function | The end when the enemy kills your pilot. |
-| 837 | `start` | function | Starts the first fight, with the mech's start-up. |
-| 839 | `flex` | function | Starts the test of one arm. |
-| 841 | `flexing` | function | Moves the arm during that test. |
-| 848 | `nextRound` | function | Gets the next enemy ready. |
-| 851 | `FULL` | settings | All body parts whole. |
-| 852 | `dropIn` | function | The enemy falls from the sky and lands. |
-| 857 | `revive` | function | Starts you again after you lost. |
-| 858 | `skip` | function | Skips the start-up. |
-| 861 | `lock` | function | Catches the mouse for looking around. |
-| 862 | `on pointerlockchange` | function | Pauses when the mouse gets free. |
-| 863 | `setPause` | function | Pauses the game or goes on. |
-| 865 | `HOLD_` | settings | How long you hold the button for a heavy punch. |
-| 866 | `canCharge` | function | Whether you can charge a punch now. |
-| 867 | `press` | function | You press a punch button. |
-| 868 | `release` | function | You let a punch button go: normal or heavy punch. |
-| 869 | `heavy` | function | Throws the heavy punch. |
-| 870 | `charging` | function | Winds up while you hold the button. |
-| 871 | `hit` | function | A normal punch, or a click when you are pulling at something. |
-| 872 | `on mousemove` | function | Looking around. |
-| 873 | `on mousedown` | function | Mouse button down: punch or skip. |
-| 873 | `on mouseup` | function | Mouse button up: let the punch go. |
-| 873 | `on contextmenu` | function | Keeps the browser's right-click menu away. |
-| 874 | `on keydown` | function | Every key and what it does. |
-| 876 | `on keyup` | function | Notes that a key was let go. |
-| 876 | `on blur` | function | Lets all keys go when you leave the window. |
-| 877 | `$('how').onclick` | function | Shows or hides the list of keys. |
-| 877 | `on pointermove` | function | Tells the hangar where the mouse is. |
-| 877 | `on click` | function | Choosing a mech by clicking on it. |
-| 877 | `$('resume').onclick` | function | The button to go on after a pause. |
-| 877 | `$('vol').oninput` | function | The volume slider. |
-| 877 | `$('sens').oninput` | function | The slider for mouse speed. |
-| 877 | `$('fov').oninput` | function | The slider for the width of the view. |
-| 878 | `dash` | function | A quick burst in the direction you walk, or backwards when you stand still. |
-| 881 | `JET` | settings | Wait, reach and daze time of the jet slam. |
-| 882 | `sprint` | function | Running with the light mech. |
-| 885 | `slam` | function | Starts your jet slam. |
-| 887 | `soar` | function | Your flight during the jet slam. |
-| 891 | `quake` | function | Your landing from the jet slam. |
-| 895 | `foeSlam` | function | Starts the enemy's jet slam. |
-| 896 | `foeFlies` | function | The enemy's flight during its jet slam. |
-| 899 | `foeQuake` | function | The enemy's landing from its jet slam. |
-| 904 | `near_` | function | Whether a finisher holds you close to the wreck. |
-| 905 | `drive` | function | Your own mech every frame: walking, turning, blocking, aiming. |
-| 915 | `apart` | function | Keeps the mechs apart and inside the arena. |
-| 918 | `spring` | function | Lets a value swing back like a spring. |
-| 919 | `EYE` | settings | Height of your view in metres, used to look at the enemy. |
-| 920 | `camera` | function | Places the view every frame. |
-| 921 | `camera > n` | function | Slow shaking made from waves. |
-| 935 | `loop` | function | Runs for every picture the browser shows. |
-| 936 | `resize` | function | Fits the picture to the window. |
-| 937 | `tick` | function | One step of the whole game. |
+| 33 | `LOAD` | runs once | **no sentence yet** |
+| 33 | `LOAD > $` | function | **no sentence yet** |
+| 34 | `LOAD > put` | function | **no sentence yet** |
+| 36 | `LOAD > arrived` | function | **no sentence yet** |
+| 37 | `LOAD > tick` | function | **no sentence yet** |
+| 38 | `LOAD > rest` | function | **no sentence yet** |
+| 38 | `LOAD > rest > f` | function | **no sentence yet** |
+| 40 | `LOAD > step` | function | **no sentence yet** |
+| 41 | `LOAD > show` | function | **no sentence yet** |
+| 42 | `LOAD > done` | function | **no sentence yet** |
+| 42 | `LOAD > fail` | function | **no sentence yet** |
+| 53 | `$` | function | Finds a part of the page by its name. |
+| 53 | `UP` | settings | The direction straight up. |
+| 53 | `rnd` | function | Random number. |
+| 53 | `smooth` | function | Smooth step from 0 to 1 between two values. |
+| 55 | `ASK` | settings | Choices given in the address of the page, for testing. |
+| 55 | `HAS2` | settings | Whether the light mech's model is in the page. |
+| 55 | `PICK` | settings | Which mech you and your opponent get. |
+| 55 | `LIT` | settings | Whether you are the light mech. |
+| 55 | `FLIT` | settings | Whether your opponent is the light mech. |
+| 56 | `stub` | function | Stands in for a missing part, such as the sound, so the game still runs. |
+| 56 | `stub > get` | function | Answers every request of the stand-in with something that does nothing. |
+| 59 | `newHud` | function | Makes the cockpit display for your mech. |
+| 64 | `SUN` | settings | Direction of the sun. |
+| 66 | `sr` | function | Random numbers that are the same every time, so the map always looks alike. |
+| 67 | `canvasTex` | function | Paints a picture and makes it usable on models. |
+| 68 | `speck` | function | Scatters specks over a picture, without a seam. |
+| 69 | `height` | function | Height of the ground at a place. |
+| 70 | `draw` | function | Paints a ground picture in given colours. |
+| 76 | `grime` | function | Paints a dirty, rusty metal picture. |
+| 80 | `box` | function | Builds the shape of a shipping container. |
+| 80 | `box > UVGenerator.generateTopUV` | function | Lays the picture on the container's flat sides. |
+| 80 | `box > UVGenerator.generateSideWallUV` | function | Lays the picture on the container's ribbed sides. |
+| 82 | `crate` | function | Puts one container on the map. |
+| 83 | `ring` | function | Places things in a ring around the arena. |
+| 88 | `im` | function | Places many copies of one shape cheaply. |
+| 92 | `rock` | function | Builds one rock. |
+| 99 | `view` | settings | Your view: direction, shaking, zoom. |
+| 99 | `inp` | settings | Which way you are walking. |
+| 100 | `myGuard` | settings | Your guard pose, seen from the cockpit. |
+| 100 | `myBlock` | settings | Your block pose, seen from the cockpit. |
+| 100 | `OFF` | settings | Pose of your mech while it is switched off. |
+| 101 | `GUARD0` | settings | Copy of the first mech's guard, to go back to. |
+| 101 | `OFF0` | settings | Copy of the first mech's switched-off pose, to go back to. |
+| 101 | `HEAD` | settings | Height of your eye on the hull. |
+| 101 | `NEAR` | settings | How close the two mechs can get, in metres. |
+| 101 | `SEAT` | settings | Where the pilot sits. |
+| 101 | `MOUNT` | settings | Where your shoulder mounts are. |
+| 103 | `suitUp` | function | Sets everything that depends on which mech you sit in. |
+| 105 | `st` | settings | Your state: health, heat, hits in a row. |
+| 105 | `ai` | settings | The enemy's state: health, what it is doing, for how long. |
+| 106 | `right` | function | Direction to your right. |
+| 106 | `pan` | function | How far left or right a sound comes from. |
+| 107 | `shake` | function | Shakes the view. |
+| 109 | `kick` | function | Jolts the view in a direction. |
+| 110 | `freeze` | function | Stops time for a moment on a hard hit. |
+| 112 | `MAP` | settings | What the ground of this map is made of. |
+| 113 | `NAMES` | settings | Names of the enemies, one per round. |
+| 114 | `parse` | function | Unpacks a model that is stored in the page. |
+| 116 | `detailMap` | runs once | Paints the fine scratches and chips of the armour. |
+| 117 | `detailMap > poly` | function | Paints one chip. |
+| 123 | `detail` | function | Adds that fine detail to a material. |
+| 123 | `detail > m.onBeforeCompile` | function | Changes the material's program so it uses the detail. |
+| 142 | `portrait` | function | Takes the pictures of a mech's parts for the cockpit display. |
+| 150 | `SRC` | settings | The loaded models: both mechs and the pilot. |
+| 151 | `load` | function | Loads all models and opens the hangar. |
+| 155 | `build` | function | Puts the two chosen mechs into the arena. |
+| 159 | `build > on` | function | Passes on what your mech does, for sound and effects. |
+| 159 | `build > on (2)` | function | Passes on what the enemy does. |
+| 166 | `build > mk` | function | Makes a metal material for the shoulder mounts. |
+| 167 | `build > disc` | function | Adds one round piece to a shoulder mount. |
+| 174 | `CARD` | settings | What the hangar says about each mech. |
+| 177 | `hangarUI` | function | Gets the title page ready. |
+| 178 | `show` | function | Shows one mech on the choice page. |
+| 180 | `enter` | function | From the title page into the hangar. |
+| 181 | `swap` | function | Switches to the other mech. |
+| 182 | `takeIt` | function | Takes the mech shown, first yours, then the opponent's. |
+| 183 | `back` | function | One step back in the choice. |
+| 185 | `toArena` | function | **no sentence yet** |
+| 186 | `toHangar` | function | Leaves the fight and goes back to the hangar. |
+| 188 | `hangar` | function | One frame of the hangar, and the fade into the fight. |
+| 190 | `inside` | function | Switches between seeing your mech from inside and from outside. |
+| 191 | `place0` | function | Puts both mechs in their places before the start. |
+| 194 | `happen` | function | Sound and effects for steps, swings and other moves. |
+| 201 | `onHit` | function | Everything that follows when a punch lands. |
+| 222 | `BREAK` | settings | How long a broken guard leaves you open, in seconds. |
+| 223 | `TIMED` | settings | The well-timed block: how short before the hit, the rest needed, how long the enemy reels. |
+| 223 | `onTime` | function | Whether your block was raised just in time. |
+| 224 | `stagger` | function | Throws the blow back when a block was well timed. |
+| 227 | `reel` | function | Makes the enemy reel, wide open. |
+| 230 | `partOf` | function | Which body part a joint belongs to. |
+| 230 | `LIMBS` | settings | The joints of an arm and of a leg. |
+| 231 | `PART` | settings | Names of the body parts for messages. |
+| 231 | `spotOf` | function | Where a body part is in the world. |
+| 232 | `strength` | function | How hard a mech hits, by its arms, charge and heat. |
+| 232 | `legs` | function | How fast a mech can walk with its damaged legs. |
+| 234 | `armBy` | function | Which arm is on the side that was hit. |
+| 235 | `harm` | function | Damages one body part. |
+| 236 | `wreck` | function | What happens when a body part breaks. |
+| 243 | `scorch` | function | Darkens a damaged part. |
+| 244 | `repair` | function | Heals all body parts by an amount. |
+| 246 | `armless` | function | Whether both your arms are gone. |
+| 246 | `canButt` | function | Whether you can headbutt the beaten enemy now. |
+| 248 | `ram` | function | Throws the whole hull at the other mech. |
+| 249 | `ramming` | function | Moves such a ram on and checks whether it hits. |
+| 253 | `wounds` | function | Sparks and smoke of broken parts, and the failing picture. |
+| 256 | `warm` | function | Adds heat, and overheats you when it is full. |
+| 257 | `cool` | function | Takes heat away. |
+| 258 | `later` | function | Does something after a number of seconds. |
+| 259 | `hurtFoe` | function | Takes health from the enemy and lets it react. |
+| 266 | `hurtMe` | function | Takes health from you, and ends the fight at zero. |
+| 271 | `hop` | function | The enemy jumps out of the way. |
+| 272 | `think` | function | The enemy's mind, every frame: come closer, circle, punch, block, grab. |
+| 299 | `strike` | function | The enemy throws a punch. |
+| 301 | `missed` | function | **no sentence yet** |
+| 304 | `mirror` | function | Turns a right-handed pose into a left-handed one. |
+| 305 | `WIND` | runs once | Poses of the enemy winding up to grab your arm. |
+| 306 | `LEAP` | runs once | Poses of the enemy leaping at your arm. |
+| 308 | `crouch` | function | **no sentence yet** |
+| 309 | `leaping` | function | **no sentence yet** |
+| 310 | `SNATCH` | settings | How often and how fast the enemy goes for your arm. |
+| 315 | `BASE` | settings | How an enemy fights: distances, speeds and chances. |
+| 315 | `WAYS` | settings | What each named enemy does differently. |
+| 322 | `STYLES` | settings | Whether those differences are switched on. |
+| 322 | `way` | function | How this enemy fights right now, also when badly hurt. |
+| 324 | `giveGround` | function | Lets a badly hurt enemy back off. |
+| 326 | `nextArm` | function | Which of your arms the enemy goes for. |
+| 327 | `canTake` | function | Whether it could grab an arm now. |
+| 328 | `wantArm` | function | Rolls the dice whether it tries. |
+| 329 | `lunge` | function | Starts the enemy's grab for your arm. |
+| 330 | `choose` | function | Decides what the enemy does next. |
+| 331 | `attack` | function | Starts a warning and then a row of punches. |
+| 334 | `makePilot` | function | Builds a pilot with their body, poses and loose limbs. |
+| 335 | `makePilot > j` | function | Adds one box to the simple pilot, used when the model is missing. |
+| 338 | `makePilot > A.sit` | function | Pose: sitting in the seat. |
+| 339 | `makePilot > A.fear` | function | Pose: panicking in the seat. |
+| 340 | `makePilot > A.held` | function | Pose: struggling in the fist. |
+| 342 | `makePilot > A.crawl` | function | Pose: crawling away on their back. |
+| 343 | `makePilot > A.limp` | function | Pose: hanging lifeless. |
+| 346 | `makePilot > flop` | function | Lets the limbs hang and swing like weights. |
+| 353 | `makePilot > m.onBeforeCompile` | function | Makes the pilot's material less shiny. |
+| 354 | `makePilot > shade` | function | Switches the pilot's shadow on or off. |
+| 355 | `makePilot > aim` | function | Turns a limb so it points a given way. |
+| 357 | `makePilot > hang` | function | Lays out the leg they hang by. |
+| 360 | `makePilot > shove` | function | Puts their hands on the metal that holds them, pushing. |
+| 364 | `makePilot > P.update` | function | One frame of the pilot. |
+| 373 | `aimYaw` | function | Which way a mech looks. |
+| 373 | `rightOf` | function | Direction to a mech's right. |
+| 373 | `fwdOf` | function | Direction a mech looks in. |
+| 373 | `LEFT` | settings | The direction to the left, in the mech's own frame. |
+| 374 | `bearing` | function | How far the enemy is off the middle of your view. |
+| 374 | `near` | function | Whether the enemy is close enough and in front of you. |
+| 375 | `GRIP` | settings | How far the fingers close around the pilot. |
+| 375 | `want` | settings | Which finisher key you pressed, and until when it counts. |
+| 375 | `settled` | function | Whether the beaten enemy has come to rest. |
+| 375 | `oneArm` | function | Whether you have a broken or missing arm. |
+| 375 | `canEnd` | function | Whether you can start a finisher now. |
+| 375 | `canRip` | function | Whether you can tear the hatch open now. |
+| 375 | `canBoot` | function | Whether you can kick the wreck over now. |
+| 375 | `canGrab` | function | Whether you can grab the pilot now. |
+| 376 | `begin` | function | Starts a finisher or grab. |
+| 379 | `reach` | function | Puts a hand on a point in the world. |
+| 380 | `bump` | function | Shakes the view, less when it is not your own move. |
+| 381 | `SMASH` | settings | Moments of the pilot grab. |
+| 384 | `CLEAR` | settings | How the grab is held so you can see it. |
+| 385 | `RIP` | settings | How long tearing the hatch open takes. |
+| 385 | `POP` | settings | When the hatch doors come off. |
+| 385 | `gap` | function | How far from the enemy you stand during each finisher. |
+| 387 | `heaves` | function | How far the pulls have come, and how hard you strain. |
+| 388 | `H1` | settings | Moments of the first row of pulls on the hatch. |
+| 388 | `H2` | settings | Moments of the second row of pulls on the hatch. |
+| 391 | `GIVE` | settings | Pulls that really open the doors a little, and by how much. |
+| 391 | `creak` | function | How much the doors bend during a pull. |
+| 394 | `RP` | settings | Where and how the hands hold the hatch doors. |
+| 398 | `blowOff` | function | Throws one part of a mech off. |
+| 399 | `toss` | function | Turns parts into a loose slab that flies. |
+| 401 | `slab` | function | Moves such a loose slab on until it lies still. |
+| 409 | `SLAM` | settings | Moments of the ground slams. |
+| 410 | `LAUNCH` | settings | Moments of the toss and punch. |
+| 413 | `FINISH` | settings | Which finisher ends the pilot, with and without arms. |
+| 413 | `finisher` | function | Picks the finisher. |
+| 415 | `BUTT` | settings | How you stand for the headbutt. |
+| 417 | `HOLD` | settings | Where the left hand braces the wreck. |
+| 423 | `TUG` | settings | How strong each side pulls in an arm fight. |
+| 423 | `TUG.rate` | function | How often the enemy clicks per second. |
+| 425 | `GRAB` | settings | How the hand closes on an arm. |
+| 427 | `muscle` | function | How much a mech's weight adds to its pull. |
+| 428 | `pullOf` | function | How strong the pull is for an arm this worn. |
+| 429 | `lerp` | function | Slides from one number to another. |
+| 432 | `brace` | function | Where the free hand pushes during an arm grab. |
+| 434 | `palmOf` | function | Where a mech's palm is. |
+| 434 | `facingArm` | function | The arm on the other side. |
+| 436 | `armAt` | function | Which enemy arm you are looking at and can grab. |
+| 438 | `gripOk` | function | Whether anything stands in the way of a grab. |
+| 438 | `canGrip` | function | Whether you can grab an arm now. |
+| 438 | `canPry` | function | Whether you can grab the hatch of an armless enemy now. |
+| 439 | `tugging` | function | Whether you are pulling at something right now. |
+| 439 | `onHatch` | function | Whether a finisher has its hands on the hatch. |
+| 440 | `beginArm` | function | Starts an arm fight. |
+| 442 | `struggle` | function | Counts one click in an arm fight. |
+| 444 | `letGo` | function | Ends a grip. |
+| 447 | `callOff` | function | **no sentence yet** |
+| 450 | `quit` | function | Breaks off a finisher or grab. |
+| 455 | `wreckMat` | settings | Materials of torn metal. |
+| 456 | `stump` | function | Gives a torn-off shoulder, built only once per kind. |
+| 457 | `buildStump` | function | Builds what is left where an arm came off. |
+| 457 | `buildStump > tint` | function | Colours a shape point by point. |
+| 457 | `buildStump > hex` | function | Makes a colour, lighter or darker. |
+| 459 | `buildStump > add` | function | Adds one piece to the stump, sooty toward the bottom. |
+| 461 | `buildStump > rag` | function | Makes a ragged edge. |
+| 462 | `buildStump > wave` | function | Makes an uneven wave. |
+| 464 | `buildStump > shell` | function | Builds a torn tube of plate. |
+| 466 | `buildStump > shell > at` | function | Finds the number of one corner of that tube. |
+| 468 | `buildStump > cyl` | function | Adds a round rod. |
+| 470 | `buildStump > pipe` | function | Adds a bent pipe or hose. |
+| 491 | `tearOff` | function | Tears an arm off. |
+| 499 | `regrow` | function | Gives a mech its arms back. |
+| 500 | `letFly` | function | Lets go of a torn-off arm so that it flies. |
+| 504 | `TOSS` | settings | How long throwing the arm away takes. |
+| 505 | `discard` | function | Moves the hand that throws a torn-off arm away. |
+| 521 | `GUT` | settings | Distances and times of the harpoon. |
+| 525 | `GRIPZ` | settings | **no sentence yet** |
+| 525 | `HOLDZ` | settings | **no sentence yet** |
+| 525 | `TIP` | settings | **no sentence yet** |
+| 525 | `FLUKE` | settings | **no sentence yet** |
+| 525 | `hex` | function | **no sentence yet** |
+| 525 | `put` | function | **no sentence yet** |
+| 527 | `loft` | function | **no sentence yet** |
+| 527 | `loft > v` | function | **no sentence yet** |
+| 528 | `OCT` | settings | **no sentence yet** |
+| 528 | `EDGE` | settings | **no sentence yet** |
+| 528 | `box (2)` | function | **no sentence yet** |
+| 528 | `at` | function | **no sentence yet** |
+| 534 | `c` | function | **no sentence yet** |
+| 541 | `flukes` | function | **no sentence yet** |
+| 542 | `cableEnd` | function | **no sentence yet** |
+| 543 | `line` | runs once | The harpoon's cable. |
+| 547 | `line > lay` | function | Lays the cable between two points, like a real rope. |
+| 551 | `gutReady` | function | Whether you can use the harpoon now. |
+| 552 | `gutline` | function | Starts the harpoon. |
+| 554 | `WHIP` | settings | **no sentence yet** |
+| 554 | `whipOver` | function | **no sentence yet** |
+| 555 | `hatchOf` | function | Where a mech's hatch is. |
+| 557 | `gutKill` | function | Marks the enemy as beaten when the harpoon goes through its hatch. |
+| 561 | `STAB` | settings | **no sentence yet** |
+| 564 | `CANT` | settings | **no sentence yet** |
+| 564 | `PALM_` | settings | **no sentence yet** |
+| 565 | `wield` | function | **no sentence yet** |
+| 566 | `fistAt` | function | **no sentence yet** |
+| 568 | `glide` | function | **no sentence yet** |
+| 568 | `glide > m` | function | **no sentence yet** |
+| 568 | `glide > f` | function | **no sentence yet** |
+| 570 | `gutOf` | function | **no sentence yet** |
+| 572 | `drape` | function | **no sentence yet** |
+| 574 | `stab` | function | **no sentence yet** |
+| 574 | `stab > W` | function | **no sentence yet** |
+| 574 | `stab > dirW` | function | **no sentence yet** |
+| 574 | `stab > own` | function | **no sentence yet** |
+| 574 | `stab > loc` | function | **no sentence yet** |
+| 574 | `stab > feet` | function | **no sentence yet** |
+| 576 | `stab > hold_` | function | **no sentence yet** |
+| 576 | `stab > stand` | function | **no sentence yet** |
+| 594 | `stab > deep` | function | **no sentence yet** |
+| 609 | `stab > pulse` | function | **no sentence yet** |
+| 617 | `stab > at0` | function | **no sentence yet** |
+| 642 | `JOBS` | settings | All finishers and grabs, one frame at a time. |
+| 644 | `JOBS.shot` | function | **no sentence yet** |
+| 644 | `JOBS.shot > at` | function | **no sentence yet** |
+| 644 | `JOBS.shot > slot` | function | **no sentence yet** |
+| 663 | `JOBS.shot > w` | function | **no sentence yet** |
+| 670 | `JOBS.brace` | function | **no sentence yet** |
+| 672 | `JOBS.brace > mix` | function | **no sentence yet** |
+| 673 | `JOBS.brace > pose` | function | **no sentence yet** |
+| 678 | `JOBS.brace > chest` | function | **no sentence yet** |
+| 678 | `JOBS.brace > at` | function | **no sentence yet** |
+| 689 | `JOBS.gut` | function | The harpoon: swing, throw, pull in, or bring the pilot out. |
+| 689 | `JOBS.gut > at` | function | A point seen from where you stand. |
+| 689 | `JOBS.gut > own` | function | Turns a direction into the mech's own frame. |
+| 689 | `JOBS.gut > hand` | function | Where the right hand is. |
+| 691 | `JOBS.gut > put` | function | Puts the right hand somewhere. |
+| 691 | `JOBS.gut > point` | function | Places the harpoon's head and points it. |
+| 705 | `JOBS.gut > wv` | function | **no sentence yet** |
+| 710 | `JOBS.gut > pulse` | function | One short strong pull. |
+| 725 | `JOBS.gut > land` | function | The pilot hits the ground. |
+| 748 | `JOBS.pry` | function | Pulling at the hatch of an enemy without arms. |
+| 762 | `JOBS.arm` | function | Pulling at an arm until it comes off or gets free. |
+| 781 | `JOBS.arm > q` | function | One of the jerks in which the shoulder gives way. |
+| 787 | `JOBS.arm > own` | function | Turns a direction into the mech's own frame. |
+| 791 | `JOBS.arm > m` | function | Mirrors a hand position for the other side. |
+| 796 | `JOBS.rip` | function | Tearing the hatch open with both hands. |
+| 800 | `JOBS.rip > turn` | function | How a hand is turned while the door opens. |
+| 800 | `JOBS.rip > turn > m` | function | Mixes the start and the end of that turn. |
+| 831 | `JOBS.grab` | function | Pulling the pilot out with one hand. |
+| 831 | `JOBS.grab > own` | function | Turns a direction into the mech's own frame. |
+| 855 | `JOBS.grab > mx` | function | Mixes the pose back into the guard. |
+| 862 | `JOBS.stomp` | function | Stepping on the pilot. |
+| 873 | `JOBS.thrash` | function | Beating the ground with the pilot, then throwing them. |
+| 873 | `JOBS.thrash > sd` | function | Which side a swing goes to. |
+| 881 | `JOBS.thrash > at` | function | A point seen from the mech. |
+| 892 | `JOBS.thrash > run` | function | How far a throw can go before the edge of the arena. |
+| 898 | `JOBS.hurl` | function | Throwing the pilot with one arm. |
+| 902 | `JOBS.hurl > follow` | function | Lets the view follow the pilot. |
+| 906 | `JOBS.launch` | function | Tossing the pilot up and punching them away. |
+| 907 | `JOBS.launch > meet` | function | Where the fist meets the pilot. |
+| 913 | `JOBS.launch > follow` | function | Lets the view follow the pilot. |
+| 926 | `JOBS.boot` | function | Kicking the wreck over when an arm is missing. |
+| 939 | `JOBS.butt` | function | The headbutts, four blows until it is over. |
+| 965 | `JOBS.crush` | function | Crushing the pilot in the fist and throwing them away. |
+| 967 | `JOBS.crush > once` | function | **no sentence yet** |
+| 977 | `LEG` | settings | Length of the leash between fist and hips when the pilot hangs by an ankle. |
+| 977 | `TRUNK` | settings | Length between hips and chest of such a pilot. |
+| 979 | `grasp` | function | Where a held pilot is carried. |
+| 979 | `PALM` | settings | Place of the palm on the hand. |
+| 979 | `palmAt` | function | Where the palm is in the world. |
+| 981 | `whipped` | function | Lets a pilot held by the ankle swing like a whip. |
+| 983 | `whipped > far` | function | Keeps two weights at the right distance. |
+| 991 | `carry` | function | Keeps the held pilot in the palm. |
+| 991 | `carry > R_` | function | Where a joint of the right arm is. |
+| 999 | `hold` | function | Keeps the arm up while holding a pilot. |
+| 1001 | `topple` | function | Lets a wreck without a pilot fall over. |
+| 1002 | `topple > follow` | function | Lets the view follow the falling wreck. |
+| 1003 | `falling` | function | Waits until the wreck lies down, then calls the win. |
+| 1004 | `actions` | function | Starts the finisher you asked for, and shows the key hints. |
+| 1005 | `dropAll` | function | Clears everything loose before a new fight. |
+| 1009 | `blackout` | function | You are beaten: the view goes dark and changes to outside. |
+| 1013 | `execute` | function | The enemy walks up and finishes you. |
+| 1016 | `execute > follow` | function | Lets the view follow the enemy. |
+| 1021 | `thump` | function | The end when the enemy kicks you over. |
+| 1023 | `DEATH` | settings | **no sentence yet** |
+| 1024 | `blackEnd` | function | The end when the enemy kills your pilot. |
+| 1027 | `start` | function | Starts the first fight, with the mech's start-up. |
+| 1029 | `flex` | function | Starts the test of one arm. |
+| 1031 | `flexing` | function | Moves the arm during that test. |
+| 1038 | `nextRound` | function | Gets the next enemy ready. |
+| 1041 | `FULL` | settings | All body parts whole. |
+| 1042 | `dropIn` | function | The enemy falls from the sky and lands. |
+| 1047 | `revive` | function | Starts you again after you lost. |
+| 1048 | `skip` | function | Skips the start-up. |
+| 1051 | `lock` | function | Catches the mouse for looking around. |
+| 1052 | `on pointerlockchange` | function | Pauses when the mouse gets free. |
+| 1053 | `setPause` | function | Pauses the game or goes on. |
+| 1055 | `HOLD_` | settings | How long you hold the button for a heavy punch. |
+| 1056 | `canCharge` | function | Whether you can charge a punch now. |
+| 1059 | `press` | function | You press a punch button. |
+| 1060 | `release` | function | You let a punch button go: normal or heavy punch. |
+| 1061 | `heavy` | function | Throws the heavy punch. |
+| 1062 | `charging` | function | Winds up while you hold the button. |
+| 1066 | `hit` | function | A normal punch, or a click when you are pulling at something. |
+| 1067 | `on mousemove` | function | Looking around. |
+| 1068 | `on mousedown` | function | Mouse button down: punch or skip. |
+| 1068 | `on mouseup` | function | Mouse button up: let the punch go. |
+| 1068 | `on contextmenu` | function | Keeps the browser's right-click menu away. |
+| 1069 | `on keydown` | function | Every key and what it does. |
+| 1072 | `on keyup` | function | Notes that a key was let go. |
+| 1072 | `on blur` | function | Lets all keys go when you leave the window. |
+| 1073 | `$('how').onclick` | function | Shows or hides the list of keys. |
+| 1073 | `on pointermove` | function | Tells the hangar where the mouse is. |
+| 1073 | `on click` | function | Choosing a mech by clicking on it. |
+| 1073 | `$('resume').onclick` | function | The button to go on after a pause. |
+| 1073 | `$('vol').oninput` | function | The volume slider. |
+| 1073 | `$('sens').oninput` | function | The slider for mouse speed. |
+| 1073 | `$('fov').oninput` | function | The slider for the width of the view. |
+| 1074 | `dash` | function | A quick burst in the direction you walk, or backwards when you stand still. |
+| 1079 | `SHOT` | settings | **no sentence yet** |
+| 1081 | `ramShot` | function | **no sentence yet** |
+| 1086 | `BRACE` | settings | **no sentence yet** |
+| 1088 | `dug` | function | **no sentence yet** |
+| 1088 | `stored` | function | **no sentence yet** |
+| 1089 | `digIn` | function | **no sentence yet** |
+| 1091 | `soak` | function | **no sentence yet** |
+| 1095 | `JET` | settings | Wait, reach and daze time of the jet slam. |
+| 1096 | `sprint` | function | Running with the light mech. |
+| 1099 | `slam` | function | Starts your jet slam. |
+| 1101 | `soar` | function | Your flight during the jet slam. |
+| 1110 | `jetTakes` | function | A hit during the jet slam: takes some force out of it, or ends it if it was a heavy punch. True = it goes on. |
+| 1113 | `quake` | function | Your landing from the jet slam. |
+| 1117 | `foeSlam` | function | Starts the enemy's jet slam. |
+| 1118 | `foeFlies` | function | The enemy's flight during its jet slam. |
+| 1121 | `foeQuake` | function | The enemy's landing from its jet slam. |
+| 1126 | `near_` | function | Whether a finisher holds you close to the wreck. |
+| 1127 | `drive` | function | Your own mech every frame: walking, turning, blocking, aiming. |
+| 1137 | `apart` | function | Keeps the mechs apart and inside the arena. |
+| 1140 | `spring` | function | Lets a value swing back like a spring. |
+| 1141 | `EYE` | settings | Height of your view in metres, used to look at the enemy. |
+| 1142 | `camera` | function | Places the view every frame. |
+| 1143 | `camera > n` | function | Slow shaking made from waves. |
+| 1161 | `loop` | function | Runs for every picture the browser shows. |
+| 1162 | `resize` | function | Fits the picture to the window. |
+| 1163 | `tick` | function | One step of the whole game. |
 
 ## game_mech.js
 
@@ -433,7 +504,7 @@ The mech: posing, legs, punches, dents, falling. 92 entries. 10 small functions 
 
 ## game_hud.js
 
-The cockpit display. 178 entries. 48 small functions without a name are not listed; look at the entry above them.
+The cockpit display. 182 entries. 48 small functions without a name are not listed; look at the entry above them.
 
 | Line | Name | What | What it does |
 |---:|---|---|---|
@@ -554,67 +625,71 @@ The cockpit display. 178 entries. 48 small functions without a name are not list
 | 295 | `overlay` | function | Draws the whole display during a fight. |
 | 297 | `overlay > wrap` | function | Brings an angle back into one turn. |
 | 306 | `overlay > R` | function | Lets one part of the display appear at its own time. |
-| 314 | `effects` | function | Draws hit flash, torn picture, static and the black bars. |
-| 323 | `INST` | settings | The six instruments of the start-up test: name, reading and picture. |
-| 330 | `needle` | function | Draws a dial with a needle. |
-| 331 | `selfTest` | function | Draws the start-up test with the instruments. |
-| 342 | `BA` | settings | Moments of the start-up as they were first written. |
-| 342 | `BB` | settings | The same moments as they really play. |
-| 342 | `warp` | function | Turns real time into the time the start-up was written in. |
-| 343 | `power` | function | How far the power has come up. |
-| 344 | `polyAt` | function | Finds a point part of the way along a line. |
-| 345 | `gauge` | function | Draws the big power gauge of the start-up. |
-| 349 | `gauge > path` | function | Gives the outline of the gauge at a size. |
-| 356 | `gauge > box` | function | Gives a box with cut corners. |
-| 367 | `LIMB` | settings | Drawing of an arm for the arm test, piece by piece. |
-| 371 | `RAM` | settings | Drawing of the ram on the arm. |
-| 371 | `BLADE` | settings | Drawing of the blade on the arm. |
-| 372 | `armCheck` | function | Draws the test of one arm during start-up. |
-| 380 | `shutter` | function | How far the shutters are open at a moment. |
-| 382 | `seamLight` | function | Draws the light that shines through the seam. |
-| 383 | `motes` | runs once | Places of the dust specks in the light. |
-| 384 | `drawBoot` | function | Draws the whole start-up of the first mech. |
-| 404 | `LB` | settings | Moments of the light mech's start-up. |
-| 405 | `irisR` | function | How wide the light mech's round shutter is open. |
-| 406 | `ringL` | function | Draws one of the three turning rings of its lock. |
-| 414 | `irisDraw` | function | Draws the round shutter with its nine leaves. |
-| 416 | `irisDraw > pt` | function | A point on the edge of a leaf. |
-| 416 | `irisDraw > dir` | function | Direction in which a leaf lies. |
-| 421 | `kitCheck` | function | Draws the test of one ability of the light mech. |
-| 428 | `setBlur` | function | Blurs the view while the picture finds its focus. |
-| 429 | `drawLight` | function | Draws the whole start-up of the light mech. |
-| 447 | `drawOff` | function | Draws the display dying when the machine loses power. |
-| 454 | `EV` | settings | What the start-up tells the game, and when. |
-| 456 | `FEED` | settings | When the outside view comes on. |
-| 456 | `ON` | settings | When the display comes on. |
-| 456 | `END` | settings | When the start-up is over. |
-| 457 | `setFeed` | function | Shows or hides the glass layer. |
-| 458 | `fit` | function | Fits the display to the size of the window. |
-| 459 | `endBoot` | function | Finishes the start-up and tells the game. |
-| 460 | `frame` | function | Draws one frame, torn or whole. |
-| 461 | `draw` | function | Decides what is drawn now: start-up, shutdown or fight. |
-| 469 | `loop` | function | Keeps drawing by itself while the game does not. |
-| 470 | `kick` | function | Starts that loop. |
-| 472 | `api` | settings | What the game can tell the display. |
-| 473 | `api.boot` | function | Plays the start-up. |
-| 474 | `api.skipBoot` | function | Jumps to the end of the start-up. |
-| 475 | `api.update` | function | Takes the newest values and draws a frame. |
-| 476 | `api.hurt` | function | You were hit: jolt, flash, static and a crack. |
-| 477 | `api.land` | function | Your punch landed: marks at that place. |
-| 479 | `api.splat` | function | Throws splashes on the glass. |
-| 483 | `api.message` | function | Shows a message in the middle. |
-| 484 | `api.prompt` | function | Shows or hides a key hint. |
-| 485 | `api.glitch` | function | Disturbs the picture for a moment. |
-| 486 | `api.warn` | function | Turns the low-health warning on or off. |
-| 486 | `api.cinematic` | function | Hides the display for a finisher, or brings it back. |
-| 487 | `api.repair` | function | Removes all cracks. |
-| 488 | `api.offline` | function | Plays the display dying. |
-| 489 | `api.show` | function | Shows or hides the display. |
-| 491 | `api.dark` | function | Darkens the whole picture, with a line of text if wanted. |
-| 492 | `api.reset` | function | Puts the display back to the start. |
-| 494 | `api.setSource` | function | Tells it where the game picture is, for the torn strips. |
-| 496 | `api.setBody` | function | Gives it the small picture of your mech. |
-| 497 | `api.destroy` | function | Removes the display from the page. |
+| 315 | `effects` | function | Draws hit flash, torn picture, static and the black bars. |
+| 324 | `INST` | settings | The six instruments of the start-up test: name, reading and picture. |
+| 331 | `needle` | function | Draws a dial with a needle. |
+| 332 | `selfTest` | function | Draws the start-up test with the instruments. |
+| 343 | `BA` | settings | Moments of the start-up as they were first written. |
+| 343 | `BB` | settings | The same moments as they really play. |
+| 343 | `warp` | function | Turns real time into the time the start-up was written in. |
+| 344 | `power` | function | How far the power has come up. |
+| 345 | `polyAt` | function | Finds a point part of the way along a line. |
+| 346 | `gauge` | function | Draws the big power gauge of the start-up. |
+| 350 | `gauge > path` | function | Gives the outline of the gauge at a size. |
+| 357 | `gauge > box` | function | Gives a box with cut corners. |
+| 368 | `LIMB` | settings | Drawing of an arm for the arm test, piece by piece. |
+| 372 | `RAM` | settings | Drawing of the ram on the arm. |
+| 372 | `BLADE` | settings | Drawing of the blade on the arm. |
+| 373 | `armCheck` | function | Draws the test of one arm during start-up. |
+| 381 | `shutter` | function | How far the shutters are open at a moment. |
+| 383 | `seamLight` | function | Draws the light that shines through the seam. |
+| 384 | `motes` | runs once | Places of the dust specks in the light. |
+| 385 | `drawBoot` | function | Draws the whole start-up of the first mech. |
+| 405 | `LB` | settings | Moments of the light mech's start-up. |
+| 406 | `irisR` | function | How wide the light mech's round shutter is open. |
+| 407 | `ringL` | function | Draws one of the three turning rings of its lock. |
+| 415 | `irisDraw` | function | Draws the round shutter with its nine leaves. |
+| 417 | `irisDraw > pt` | function | A point on the edge of a leaf. |
+| 417 | `irisDraw > dir` | function | Direction in which a leaf lies. |
+| 422 | `kitCheck` | function | Draws the test of one ability of the light mech. |
+| 429 | `setBlur` | function | Blurs the view while the picture finds its focus. |
+| 430 | `drawLight` | function | Draws the whole start-up of the light mech. |
+| 448 | `drawOff` | function | Draws the display dying when the machine loses power. |
+| 455 | `EV` | settings | What the start-up tells the game, and when. |
+| 457 | `FEED` | settings | When the outside view comes on. |
+| 457 | `ON` | settings | When the display comes on. |
+| 457 | `END` | settings | When the start-up is over. |
+| 458 | `setFeed` | function | Shows or hides the glass layer. |
+| 459 | `fit` | function | Fits the display to the size of the window. |
+| 460 | `endBoot` | function | Finishes the start-up and tells the game. |
+| 461 | `frame` | function | Draws one frame, torn or whole. |
+| 463 | `bakePool` | function | **no sentence yet** |
+| 464 | `bakePool > dab` | function | **no sentence yet** |
+| 473 | `drawGore` | function | **no sentence yet** |
+| 476 | `draw` | function | Decides what is drawn now: start-up, shutdown or fight. |
+| 484 | `loop` | function | Keeps drawing by itself while the game does not. |
+| 485 | `kick` | function | Starts that loop. |
+| 487 | `api` | settings | What the game can tell the display. |
+| 488 | `api.boot` | function | Plays the start-up. |
+| 489 | `api.skipBoot` | function | Jumps to the end of the start-up. |
+| 490 | `api.update` | function | Takes the newest values and draws a frame. |
+| 491 | `api.hurt` | function | You were hit: jolt, flash, static and a crack. |
+| 492 | `api.land` | function | Your punch landed: marks at that place. |
+| 494 | `api.splat` | function | Throws splashes on the glass. |
+| 499 | `api.gore` | function | **no sentence yet** |
+| 501 | `api.message` | function | Shows a message in the middle. |
+| 502 | `api.prompt` | function | Shows or hides a key hint. |
+| 503 | `api.glitch` | function | Disturbs the picture for a moment. |
+| 504 | `api.warn` | function | Turns the low-health warning on or off. |
+| 504 | `api.cinematic` | function | Hides the display for a finisher, or brings it back. |
+| 505 | `api.repair` | function | Removes all cracks. |
+| 506 | `api.offline` | function | Plays the display dying. |
+| 507 | `api.show` | function | Shows or hides the display. |
+| 509 | `api.dark` | function | Darkens the whole picture, with a line of text if wanted. |
+| 510 | `api.reset` | function | Puts the display back to the start. |
+| 512 | `api.setSource` | function | Tells it where the game picture is, for the torn strips. |
+| 514 | `api.setBody` | function | Gives it the small picture of your mech. |
+| 515 | `api.destroy` | function | Removes the display from the page. |
 
 ## game_fx.js
 
@@ -747,7 +822,7 @@ Sparks, dust, smoke, marks. 122 entries. 25 small functions without a name are n
 
 ## game_sound.js
 
-All sound. 104 entries. 27 small functions without a name are not listed; look at the entry above them.
+All sound. 106 entries. 28 small functions without a name are not listed; look at the entry above them.
 
 | Line | Name | What | What it does |
 |---:|---|---|---|
@@ -817,41 +892,43 @@ All sound. 104 entries. 27 small functions without a name are not listed; look a
 | 204 | `S.spark` | function | Sparks and electric crackle. |
 | 207 | `S.debris` | function | Parts falling to the ground. |
 | 208 | `S.vent` | function | Steam being let out. |
-| 209 | `S.snap` | function | A part breaking. |
-| 210 | `S.warn` | function | The alarm. |
-| 211 | `S.telegraph` | function | The warning sound before an enemy attack. |
-| 213 | `S.stagger` | function | A machine reeling after its attack was thrown back. |
-| 217 | `S.grab` | function | A metal hand closing. |
-| 219 | `S.tear` | function | Metal being torn for a number of seconds. |
-| 222 | `S.rip` | function | The moment something tears off. |
-| 224 | `S.gasp` | function | The pilot gasping over the radio. |
-| 225 | `S.scream` | function | The pilot screaming over the radio. |
-| 226 | `S.struggle` | function | The pilot struggling in the fist. |
-| 227 | `S.squish` | function | The pilot being crushed. |
-| 231 | `S.drop` | function | The pilot's body hitting the ground. |
-| 232 | `S.fall` | function | A whole mech toppling over. |
-| 238 | `S.incoming` | function | Something heavy falling toward you. |
-| 242 | `S.touchdown` | function | A mech landing. |
-| 246 | `S.down` | function | Your machine losing power. |
-| 249 | `S.win` | function | The brass sound for a won round. |
-| 249 | `S.win > brass` | function | One brass note. |
-| 251 | `S.click` | function | A button or switch. |
-| 254 | `radio` | function | Plays a voice as if it came over a radio. |
-| 257 | `makeBed` | function | Builds the constant background sound of the cockpit. |
-| 257 | `makeBed > lp` | function | Makes a filter. |
-| 258 | `makeBed > osc` | function | Makes a tone that never stops. |
-| 259 | `makeBed > loop` | function | Plays a raw sound round and round. |
-| 259 | `makeBed > chain` | function | Connects several boxes in a row. |
-| 264 | `to` | function | Slides a control smoothly to a new value. |
-| 265 | `hum` | function | Sets the engine hum from speed and load, every frame. |
-| 268 | `servo` | function | Sets the whine of the turning motors. |
-| 272 | `start` | function | Switches sound on: opens the audio, makes the raw sounds, builds the path to the speakers. |
-| 281 | `safe` | function | Wraps a sound so that an error in it can never stop the game. |
-| 282 | `setVol` | function | Applies the volume or mute setting. |
-| 284 | `api` | settings | What the game gets: start, mute, volume, pause and all sounds. |
-| 284 | `api.ready` | function | Says whether sound is running. |
-| 284 | `api.nodes` | function | Counts the sound parts in use, for testing. |
-| 285 | `api.start` | function | Starts sound, or wakes it up again. |
-| 286 | `api.mute` | function | Turns sound off or on. |
-| 286 | `api.volume` | function | Sets the volume from 0 to 1. |
-| 287 | `api.pause` | function | Holds all sound while the game is paused. |
+| 210 | `S.ramshot` | function | **no sentence yet** |
+| 216 | `S.brace` | function | **no sentence yet** |
+| 221 | `S.snap` | function | A part breaking. |
+| 222 | `S.warn` | function | The alarm. |
+| 223 | `S.telegraph` | function | The warning sound before an enemy attack. |
+| 225 | `S.stagger` | function | A machine reeling after its attack was thrown back. |
+| 229 | `S.grab` | function | A metal hand closing. |
+| 231 | `S.tear` | function | Metal being torn for a number of seconds. |
+| 234 | `S.rip` | function | The moment something tears off. |
+| 236 | `S.gasp` | function | The pilot gasping over the radio. |
+| 237 | `S.scream` | function | The pilot screaming over the radio. |
+| 238 | `S.struggle` | function | The pilot struggling in the fist. |
+| 239 | `S.squish` | function | The pilot being crushed. |
+| 243 | `S.drop` | function | The pilot's body hitting the ground. |
+| 244 | `S.fall` | function | A whole mech toppling over. |
+| 250 | `S.incoming` | function | Something heavy falling toward you. |
+| 254 | `S.touchdown` | function | A mech landing. |
+| 258 | `S.down` | function | Your machine losing power. |
+| 261 | `S.win` | function | The brass sound for a won round. |
+| 261 | `S.win > brass` | function | One brass note. |
+| 263 | `S.click` | function | A button or switch. |
+| 266 | `radio` | function | Plays a voice as if it came over a radio. |
+| 269 | `makeBed` | function | Builds the constant background sound of the cockpit. |
+| 269 | `makeBed > lp` | function | Makes a filter. |
+| 270 | `makeBed > osc` | function | Makes a tone that never stops. |
+| 271 | `makeBed > loop` | function | Plays a raw sound round and round. |
+| 271 | `makeBed > chain` | function | Connects several boxes in a row. |
+| 276 | `to` | function | Slides a control smoothly to a new value. |
+| 278 | `hum` | function | Sets the engine hum from speed and load, every frame. |
+| 282 | `servo` | function | Sets the whine of the turning motors. |
+| 286 | `start` | function | Switches sound on: opens the audio, makes the raw sounds, builds the path to the speakers. |
+| 295 | `safe` | function | Wraps a sound so that an error in it can never stop the game. |
+| 296 | `setVol` | function | Applies the volume or mute setting. |
+| 298 | `api` | settings | What the game gets: start, mute, volume, pause and all sounds. |
+| 298 | `api.ready` | function | Says whether sound is running. |
+| 298 | `api.nodes` | function | Counts the sound parts in use, for testing. |
+| 299 | `api.start` | function | Starts sound, or wakes it up again. |
+| 300 | `api.mute` | function | Turns sound off or on. |
+| 300 | `api.volume` | function | Sets the volume from 0 to 1. |
+| 301 | `api.pause` | function | Holds all sound while the game is paused. |
