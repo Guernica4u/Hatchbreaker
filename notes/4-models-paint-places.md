@@ -54,7 +54,7 @@ const OCT=[[1,.42],[.42,1],[-.42,1],[-1,.42],[-1,-.42],[-.42,-1],[.42,-1],[1,-.4
 put(loft([[-.53,.1,.1],[-.5,.15,.15],[-.17,.15,.15],[-.13,.11,.11]],OCT),'plate','#c9c9c1');   // a sleeve with bevelled ends
 ```
 
-**Boxes with broken edges, poured together** (`box`, `beam`, `tube`, `cyl`, `pour` in `game_hangar.js`). Best for places: add as many as you like, they become one mesh per material.
+**Places in Blender by script** (`hangar_blend.py`). The first hangar was plain-coloured boxes made in the browser and was rejected: "way more realistic, like how the mechs are". What made the difference: the mechs' own paint recipe (`mech_look.py`), plates broken into small bolted pieces, and baked light with real soft shadows.
 
 **Blender by script** (`mech_*.py`). For mechs only.
 

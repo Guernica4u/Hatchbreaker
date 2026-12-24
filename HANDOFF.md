@@ -61,15 +61,18 @@ Done on 2026-12-23 in `game_hangar.js`, from the brief in `notes/6-the-open-jobs
 - [x] **The people.** 22 of them, each with a job. Per mech: one kneels at the ankle with a wrench, one picks through a tool cart, one has a hose coupling open on the gantry, one works the console and looks up at the mech. In front of the blast door: four pilots at ease and an officer who walks the line and stops at each. Around them: a signaller with two lit wands who follows the crane, a porter carrying boxes, someone on a ladder, the welder, the truck driver, three in the control room
   - When a mech is chosen, its pilot runs to the ladder, climbs up and waits on the deck. Change your mind and that one comes back; the other waits until the ladder is free (checked by `tools/test.js`)
   - Poses are in `PEOPLE` (degrees), who stands where in `crew()`, the movers are the functions above it (`officer`, `porter`, `climber`, `caller`, `ready`). They are drawn together, one call for each body part, so another person costs no draw calls but about 20,000 triangles
-- [x] Walls: ribbed panels, louvres, bolted hatches, switch cabinets, cable trays, pipes with valves, fire points, an accident board, a clock, one panel that came off (`wallPanel`)
-- [x] Light: key lamps 1000 and 950 down to 300 and 290. The white on the floor came from the rim lamps behind, not from the key: they now stand low and aim up
-- [x] Control room: real figures at desks, screens, lamps, blinds half down
-- [x] Floor lamps and lift truck rebuilt, the truck has a driver and a load
-- [x] Bay numbers are boards on top of the gantry beams
+- [x] **The hall is a real model now.** The first version was plain-coloured boxes and came back: "way more realistic, like how the mechs are". `hangar_blend.py` builds everything that stands still, paints it with the mechs' recipe (chips, scratches, rust runs, grime), bakes soft light and shadow, and writes `hangar.glb`
+  - Build: `blender -b --factory-startup -P hangar_blend.py`, about 3 minutes, then `node build_game.js`. Add `-- quick` for a look at the shapes with small pictures
+  - Only what the hangar cameras can see is kept (`CAMS`). A new camera place needs a new line there, or things are missing from behind
+  - Crane, trolley, hook and the shoulder clamps are separate objects, `game_hangar.js` moves them. People, lamps on the machines and screens are in `game_hangar.js` too
+  - Places people touch (carts, consoles, ladders, couplings, decks) are numbers in both files. Move one, move the other
+- [x] Light: key lamps 1000 and 950 down to 300 and 290, rim lamps low and aimed up. The hall's own light is baked, and the hall is mirrored in the mechs' metal
+- [x] Control room with desks, screens and blinds; lift truck with driver and load; floor lamps; bay signs above the beams
 - [x] Looked at from far, on each mech, and in red
 - [ ] **The owner has to see it**
-- Speed, old against new, far view at 1280 x 720: 289 draw calls against 239 to 265, 468,000 triangles against 839,000. A frame took 2.1 ms against 2.3 on a fast graphics card. Not measured on a slow computer
-- Keep: both mechs standing in it, the flight into the eye at the end, and its speed (one mesh per material through `pour`)
+- Speed, old hangar against new, far view at 1280 x 720: 289 draw calls against about 200, 468,000 triangles against about 900,000, a frame 2.9 ms against 3.3 on a fast graphics card. Not measured on a slow computer or a phone
+- **The page grew from 34.6 to 48.1 MB.** `hangar.glb` is 14 MB: about half shapes, half pictures. GitHub warns above 50 MB for one file
+- Keep: both mechs standing in it, the flight into the eye at the end, and its speed
 
 ## Build these: the abilities and cores
 

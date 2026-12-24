@@ -27,7 +27,8 @@ python tools/serve.py     # test server on http://127.0.0.1:8137/game.html
 | `game_mech.js` | `Mech` class: posing, legs that plant and step, punches, hit boxes, dents, limp limbs, falling body |
 | `viewer.src.html` | The full-strength attack animations live here (`MOVES`, `GUARD`, `BLOCK`); the build copies them into the game. Guard punches are in `game_mech.js` |
 | `game_hud.js` | Cockpit display: boot-up, armour, heat, mech outline, damage glitches |
-| `game_hangar.js` | The hangar where you pick your mech and your opponent |
+| `game_hangar.js` | The hangar where you pick your mech and your opponent: people, lamps, crane, screens |
+| `hangar_blend.py` | Builds, paints and lights the hall itself in Blender, writes `hangar.glb` |
 | `game_watch.js`, `animations.html` | The animation viewer: every move seen from outside. Open `animations.html` next to `game.html` |
 | `game_fx.js` / `game_sound.js` | Sparks, dust, oil, smoke / all sound, made in code, no audio files |
 | `mech_blend.py`, `mech_parts.py`, `mech_look.py`, `mech_output.py` | The mech model, written as a Blender 5.2 script. Shapes are in `mech_parts.py`, the inside of the cockpit in `mech_cockpit.py` |
