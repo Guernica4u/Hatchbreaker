@@ -102,15 +102,21 @@ Built 2026-12-23. **The owner has not played it yet.** `SHOT` has the numbers, `
 - Through a block it does the same, throws his arms wide and wears both of them by .15
 - Left arm broken: dark box, a spark and `Left arm disabled`. It can't start while he has hold of your arm
 - Bot fights, 45 rounds each, using it whenever ready: against the first mech 44 won, 28 s, 78% armour left (without it 45, 25 s, 73%). Against the light mech 45, 19 s, 70% (without 45, 17 s, 71%). So it is not too strong: what it wins in damage it loses walking after him
-- The display names it on the Q box, R says `Empty` until Brace is there. For Brace: `slotBox` in `game_hud.js` and the `-1` in `abilities` in `tick()`
+- The display names it on the Q box (`slotBox` in `game_hud.js`)
 - Left out: crashing into the containers. They stand outside the arena, he stops at its edge with a crash
 
-### [ ] 2. First mech, R: Brace
+### [x] 2. First mech, R: Brace
 
-- He plants his feet, soaks up hits, then gives it all back in one punch
-- Drops low, both forearms locked in front, feet dug in. Every hit he takes lights him up a little more: eye brighter, metal glowing at the seams, a rising hum. Let go of the button, or after 3 s, and it all goes into one right straight
-- Start with: hits during it do a quarter of the damage, no pushing back, no arm damage. The punch does .08 plus most of what was held back, .3 at most. 10 s wait. A grab on his arm still works: that is how you beat it
-- Must look different from a normal block at a glance
+Built 2026-12-23. **The owner has not played it yet.** `BRACE` has the numbers, `digIn` starts it, `JOBS.brace` is the move, `soak` is what a hit does to you in it, `snd.brace` the sounds and the third number of `snd.hum` the hum.
+
+- Hold R, at most 3.25 s. He drops low with his forearms crossed and can turn but not walk. Let go: arms open, the right fist lands .44 s later
+- A quarter of each hit gets through, the rest is stored. No worn limbs, hardly any push. The punch does .08 plus .9 of what is stored, .3 at most. Three normal punches make about .22. 10 s wait, .22 heat altogether
+- With something stored it goes through a block, and from about a third full he reels after it. With nothing stored it is an ordinary punch that a block stops
+- How to beat it: a grab on the arm ends it, and the enemy tries that more often while you stand braced (`SNATCH.brace`). It protects you only until you let go
+- Right arm broken: dark box, a spark and `Right arm disabled`
+- The bare steel of your arms heats up: dull red, orange, yellow (`seams`, in `detail`). Only your own arms can do it so far. Meltdown can use the same thing for the burning fists
+- Bot fights, 45 rounds each, using Brace whenever a punch comes and Ram Shot never: against the first mech 45 won, 29 s, 80% armour left (without either 45, 25 s, 73%). Against the light mech 45, 19 s, 74% (without 45, 17 s, 71%). So it saves armour and costs time
+- Left out: heat shimmer, and the glow fading from the fist up the arm. It fades everywhere at once
 
 ### [ ] 3. First mech, core: Meltdown
 
