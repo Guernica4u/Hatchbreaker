@@ -212,6 +212,12 @@ const makeSound=(ctxFactory)=>{
       else if(what=='fire'){ duck(t,1.3); crack(v,t,1.6,1500); sub(v,t,1.5,48,.9); rumble(v,t,{g:1.5,lp:170,d:.9}); play(v,t,any('plate'),{g:.8,rate:.7,d:1.4}); noise(v,t+.03,{g:.45,a:.01,h:.1,d:.7,hp:[3200,1100,.6]}); }
       else if(what=='eject'){ clunk(v,t,.7,1.5,3400); noise(v,t,{g:.25,d:.25,hp:2200}); }
       else for(const [a,g] of [[0,.5],[.07,.22]]) play(v,t+a,any('plate'),{g,rate:R(3.4,4.2),hp:1500,d:.45}); },
+    // brace: two locks as the arms cross, a dull deep thud for every hit it soaks up, the arms tearing open, the punch. The hum under it is in hum()
+    brace(what,k){ k=num(k,0,0,1); const t=ctx.currentTime+.002, v=voice({g:what=='hit'?1:.75,send:what=='hit'?.35:.15});
+      if(what=='lock'){ clunk(v,t,1,.7,2200); clunk(v,t+.11,.9,.55,2000); play(v,t,B.groan,{g:.35,off:R(0,2),rate:1.1,a:.03,h:.12,d:.25,lp:1200}); }
+      else if(what=='soak'){ duck(t,.6); sub(v,t,1.1,58+14*k,.5); play(v,t,any('plate'),{g:.6,rate:.5+.12*k,lp:900+900*k,d:1}); rumble(v,t,{g:.8,lp:200,d:.5}); }
+      else if(what=='open'){ clunk(v,t,1,.9,2600); noise(v,t,{g:.2+.4*k,a:.01,h:.05,d:.2,hp:[2400,900,.2]}); }
+      else { duck(t,1+.6*k); crack(v,t,1+.7*k,1300); sub(v,t,.9+.8*k,46,.7+.6*k); rumble(v,t,{g:.6+1.1*k,lp:180,d:.7+.5*k}); play(v,t,any('plate'),{g:.8,rate:.6,d:1.6}); } },
     snap(pan){ const t=ctx.currentTime+.002, v=voice({g:.85,pan:num(pan,0,-1,1)*.5,send:.25}); duck(t,.8); crack(v,t,.8,1900); play(v,t,any('plate'),{g:.7,rate:1.25,d:1}); play(v,t+.02,any('crunch'),{g:1,rate:1,d:.5}); play(v,t+.05,B.groan,{g:.7,off:R(0,2),rate:[1.7,.7,.8],a:.02,h:.3,d:.5}); play(v,t+.06,B.crackle,{g:.8,off:R(0,.8),hp:1300,h:.35,d:.4}); play(v,t+.2,any('debris'),{g:.4,rate:.9,d:1.4}); },
     warn(){ const t=ctx.currentTime+.002, v=voice({g:.42,send:.1}); [233,175,233,175].forEach((f,i)=>{ for(const det of [-6,6]) tone(v,t+i*.17,'sawtooth',f,{g:.24,det,a:.012,h:.1,d:.07,lp:950}); tone(v,t+i*.17,'square',f/2,{g:.12,a:.012,h:.1,d:.07,lp:500}); }); },
     telegraph(pan){ const t=ctx.currentTime+.002, v=voice({g:.62,pan:num(pan,0,-1,1)*.7,send:.2});
@@ -263,12 +269,14 @@ const makeSound=(ctxFactory)=>{
   const makeBed=()=>{ const lp=(f,type='lowpass',q=.7)=>{ const n=ctx.createBiquadFilter(); n.type=type; kr(n.frequency).value=f; n.Q.value=q; return n; };
     const osc=(type,f,to)=>{ const o=ctx.createOscillator(); o.type=type; kr(o.frequency).value=f; o.connect(to); o.start(); return o; };
     const loop=(b,to)=>{ const s=ctx.createBufferSource(); s.buffer=b; s.loop=true; s.connect(to); s.start(); return s; }, chain=(...n)=>{ n.reduce((a,b)=>(a.connect(b),b)); return n[0]; };
-    const b={rg:gain(0),rf:lp(140),tg:gain(0),tf:lp(500,'bandpass',1.4),vg:gain(0),vf:lp(420,'bandpass',.6),eg:gain(0),sg:gain(0),sf:lp(600,'bandpass',1.1),sn:gain(.6),sp:ctx.createStereoPanner(),t:-1,st:-1};
-    chain(b.rf,b.rg,N.bed); chain(b.tf,b.tg,N.bed); chain(b.vf,b.vg,N.bed); chain(lp(700,'bandpass',.9),b.eg,N.bed);
-    b.r=[1,1.011,2.005].map(m=>[osc('sawtooth',38*m,b.rf),38*m]); b.w=[1,1.007].map(m=>[osc('sawtooth',170*m,b.tf),170*m]); loop(B.brown,b.rf); loop(B.white,b.vf); osc('square',60,chain(lp(700,'bandpass',.9),b.eg));
+    const b={rg:gain(0),rf:lp(140),tg:gain(0),tf:lp(500,'bandpass',1.4),vg:gain(0),vf:lp(420,'bandpass',.6),eg:gain(0),sg:gain(0),sf:lp(600,'bandpass',1.1),sn:gain(.6),sp:ctx.createStereoPanner(),bg:gain(0),bf:lp(300),t:-1,st:-1};
+    chain(b.rf,b.rg,N.bed); chain(b.tf,b.tg,N.bed); chain(b.vf,b.vg,N.bed); chain(b.bf,b.bg,N.bed); chain(lp(700,'bandpass',.9),b.eg,N.bed);
+    b.r=[1,1.011,2.005].map(m=>[osc('sawtooth',38*m,b.rf),38*m]); b.b=[1,1.006,1.5].map(m=>[osc('sawtooth',55*m,b.bf),55*m]); b.w=[1,1.007].map(m=>[osc('sawtooth',170*m,b.tf),170*m]); loop(B.brown,b.rf); loop(B.white,b.vf); osc('square',60,chain(lp(700,'bandpass',.9),b.eg));
     chain(b.sf,b.sg,b.sp,N.bed); b.s=[1,1.507].map(m=>[osc('sawtooth',80*m,b.sf),80*m]); chain(b.sn,b.sf); loop(B.white,b.sn); return b; };
   const to=(p,x,tau)=>p.setTargetAtTime(x,ctx.currentTime,tau);
-  const hum=(s,l)=>{ if(ctx.currentTime-bed.t<.04) return; bed.t=ctx.currentTime; s=num(s,0,0,1); l=num(l,0,0,1); const e=clamp(s*.6+l*.6,0,1);      // throttled: called every frame
+  // k = how charged a brace is: silent at 0, and it stops at once
+  const hum=(s,l,k)=>{ if(ctx.currentTime-bed.t<.04) return; bed.t=ctx.currentTime; s=num(s,0,0,1); l=num(l,0,0,1); k=num(k,0,0,1); const e=clamp(s*.6+l*.6,0,1);      // throttled: called every frame
+    to(bed.bg.gain,k?.2+.75*k:0,k?.06:.012); to(bed.bf.frequency,220+1300*k*k,.08); if(k) for(const [o,f] of bed.b) to(o.frequency,f*(1+k),.05);
     to(bed.rg.gain,.16+.1*e,.15); to(bed.rf.frequency,120+190*e,.2); for(const [o,f] of bed.r) to(o.frequency,f*(1+.22*e),.35);
     to(bed.tg.gain,.05+.12*e,.2); to(bed.tf.frequency,380+520*e,.3); for(const [o,f] of bed.w) to(o.frequency,f*(1+.65*e),.4); to(bed.vg.gain,.13+.07*l,.3); to(bed.eg.gain,.012+.014*l,.2); };
   const servo=(x,pan)=>{ if(ctx.currentTime-bed.st<.025) return; bed.st=ctx.currentTime; x=num(x,0,0,1);

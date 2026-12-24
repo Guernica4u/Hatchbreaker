@@ -47,6 +47,7 @@ The idea: **a kettle coming to the boil.** Each hit makes him more dangerous.
 - Nothing stored: a weak punch and a puff. Then the player learns what it is for
 - How to beat it: grab an arm. The enemy should do that sometimes
 - Will go wrong: arms hiding the enemy for 3 s. Leave a gap at least a third of the picture wide, at eye height. Look at it for the whole time, not one frame
+- **Built. What the pictures changed:** the arms cross low, wrists .42 below the shoulders, so the whole enemy stays in view above them. The body turns only -20 and +22 for the punch, not 42, or a shoulder fills the view. Heating the dark parts of the picture made whole plates glow orange; it has to be the bare steel (the metal picture), broken up with grain, or it looks like paint. Yellow at the end, not white: white looked like paint too
 
 ## C. Meltdown (first mech, core)
 

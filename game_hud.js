@@ -157,7 +157,7 @@ const addCrack=(k,dir)=>{if(cracks.length>13)cracks.shift();const e=rnd(.13,.015
   const full=cracks.length>12;cracks.push(c);if(full)paintCracks();else drawCrack(c)};
 
 // ---------- state
-const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,tug:null,grab:null,abilities:[0,0],core:0,time:0};
+const DEF={hp:1,enemyHp:1,enemyName:'',enemyOnScreen:true,enemyBearing:0,dist:0,heading:0,pitch:0,roll:0,speed:0,heat:0,hot:false,vent:0,parts:null,enemyParts:null,block:false,warmth:0,combo:0,charge:0,aimX:.5,aimY:.5,inRange:false,finisher:false,tug:null,grab:null,abilities:[0,0],core:0,time:0};
 let S={...DEF},visible=true,boot=null,off=null,lastUp=-9,lastFrame=0,raf=0,rev=1,cine=0,cineOn=false,warnOn=false,T=0,hud0=0;
 let own,foe,ox,oy,rot,zm,vx,vy,vr,vz,ph,pp,pr,tight,brace,comboPop,comboN,ventT,seen,hit,marks,drops,shards,msg,pmt,fx;
 const zero=()=>{own={v:1,g:1,w:0,f:0};foe={v:1,g:1,w:0,f:0};ox=oy=rot=zm=vx=vy=vr=vz=0;ph=pp=pr=null;tight=brace=0;comboPop=0;comboN=0;ventT=0;seen={};hit={t:0,k:0,d:0};marks=[];drops=[];shards=[];msg=null;pmt=null;fx={tear:0,noise:0}};zero();
@@ -218,7 +218,7 @@ const heatBlock=(a,r)=>{if(LT)return heatLight(a,r);const v=clamp(S.heat),hot=S.
 // two abilities and the core. S.abilities [0..1, 0..1], 1 = ready, below 0 = dark: broken, or there is none yet. Nothing charges S.core 0..1 yet
 const slotLight=(x,v,k,name,al)=>{const y=-56*u,w=158*u,h=62*u,s=15*u,B=[x+s,y,x+w+s,y,x+w,y+h,x,y+h],on=v>=1,none=!name;fillP(B,BLK,(none?.35:.62)*al);if(v>0){g.save();poly(g,B);g.clip();rect(x,y+h-5*u,(w+s)*v,5*u,on?AMB:INK,al*(on?1:.7));if(on)rect(x,y,w+s,h,AMB,.16*al);g.restore()}
   g.globalAlpha=al*(none?.3:on?1:.6);g.strokeStyle=on?AMB:INK;g.lineWidth=1.5*u;poly(g,B);g.stroke();text(k,x+22*u,y+h/2+9*u,27*u,on?AMB:INK,al*(none?.3:1),'left',700,.02);text(name||'Empty',x+54*u,y+h/2+6*u,16*u,INK,al*(none?.35:on?1:.65),'left',600,.03)};
-const slotBox=(x,v,k,al)=>{if(LT)return k=='1'?slotLight(x,v,'Q','Jet slam',al):slotLight(x+10*u,v,'R','Gutline',al);const name=k=='1'?'Ram shot':'Empty',off=S.abilities[+k-1]<0;if(off)al*=.4;k=k=='1'?'Q':'R';const y=-59*u,w=158*u,h=70*u,c=10*u,B=[x,y,x+w,y,x+w,y+h-c,x+w-c,y+h,x,y+h],on=v>=1;fillP(B,BLK,.62*al);if(v>0){g.save();poly(g,B);g.clip();rect(x,y+h*(1-v),w,h*v,INK,on?al:.28*al);g.restore()}
+const slotBox=(x,v,k,al)=>{if(LT)return k=='1'?slotLight(x,v,'Q','Jet slam',al):slotLight(x+10*u,v,'R','Gutline',al);const name=k=='1'?'Ram shot':'Brace',off=S.abilities[+k-1]<0;if(off)al*=.4;k=k=='1'?'Q':'R';const y=-59*u,w=158*u,h=70*u,c=10*u,B=[x,y,x+w,y,x+w,y+h-c,x+w-c,y+h,x,y+h],on=v>=1;fillP(B,BLK,.62*al);if(v>0){g.save();poly(g,B);g.clip();rect(x,y+h*(1-v),w,h*v,INK,on?al:.28*al);g.restore()}
   g.globalAlpha=al*(on?1:.6);g.strokeStyle=INK;g.lineWidth=1.7*u;poly(g,B);g.stroke();text(k,x+w/2,y+h/2+3*u,30*u,on?BLK:INK,al,'center',700,.02,on?0:.6);text(name,x+w/2,y+h-13*u,15*u,on?BLK:INK,al*(on?1:.8),'center',600,.03,on?0:.6)};
 const coreRing=(v,al)=>{const x=(LT?440:422)*u,y=-61*u,on=v>=1,p=PI*.8,w=PI*1.4,e=p+w*v,c=on?AMB:INK,arc=(R,f,t,col,k,wd)=>{if(t<=f)return;g.globalAlpha=al*k;g.strokeStyle=col;g.lineWidth=wd*u;g.beginPath();g.arc(x,y,R*u,f,t);g.stroke()};
   arc(55,p,p+w,INK,.1,18);arc(59,p,p+w,INK,.12,10);arc(65,p,p+w,INK,.4,1.4);arc(45,p,p+w,INK,.3,1.2);arc(55,p,e,AMB,.28,18);arc(59,p,e,AMB,.4,10);arc(65,p,e,AMB,.16,9);arc(65,p,e,AMB,1,2.8);if(v>0&&!on)arc(56,e-.018,e+.018,HOT,1,22);
@@ -310,6 +310,7 @@ const overlay=(dt,r)=>{
   // broken-off cells fall in overlay space
   for(const s of shards){s.t+=dt;s.vy+=900*u*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;const e=1-s.t/.65;if(e<=0||a<=.01)continue;g.save();g.translate((s.own?W-38*u:0)+s.x+s.w/2+ox,(s.own?H-44*u:0)+s.y+s.h/2+oy);g.rotate(s.r);fillP(slant(-s.w/2,-s.h/2,s.w,s.h,s.k),s.t<.08?HOT:RED,e*a);g.restore()}
   shards=shards.filter(s=>s.t<.65);
+  if(S.warmth>.02&&a>.01){g.globalAlpha=.4*S.warmth*a*r;g.drawImage(EDGE,0,0,W*.14,H);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(EDGE,0,0,W*.14,H);g.restore()}
   if(warnOn&&!cineOn&&a>.01){const p=(.5+.5*sin(T*5))**2*.42*a*r;g.globalAlpha=p;g.drawImage(EDGE,0,0,W*.12,H);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(EDGE,0,0,W*.12,H);g.restore()}};
 const effects=dt=>{ // hurt flash, tearing, static, letterbox
   if(hit.t>0){hit.t-=dt;const e=max(0,hit.t/.32),a=min(1,e*e*1.1*hit.k**.4)*lerp(.5,1,FL),d=hit.d;if(a>.01){g.globalAlpha=a*clamp(.25+(-d+1)*.5);const w=W*(.2+.09*hit.k);g.drawImage(EDGE,0,0,w,H);g.globalAlpha=a*clamp(.25+(d+1)*.5);g.save();g.translate(W,0);g.scale(-1,1);g.drawImage(EDGE,0,0,w,H);g.restore();
