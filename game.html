@@ -7434,5 +7434,5 @@ function step_n(dt){if(!play||!cur){resize();R.render(S,cam);return}const d=dt*s
 window.WATCH={start:n=>start_(flat().find(q=>q.n==n)),names:()=>flat().map(q=>q.n),step:step_n,pick(a,b){me_=a;foe_=b;ready=false;build(a,b);list();ready=true;marks()},get cur(){return cur},get clock(){return clock}};
 (async()=>{while(state!='title')await sleep(60);loop=()=>{};me_=PICK.me=='first'&&!location.hash.includes('me=')?(HAS2?'light':'first'):PICK.me;$('hud').style.opacity=1;R.toneMappingExposure=1.15;[yaw,tilt]=ANGLE.side;await swap_();requestAnimationFrame(frame)})();
 })();
-</script><div id="build" style="position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:50;font:600 13px Bahnschrift,'Arial Narrow',sans-serif;letter-spacing:.08em;color:#ffe08a;background:#000a;padding:3px 10px;pointer-events:none">TEST BUILD 6</div>
+</script>
 </body></html>

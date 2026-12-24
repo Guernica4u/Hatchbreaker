@@ -90,7 +90,7 @@ The owner on the one in test build 6: **"This is hideous."** They didn't say whi
 
 ## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
 
-These win over older lines. On the branch `grab-test`, label "TEST BUILD 6". The owner has played up to build 5; build 6 has not been played yet.
+These win over older lines. On `main` since 2026-12-23. The owner has not said how build 6 plays yet, only what they think of the paint, the hangar people and the loading screen (above).
 
 - **The light mech rips the hatch and grabs the pilot by hand too** (F, then E). His finisher is not the crush: he throws the pilot into the sky and **punches them into oblivion** (`FINISH.light`, `JOBS.launch` with the heavy left punch, meeting point `LAUNCH.light`). Winning the hatch battle runs on into the same rip. R on a beaten enemy is still the Gutline.
 - **The close Gutline is its own job now**, `stab()`, times in `STAB`. The owner found the normal stab too fast to see and the finisher "finicky". Causes: the wind-up was off screen, the arm covered the view, the hands were below the picture during the heaves, and the fist teleported 2.2 m twice.
