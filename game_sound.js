@@ -206,6 +206,12 @@ const makeSound=(ctxFactory)=>{
       tone(v,t,'sawtooth',R(96,122),{g:.3,h:.06*k,d:.1,bp:R(1300,2000),q:.8,hot:1}); },
     debris(k){ k=num(k,1,.2,2); const t=ctx.currentTime+.002, v=voice({g:.95*k**.7,pan:R(-.35,.35),send:.25}); play(v,t,any('debris'),{g:.85,rate:R(.7,.95),d:2}); if(k>.6) play(v,t+R(.03,.12),any('debris'),{g:.5,rate:R(1,1.35),d:1.6}); rumble(v,t,{g:.4,lp:260,d:.25}); },
     vent(k){ k=num(k,1,.2,2); const t=ctx.currentTime+.002, v=voice({g:.5*k**.7,send:.15}); noise(v,t,{g:.55,a:.015,h:.25*k,d:.75*k,hp:[1500,3600,.7]}); noise(v,t,{g:.4,a:.01,h:.1,d:.5*k,bp:[520,240,.5],q:.8}); clunk(v,t,.5,1.3,2200); },
+    // the ram shot: the piston pulled back in two clicks under a rising hiss, the shot, the shell coming out, the shell on the ground
+    ramshot(what){ const t=ctx.currentTime+.002, v=voice({g:what=='fire'?1:.6,pan:-.3,send:what=='fire'?.35:.15});
+      if(what=='cock'){ clunk(v,t,.8,1.1,2600); clunk(v,t+.16,1,.85,2600); noise(v,t,{g:.42,a:.24,h:.02,d:.04,hp:[1400,5200,.27],q:.7}); }
+      else if(what=='fire'){ duck(t,1.3); crack(v,t,1.6,1500); sub(v,t,1.5,48,.9); rumble(v,t,{g:1.5,lp:170,d:.9}); play(v,t,any('plate'),{g:.8,rate:.7,d:1.4}); noise(v,t+.03,{g:.45,a:.01,h:.1,d:.7,hp:[3200,1100,.6]}); }
+      else if(what=='eject'){ clunk(v,t,.7,1.5,3400); noise(v,t,{g:.25,d:.25,hp:2200}); }
+      else for(const [a,g] of [[0,.5],[.07,.22]]) play(v,t+a,any('plate'),{g,rate:R(3.4,4.2),hp:1500,d:.45}); },
     snap(pan){ const t=ctx.currentTime+.002, v=voice({g:.85,pan:num(pan,0,-1,1)*.5,send:.25}); duck(t,.8); crack(v,t,.8,1900); play(v,t,any('plate'),{g:.7,rate:1.25,d:1}); play(v,t+.02,any('crunch'),{g:1,rate:1,d:.5}); play(v,t+.05,B.groan,{g:.7,off:R(0,2),rate:[1.7,.7,.8],a:.02,h:.3,d:.5}); play(v,t+.06,B.crackle,{g:.8,off:R(0,.8),hp:1300,h:.35,d:.4}); play(v,t+.2,any('debris'),{g:.4,rate:.9,d:1.4}); },
     warn(){ const t=ctx.currentTime+.002, v=voice({g:.42,send:.1}); [233,175,233,175].forEach((f,i)=>{ for(const det of [-6,6]) tone(v,t+i*.17,'sawtooth',f,{g:.24,det,a:.012,h:.1,d:.07,lp:950}); tone(v,t+i*.17,'square',f/2,{g:.12,a:.012,h:.1,d:.07,lp:500}); }); },
     telegraph(pan){ const t=ctx.currentTime+.002, v=voice({g:.62,pan:num(pan,0,-1,1)*.7,send:.2});

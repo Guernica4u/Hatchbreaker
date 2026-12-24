@@ -26,6 +26,7 @@ The idea to get across: **two hits in one, the fist and then the gun inside it.*
 - Against a block: his guard is blown apart, arms thrown wide
 - Will go wrong: both hits at the same moment (then it is just a loud punch). Keep the .06 s between them. And the enemy flying out of the arena: `apart()` keeps him in, let him crash into the containers and shake them
 - Left arm broken: no ability, box dark, a click and `Left arm disabled`
+- **Built. What the pictures changed:** the body turns only 13 and -20, not 38. With more, the right arm fills half the view in the wind-up and the piston is out of sight, and after the shot the left shoulder hides him flying. The right arm tucks down, and the left fist drops .95 m right after the shot, for the same reason
 
 ## B. Brace (first mech, R)
 

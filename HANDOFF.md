@@ -78,14 +78,18 @@ Done on 2026-12-23 in `game_hangar.js`, from the brief in `notes/6-the-open-jobs
 
 **The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit. **Each one is planned beat by beat in `notes/6-the-open-jobs.md`, parts A to D.**
 
-Same for all: abilities on Q and R, the core on its own key (C is free, tell the owner). The display has the places already: `abilities:[0..1,0..1]` and `core:0..1` in `hud.update`. The names are working names, the owner gives the real ones. The numbers are starting points: play it, change them, write down what you changed.
+Same for all: abilities on Q and R, the core on its own key (C is free, tell the owner). The display has the places already: `abilities:[0..1,0..1]`, below 0 is dark and `core:0..1` in `hud.update`. The names are working names, the owner gives the real ones. The numbers are starting points: play it, change them, write down what you changed.
 
-### [ ] 1. First mech, Q: Ram Shot
+### [x] 1. First mech, Q: Ram Shot
 
-- The piston on his left arm fires as the fist lands. Goes straight through a block and launches them back
-- Fist drawn back, the piston pulls in with a hiss, a short held moment, then punch and piston together: two hits in one. A cloud of steam and an empty shell drop out after
-- Start with: .6 s to the hit, .14 armour, thrown back 6 to 8 m, stagger .9 s, 8 s wait, some heat. Needs the left arm: with it broken, the button shows dark
-- Build from: `hvL`, the `ram` channel of a pose, `stagger`
+Built 2026-12-23. **The owner has not played it yet.** `SHOT` has the numbers, `ramShot` starts it, `JOBS.shot` is the move, `snd.ramshot` the four sounds.
+
+- Fist lands at .66 s, the piston fires at .72. .14 armour, 8 s wait, .18 heat, thrown back about 7.5 m, reels .9 s after the slide. Lands from up to 8 m away if you face him
+- Through a block it does the same, throws his arms wide and wears both of them by .15
+- Left arm broken: dark box, a spark and `Left arm disabled`. It can't start while he has hold of your arm
+- Bot fights, 45 rounds each, using it whenever ready: against the first mech 44 won, 28 s, 78% armour left (without it 45, 25 s, 73%). Against the light mech 45, 19 s, 70% (without 45, 17 s, 71%). So it is not too strong: what it wins in damage it loses walking after him
+- The display names it on the Q box, R says `Empty` until Brace is there. For Brace: `slotBox` in `game_hud.js` and the `-1` in `abilities` in `tick()`
+- Left out: crashing into the containers. They stand outside the arena, he stops at its edge with a crash
 
 ### [ ] 2. First mech, R: Brace
 
