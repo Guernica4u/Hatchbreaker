@@ -141,7 +141,7 @@ const PEOPLE={
 - Give each person a different `t` (add 3.7 for each), or they all move together
 - Kneeling: lower the figure by .42 and it stands right on the floor
 - Hands must touch something. Put the person where the thing is, not the other way round
-- Walking is in `life()` in `game_hangar.js`: thighs swing half a radian, knees bend as the leg comes through, the body bobs 3 cm
+- All poses in use, also `sort`, `drive`, `radio`, `carry`, `run` and `climb`, are in `PEOPLE` in `game_hangar.js`. Walking (`legs`) is there too: thighs swing half a radian, knees bend as the leg comes through, the body bobs 3 cm
 
 ## Traps that cost hours
 
