@@ -6,16 +6,16 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = os.path.join(HERE, 'mech.glb'); OUT = sys.argv[1] if len(sys.argv) > 1 else F
 #            was        now
-PAINT = dict(main=(0x50544a, 0x22354a),      # olive -> navy
-             second=(0x80745b, 0x9d988a),    # sand -> bone white
-             mark=(0x9a4a26, 0xc4871a))      # the orange markings -> ochre
+PAINT = dict(main=(0x50544a, 0x32373d),      # olive -> dark steel
+             second=(0x80745b, 0x4c5056),    # sand -> a lighter steel
+             mark=(0x9a4a26, 0x5e5c58))      # the orange markings -> barely there
 rgb = lambda h: np.array([h >> 16 & 255, h >> 8 & 255, h & 255], np.float32) / 255
 ramp = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1)
 def repaint(color, orm):
     c = np.asarray(color.convert('RGB'), np.float32) / 255; metal = np.asarray(orm.convert('RGB').resize(color.size), np.float32)[..., 2] / 255
     r, g, b = c[..., 0], c[..., 1], c[..., 2]; hi = c.max(-1); lo = c.min(-1); lum = c @ np.array([.3, .59, .11], np.float32); warm = r / np.maximum(b, 1e-3); sat = (hi - lo) / np.maximum(hi, 1e-3); red = (r - g) / np.maximum(hi - lo, 1e-3)
     paint = 1 - ramp(metal, .18, .45)                                                    # bare metal stays metal
-    w_mark = paint * ramp(sat, .6, .72) * ramp(r, .36, .46) * ramp(red, .5, .62)          # bright orange only: rust is darker and duller
+    w_mark = paint * ramp(sat, .44, .54) * ramp(r, .26, .36) * ramp(red, .5, .62)          # the orange, faded stripes too
     w_sec = paint * ramp(warm, 1.2, 1.32) * ramp(hi, .2, .3) * (1 - ramp(red, .42, .55)) * (1 - w_mark)
     w_main = paint * ramp(warm, 1.0, 1.05) * (1 - ramp(warm, 1.2, 1.32)) * ramp(hi, .1, .17) * (1 - ramp(sat, .3, .42)) * (1 - w_mark)
     out = c.copy()
