@@ -134,6 +134,7 @@ Used, heavy, industrial, military. Flat, hard-edged plates over real machinery. 
 
 1. Say what it does in one sentence, and let the shape follow. The harpoon: goes in like a spear, stays in with hooks, comes back on a cable. So: head, flukes that spring open, an eye for the line.
 2. Ask how it is held or carried *before* modelling. The first harpoon had a handle, "I just don't like how it has the handle", and it made no sense for something you throw.
+   Second try: clamped on top of the wrist. "Make it so he's actually holding it, like it's a knife." **If a hand uses it, the hand is closed around it.**
 3. Size it against the hand: a fist is .65 m across. The harpoon is 2 m, so it reads at arm's length.
 4. Build it from sections (`loft` in `game.src.html`): a list of cross-sections along its length. Flat sides, quick to change.
 5. Colours: dark core, one pale plated part, bright metal *only* on edges that cut, one thin band of accent.
