@@ -1,0 +1,17 @@
+/* the landing page and the roadmap share this */
+:root{--ink:#e9e6df;--dim:#a5a49e;--line:#ffffff1c;--bg:#111314;--panel:#191c1e;--go:#d8823c}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:17px/1.55 Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif;scroll-behavior:smooth}
+body{margin:0}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--go);outline-offset:4px}
+h1,h2,h3{font-stretch:condensed;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;max-width:62ch}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.btn{display:inline-block;padding:15px 30px;font-size:19px;font-weight:600;text-decoration:none;border:1px solid #ffffff55;background:#0d0f10b3}
+.btn:hover{background:#ffffff1f}
+.btn.go{background:var(--go);border-color:var(--go);color:#150d06}
+.btn.go:hover{background:#e8954f}
+footer{border-top:1px solid var(--line);margin-top:80px;padding:26px 0 44px;color:var(--dim);font-size:15px}
+footer a{margin-right:24px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

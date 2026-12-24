@@ -94,7 +94,8 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 | Harpoon | "The model is pretty bad", then "I don't like the handle" | See part 4 |
 | Hangar | "Make it super fleshed out" | See part 4 |
 | Hangar people | "In the default position, not lively at all. Make it look like they're working on the mech, or ready to be sent out into war" | Nobody just stands there |
-| Loading screen | "This is hideous" | See part 6 |
+| Loading screen | "This is hideous". Two builds later: "still really, really bad" | Nobody had touched it. See part 6 |
+| Hangar crew, second version | "Everyone is in the same exact outfit, and a lot of them are just doing hoopla" | Clothes say what somebody does: overalls, welding mask, hi-vis, flight suit, officer's cap. And from far away it must be clear what each one is working on, or they are just waving their arms |
 
 ## The display and words
 

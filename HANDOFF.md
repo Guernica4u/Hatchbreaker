@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-23
 
-**Told to "continue the last task"?** Pull, then do the first unticked step, going down the "Roadmap". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first. **Making anything you can see (a move, a model, a place)? Read `HOW_TO_MAKE_THINGS.md` all the way through, and the parts of `notes/` it points to:** the owner asked for it because work kept missing the mark.
+**Told to "continue the last task"?** Pull, then do the first open step under "What comes first now". Finish a step, test it, tick it, push, go on to the next. New here? Read `FOR_CONTRIBUTORS.md` first. **Making anything you can see (a move, a model, a place)? Read `HOW_TO_MAKE_THINGS.md` all the way through, and the parts of `notes/` it points to:** the owner asked for it because work kept missing the mark.
 
 ## Who is on what
 
@@ -41,6 +41,20 @@ Write your name and step here and push it before you start. Clear it when you st
 
 - **Mech models: the owner makes them, with their own Claude.** Don't start, change or bake any mech model (`mech_*.py`, `mech.blend`, `mech.glb`). Everything else on the roadmap is yours. If a step needs a new model, use the current mech as a stand-in and go on.
 
+## What comes first now (owner, 2026-12-23, by voice: "do the abilities later")
+
+1. **The loading screen.** The owner again: "still really, really bad". See "The loading screen: redo the look"
+2. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
+   - Clothes by job: mechanics in worn overalls, a welder with mask and apron, signaller and driver in hi-vis, pilots in flight suits with helmets, an officer in a cap and coat, control room in shirts and headsets. Different heights and builds, some sleeves rolled up. Dull colours, nothing bright but the hi-vis
+   - Go through all 22 and ask what each is doing. If you can't tell from the far camera, give them a real task with a thing in their hands that touches the mech, or take them out. Fewer people who really work beat 22 who fidget
+3. A smaller `game.html`: 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves
+4. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+5. Balance, by hand, with the owner
+6. The Gutline as an enemy weapon
+7. **After all that:** Brace, Meltdown and the light mech's core
+
+**The web page has a front page now:** `index.html`, with links to the game, the animation viewer and `roadmap.html`. Shared style and pictures are in `site/`. `roadmap.html` is the public side of this file: when you finish a step, move its line there too, and change the date.
+
 ## The first mech's paint: redo it
 
 Full brief with three palettes to try: `notes/6-the-open-jobs.md`, part E.
@@ -69,14 +83,14 @@ Done on 2026-12-23 in `game_hangar.js`, from the brief in `notes/6-the-open-jobs
 - [x] Light: key lamps 1000 and 950 down to 300 and 290, rim lamps low and aimed up. The hall's own light is baked, and the hall is mirrored in the mechs' metal
 - [x] Control room with desks, screens and blinds; lift truck with driver and load; floor lamps; bay signs above the beams
 - [x] Looked at from far, on each mech, and in red
-- [ ] **The owner has to see it**
+- [x] The owner has seen it. **The crew needs another round**, see "What comes first now"
 - Speed, old hangar against new, far view at 1280 x 720: 289 draw calls against about 200, 468,000 triangles against about 900,000, a frame 2.9 ms against 3.3 on a fast graphics card. Not measured on a slow computer or a phone
 - **The page grew from 34.6 to 48.1 MB.** `hangar.glb` is 14 MB: about half shapes, half pictures. GitHub warns above 50 MB for one file
 - Keep: both mechs standing in it, the flight into the eye at the end, and its speed
 
 ## Build these: the abilities and cores
 
-**The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit. **Each one is planned beat by beat in `notes/6-the-open-jobs.md`, parts A to D.**
+**The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). **They come after the list at the top ("What comes first now").** Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit. **Each one is planned beat by beat in `notes/6-the-open-jobs.md`, parts A to D.**
 
 Same for all: abilities on Q and R, the core on its own key (C is free, tell the owner). The display has the places already: `abilities:[0..1,0..1]`, below 0 is dark and `core:0..1` in `hud.update`. The names are working names, the owner gives the real ones. The numbers are starting points: play it, change them, write down what you changed.
 

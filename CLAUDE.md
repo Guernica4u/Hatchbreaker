@@ -2,12 +2,12 @@
 
 A first-person mech brawler. You are the machine: punch, block, dash, break the other mech, tear its hatch open, pull the pilot out, crush them. Everything runs in one file, `game.html`, that works by double-clicking it.
 
-- **"Continue the last task"** means: pull, open `HANDOFF.md`, and do the first unticked step, going down the "Roadmap". Don't stop to ask what the task is.
+- **"Continue the last task"** means: pull, open `HANDOFF.md`, and do the first open step under "What comes first now". Don't stop to ask what the task is.
 - **First time in this repo:** read `FOR_CONTRIBUTORS.md`. It explains how the code fits together, how to test, and what has already been tried and rejected.
 - **Making anything visible (a move, a model, a place):** read `HOW_TO_MAKE_THINGS.md` and `notes/1-what-the-owner-said.md` first, all of both, then the parts of `notes/` for your job. Go through the checklist with pictures before you show anyone.
 - **New feedback from the owner:** add it to `notes/1-what-the-owner-said.md` in their words, with what to take from it.
 - **Making or changing a mech:** read `MAKING_A_MECH.md` first. It has what the owner liked, rejected, and what every new mech needs.
-- Update `HANDOFF.md` with every change.
+- Update `HANDOFF.md` with every change, and `roadmap.html` (the public roadmap) when a step is finished.
 
 ## Build and run
 
@@ -30,6 +30,7 @@ python tools/serve.py     # test server on http://127.0.0.1:8137/game.html
 | `game_hangar.js` | The hangar where you pick your mech and your opponent: people, lamps, crane, screens |
 | `hangar_blend.py` | Builds, paints and lights the hall itself in Blender, writes `hangar.glb` |
 | `game_watch.js`, `animations.html` | The animation viewer: every move seen from outside. Open `animations.html` next to `game.html` |
+| `index.html`, `roadmap.html`, `site/` | The web page: front page, public roadmap, their style and pictures |
 | `game_fx.js` / `game_sound.js` | Sparks, dust, oil, smoke / all sound, made in code, no audio files |
 | `mech_blend.py`, `mech_parts.py`, `mech_look.py`, `mech_output.py` | The mech model, written as a Blender 5.2 script. Shapes are in `mech_parts.py`, the inside of the cockpit in `mech_cockpit.py` |
 | `pilot_blend.py` | The enemy pilot model |
