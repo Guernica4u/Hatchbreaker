@@ -53,6 +53,13 @@ Write your name and step here and push it before you start. Clear it when you st
 6. The Gutline as an enemy weapon
 7. **After all that:** Brace, Meltdown and the light mech's core
 
+### Experiments (owner, 2026-12-23, by voice)
+
+Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.
+
+- [ ] **A view from physically inside the cockpit.** "Where you're actually looking like you're inside of the cockpit. Like, not how it looks now, like you're physically inside of the cockpit." Suggestions, not the owner's words: the pilot's seat, consoles, frame and hatch around you in 3D, the outside seen through a screen or slit, the display on real screens in there, your hands on the sticks, the cabin shaking a moment after the machine. The first mech already has a modelled cockpit (`mech_cockpit.py`). Show a still picture or two before building it. The arms and the enemy must stay easy to see
+- [ ] **A complete sound redesign.** All of `game_sound.js`, not a few fixes. Not said yet: what is wrong with the sounds now, and whether recorded sounds are allowed (today everything is made in code, and the page is already 48 MB). Ask that first, then make three or four key sounds (a step, a punch, a hit, the hatch) and let the owner listen before doing the rest
+
 **The web page has a front page now:** `index.html`, with links to the game, the animation viewer and `roadmap.html`. Shared style and pictures are in `site/`. `roadmap.html` is the public side of this file: when you finish a step, move its line there too, and change the date.
 
 ## The first mech's paint: redo it
