@@ -46,6 +46,15 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 - [ ] Look at it in all three views: from far, on each mech, and in red for the opponent. Then the owner has to see it
 - Keep: both mechs standing in it, the flight into the eye at the end, and its speed (one mesh per material through `pour`)
 
+## The loading screen: redo the look
+
+The owner on the one in test build 6: **"This is hideous."** They didn't say which part, so don't polish it, start the design over.
+
+- [ ] A new look. What is there now, so you don't make it again: a flat outline drawing of a mech on a blue glow, a big title, a striped orange bar, a large percentage and a line of tips
+- [ ] Worth trying: a real picture of the mechs from the game instead of a drawing (it has to show before the models have arrived, so a small image packed into the page), a dark hangar, very little text. Show the owner two or three clearly different ones as pictures before building one
+- [ ] It appears twice: when the game opens, and between hangar and fight with who fights whom. Both need the new look
+- Keep what works underneath: `LOAD` in `game.src.html` (`step`, `show`, `done`, `fail`), which follows the real download and the unpacking. Only the look is wrong: `#load` in the page and its styles
+
 ## Test build 6 (2026-12-23, owner's words, typed)
 
 - **Losing to a one-armed enemy:** "make the enemy actually kick you". He does (`JOBS.boot` on you, `blackout`, `execute`). The dead screen flickers back as the foot comes, the glass cracks, and you go over with the machine and see it (`me.rag` in `camera()`), then the thump and dark
@@ -54,7 +63,7 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 - **The enemy's leap** (`crouch`, `leaping`, `missed`, `SNATCH`): backs off to 8 m, jumps .52 s, and the hand is already on its way. A dash beats it 6 of 6, standing still or walking back loses 6 of 6
 - **The first mech is navy and bone white** (`tools/repaint.py`, on the pictures inside `mech.glb`; `mech_look.py` still has the old olive, so run the script again after a new export). **The enemy wears nearly the same paint** with a red eye: the owner doesn't want friend and enemy to look so different
 - `mech_blend.py` could not build the first mech at all any more (a missing `SPEC` import). Fixed, not baked since
-- **Loading screen** (`LOAD`, `#load`): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
+- **Loading screen** (`LOAD`, `#load`; the look was rejected, see above): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
 - `tools/watch.js`: picture sheets, clipping and jump checks for any move in the viewer
 - **Ideas for the missing abilities, nobody has chosen yet, don't build them:** FM-07: *Ram shot* (left piston fires on contact, breaks a block, throws them back) and *Brace* (plants its feet, takes hits, gives them all back in one blow), core *Meltdown* (no overheating and burning fists for a few seconds, then a forced shutdown). LM-02 core: *Wirework* (three lines into arms and chest, then one pull)
 
