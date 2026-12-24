@@ -17,7 +17,8 @@ Write your name and step here and push it before you start. Clear it when you st
   - **Jet slam (Q)**, `JET`: in place from a stand, forward at a walk, far at a sprint, dazes. As an enemy he uses it on you too (`foeSlam`)
   - **Gutline (R)**, `GUT` and `JOBS.gut`. Far away: thrown, and it drags the enemy in. Inside 9.5 m he walks up and stabs instead (`stab`, rebuilt, see below). At 16% armour or less, or with F on a beaten enemy, it goes through the hatch: three heaves (click to haul faster) while the machine claws at it, then the pilot is torn out. Thrown: over your head on a slack line, caught, whipped down in front. The line is a simulated rope (`line.lay`), the pilot is dead weight on its end. The owner disliked the first version: stiff body, no tension, line like a rod. As an enemy he does not use it yet
   - The owner found the light mech too fast, so punches, slam, Gutline and sprint were slowed on 2026-12-23
-  - **Heavy punch, every mech:** click = normal punch on release, hold .55 s and let go = heavy (`HOLD_`, `press`, `release`, `charging`; moves `hvL`, `hvR`, `l_hvL`, `l_hvR`). It goes through a block and stuns for `BREAK` = .6 s; your own guard stays down about a second. A timed block still beats it. Enemies wind one up in plain sight now and then, mostly at someone who blocks (`ai.heavy`)
+  - **A click punches at once.** (2026-12-23, the owner: "there's no more combos".) The heavy punch had made normal ones wait for the button to come up, and dropped the second button while the first was down: at a calm pace only 5 of 10 clicks threw a punch. Now 10 of 10 for the light mech, 8 of 10 for the first (his punches are longer, one waits in line). Check with `clicking(.35,.09)` in `tools/dev.js` after every change to the mouse
+  - **Heavy punch, every mech:** a click is a normal punch, keep holding and that punch is drawn back; hold .55 s and let go = heavy (`HOLD_`, `press`, `release`, `charging`; moves `hvL`, `hvR`, `l_hvL`, `l_hvR`). It goes through a block and stuns for `BREAK` = .6 s; your own guard stays down about a second. A timed block still beats it. Enemies wind one up in plain sight now and then, mostly at someone who blocks (`ai.heavy`)
   - **Stuns are shorter** (owner: overpowered): timed block and torn arm .95 s (was 1.5), jet slam 1.25 (was 2.3), Gutline .7 (was 1.15), escaping a grapple .8 (was 1.3)
   - **Limbs are harder to tear off, by weight** (`TUG.body`): light worst, first mech in between, `heavy` is ready for the heavy mech (set `heavy:true` in its body). Wins out of 5 at 5 / 7 / 9 clicks a second: first mech whole 0/0/5, damaged 0/5/5, broken 5/5/5; light mech whole 0/0/2, damaged 0/0/5, broken 0/4/5. The hatch battle on an armless enemy is unchanged (`TUG.pry`)
   - The free hand in an arm grab finds the real armour (`brace`) when a light mech is involved. The hatch no longer flashes open at the start of the hatch battle: same two lines as on the branch `grab-test`
@@ -27,7 +28,7 @@ Write your name and step here and push it before you start. Clear it when you st
   - Bot, 5 rounds each, after all of this: light against first won 5 (27 to 48 s, badly hurt every time); first against light won 5 (16 to 21 s, still too easy); first against first won 4, lost 1. Light against light not run again. Not played by hand
   - **Test room:** open `light_room.html` (built by `node build_room.js`). Export the model again with `MECH=light`, `MECH_OUT=<folder>`, `mech_blend.py -- final`
   - **Merged on 2026-12-23:** the branch `grab-test` (smash-and-grab pilot grab, enemy that leaps for your arm, arm rip costs heat, hatch fixes, reactor start-up, new scream). Its files were combined into this folder by hand
-  - Still open: the core (ultimate, idea chosen, see "The light mech's core"), Gutline as an enemy, balance by hand
+  - Still open: the core (approved, see "Build these: the abilities and cores"), Gutline as an enemy, balance by hand
 - **Making another mech? Read `MAKING_A_MECH.md` first:** what we learned about modelling, what a new mech keeps, what it must have for itself.
 - `TASKS_FOR_FRIEND.md` lists jobs a helper can take without touching the game files.
   - Job 1 is done by Palewoods on the branch `game-test`: `node tools/test.js` checks the built game in about half a minute. Found with it, not fixed: aimed low, several enemy punches miss someone standing 4.3 m away, see the pull request
@@ -67,9 +68,36 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 - [ ] Look at it in all three views: from far, on each mech, and in red for the opponent. Then the owner has to see it
 - Keep: both mechs standing in it, the flight into the eye at the end, and its speed (one mesh per material through `pour`)
 
-## The light mech's core
+## Build these: the abilities and cores
 
-**The owner chose this on 2026-12-23**, by voice: "he throws the gut line, he flies in the air and he swings him and then he slams him on the ground ... and then also at the end make him jet down and then like knee him or something." It has no name yet: the owner names things. Not started; ask the owner before building it.
+**The owner approved all four on 2026-12-23** ("all the ideas for the abilities are fine, put that in the handoff and tell them to build it"). Build them in this order, one at a time, each finished and shown before the next. Read `HOW_TO_MAKE_THINGS.md` first: all of these are seen from inside the cockpit.
+
+Same for all: abilities on Q and R, the core on its own key (C is free, tell the owner). The display has the places already: `abilities:[0..1,0..1]` and `core:0..1` in `hud.update`. The names are working names, the owner gives the real ones. The numbers are starting points: play it, change them, write down what you changed.
+
+### [ ] 1. First mech, Q: Ram Shot
+
+- The piston on his left arm fires as the fist lands. Goes straight through a block and launches them back
+- Fist drawn back, the piston pulls in with a hiss, a short held moment, then punch and piston together: two hits in one. A cloud of steam and an empty shell drop out after
+- Start with: .6 s to the hit, .14 armour, thrown back 6 to 8 m, stagger .9 s, 8 s wait, some heat. Needs the left arm: with it broken, the button shows dark
+- Build from: `hvL`, the `ram` channel of a pose, `stagger`
+
+### [ ] 2. First mech, R: Brace
+
+- He plants his feet, soaks up hits, then gives it all back in one punch
+- Drops low, both forearms locked in front, feet dug in. Every hit he takes lights him up a little more: eye brighter, metal glowing at the seams, a rising hum. Let go of the button, or after 3 s, and it all goes into one right straight
+- Start with: hits during it do a quarter of the damage, no pushing back, no arm damage. The punch does .08 plus most of what was held back, .3 at most. 10 s wait. A grab on his arm still works: that is how you beat it
+- Must look different from a normal block at a glance
+
+### [ ] 3. First mech, core: Meltdown
+
+- No overheating and burning fists for a few seconds, then he shuts down for a moment
+- The reactor is thrown wide open: vents blow, the fists glow orange-white and leave heat shimmer, the picture in the cockpit warms up at the edges. Every punch burns: sparks, scorch marks, a bit more damage after the hit
+- Start with: 7 s, no heat at all, 1.35 times the damage, slightly quicker punches. Then 1.6 s where he sags, steam pours out, the display dies and comes back. That pause is the price: the owner wants it to be felt
+- Charges from damage given and taken, about once a round
+
+### [ ] 4. Light mech, core (no name yet)
+
+The owner's own idea, by voice: "he throws the gut line, he flies in the air and he swings him and then he slams him on the ground ... and then also at the end make him jet down and then like knee him or something."
 
 1. **Hook:** throws the Gutline into the chest
 2. **Up:** jets fire, he shoots into the sky with the line paying out below him
@@ -77,10 +105,11 @@ The owner asked for it to be "super fleshed out", then said to leave it for you.
 4. **Slam:** over the top and down, the enemy hits the ground on his back
 5. **Knee:** he lets go of the line, turns over in the air, jets straight down and lands knee first on the enemy's chest
 
-- It is an ultimate: charges up during the fight (the ring is on the display already, `core:0..1` in `hud.update`), and is not a finisher, so the enemy can live through it
-- Still open, for the owner: how much it hurts, how it charges, which key, and whether the enemy light mech can do it to you
-- What exists to build it from: the thrown Gutline and its rope (`JOBS.gut`, `line`), the jets and the jump (`SLAM`, `soar`), the limp body on a haul (`fly` in `JOBS.gut`), falling bodies (`ragdoll`)
-- Watch out: this is seen from inside the cockpit. While he swings, the enemy must stay in view, and the view must not chase him round, or the player spins (part 5 of `HOW_TO_MAKE_THINGS.md`)
+- It is an ultimate, not a finisher: the enemy can live through it. Start with .3 armour altogether, most of it in the slam and the knee
+- Build from: the thrown Gutline and its rope (`JOBS.gut`, `line`), the jets and the jump (`SLAM`, `soar`), the limp body on a haul (`fly` in `JOBS.gut`), falling bodies (`ragdoll`, which a living enemy has to get up from again: that part is new)
+- Watch out: while he swings, the enemy must stay in view, and the view must not chase him round, or the player spins (part 5 of `HOW_TO_MAKE_THINGS.md`)
+
+After these: let the enemy use them too, each with a wind-up you can see coming. Ask the owner how strong they feel before changing anything else.
 
 ## The loading screen: redo the look
 
@@ -101,7 +130,7 @@ The owner on the one in test build 6: **"This is hideous."** They didn't say whi
 - `mech_blend.py` could not build the first mech at all any more (a missing `SPEC` import). Fixed, not baked since
 - **Loading screen** (`LOAD`, `#load`; the look was rejected, see above): follows the download on the web page, then the unpacking; also between hangar and fight, with who fights whom (`toArena`)
 - `tools/watch.js`: picture sheets, clipping and jump checks for any move in the viewer
-- **Ideas for the missing abilities, nobody has chosen yet, don't build them:** FM-07: *Ram shot* (left piston fires on contact, breaks a block, throws them back) and *Brace* (plants its feet, takes hits, gives them all back in one blow), core *Meltdown* (no overheating and burning fists for a few seconds, then a forced shutdown). (The light mech's core is decided, see "The light mech's core")
+- The missing abilities are approved: see "Build these: the abilities and cores"
 
 ## Light mech finishers, close Gutline, your own death (2026-12-23, owner's words by voice)
 
