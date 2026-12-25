@@ -99,7 +99,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 
 ## After Ram Shot and Brace (2026-12-23)
 
-- First mech: "a little bit too heavy. His hits take a little bit too long and they do a little bit too much damage." → Heavy should be felt in the hit, not in the waiting.
+- First mech: first "a little bit too heavy", a day later: "I changed my mind. This dude is actually like a perfect weight." → Leave his weight, speed, damage and grip alone.
 - Brace: "it ain't bad", but "his arms are literally like stuck together." → Two limbs need air between them. Crossed arms are one in front of the other, never one inside the other.
 - Ram Shot: "a bit finicky." → A key press must always do something: the move, or a reason why not.
 
@@ -108,7 +108,6 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." → A run is not a fast walk. Both feet leave the ground, the body leans and bounces, the arms swing in an arc from the shoulder, not in and out.
 - Light mech, tearing arms off: "I've literally never been able to successfully pull off an arm with a light mech. Even when both of this dude's arms are broken." → "Harder" must still be possible for a person clicking at a normal speed. A bot's odds are not a hand's.
 - First mech: "Remove that thing in between the first mech's legs, or just make it shorter." → No long flap hanging from the hips, on any mech.
-- Again on the first mech: "This is supposed to be the medium mech." → Every mech needs room on both sides of it. If the middle one already feels like the heaviest, there is nowhere left to go.
 - Choosing a mech: overview, statistics, what happens when you click one, and the move in before the fight, all "completely reworked". → Not said why. Ask before designing.
 - Finishers: an ability's own finish comes only from landing the last hit with it. On an enemy already beaten, you rip or you kick. → A finisher is a reward for how you won, not a menu.
 - Sounds: "There's nothing about the sounds really that bad. They're just not that good."

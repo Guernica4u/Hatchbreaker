@@ -58,37 +58,29 @@ Write your name and step here and push it before you start. Clear it when you st
 3. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
    - Clothes by job: mechanics in worn overalls, a welder with mask and apron, signaller and driver in hi-vis, pilots in flight suits with helmets, an officer in a cap and coat, control room in shirts and headsets. Different heights and builds, some sleeves rolled up. Dull colours, nothing bright but the hi-vis
    - Go through all 22 and ask what each is doing. If you can't tell from the far camera, give them a real task with a thing in their hands that touches the mech, or take them out. Fewer people who really work beat 22 who fidget
-4. **The first mech is a bit too heavy.** "His hits take a little bit too long and they do a little bit too much damage." *A little* of both, not a new fighter
-   - **He is the medium mech** (owner, 2026-12-24): "his fist feels a bit too heavy. If we kept him the way he is now, adding a heavy mech would nearly be impossible, because this is supposed to be the medium mech." So he goes in the middle between the light one (hits after .21 to .40 s) and the heavy one to come (.7 to 1.0 s). He is at .50 to .67 now, too close to the heavy
-   - **Less grip** (owner: "another way to make the first mech feel less heavy is to decrease his grip"). Grip is how well he wins an arm battle: `TUG.body.first`, -.04 a second now. Try about -.07, and lower the `Grip` bar in `CARD` (.7) with it. The order stays light, medium, heavy; the light one comes up at the same time (see "The light mech can never tear an arm off"), so set both together and measure with `armOdds`
-   - It is also how the hit *feels*: a shorter stop (`freeze`), less shake and view kick for his normal punches in `onHit`. Keep the biggest ones for his smash, his heavy punch and Ram Shot, and leave something above that for the heavy mech
-   - Quicker: `me.rate` runs all his punches, nothing sets it for you today. Try 1.15 when you are the first mech, in `build()`. That leaves him as an enemy alone; the times in `MOVES` would change both
-   - Less damage: the `hurtFoe(pw*(mv.jab?.042:.06)...)` line in `onHit`. Try 15 % less for him only (`!LIT`). Look at the heavy punches, Ram Shot and Brace too, so they stay in proportion
-   - More punches a second also means more heat a second (`warm`, .11 each). Lower it by about as much as the speed goes up
-   - Then `clicking(.35,.09)`, so no clicks get lost, and `node tools/balance.js`. He won 100 of 100 before, so a harder fight is fine
-5. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
+4. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
    - Likely cause, read from the code, not yet looked at: in `JOBS.brace` both fists go to nearly the same place, `L:[-.5,-.42,1.72]` and `R:[-.5,-.5,2.08]`. That is .36 m apart in depth, and a fist is 1.1 m thick, so they sit inside each other
    - Put one forearm clearly in front of the other, a full arm's thickness apart (about 1.2 m), or don't cross them: two arms side by side, tilted, with a gap to see through. Then the two arms need to move a little on their own: one takes a hit, the other gives later
    - Check with pictures from the side, the front and the cockpit for the whole hold, not one frame. `clips` only knows the right arm against your own hull, not arm against arm
-6. **Ram Shot is "a bit finicky".** The owner didn't say more, so these are guesses from reading the code. Try each by hand first
+5. **Ram Shot is "a bit finicky".** The owner didn't say more, so these are guesses from reading the code. Try each by hand first
    - **Q does nothing in the middle of a punch**, and says nothing (`me.act` in `ramShot`). While somebody is throwing punches that is most of the time. Remember the press for about .6 s and fire as soon as the punch may chain (as `want` does for F and E)
    - It is just as silent when he is overheated or it is still recharging. Give a small click and let the Q box flicker (no message: those are going, see "Clear the display")
    - **A miss costs the full 8 s.** He steps aside or you are a bit too far at .66 s (`reach` 5.9, facing within .6 rad), and it is gone. Give most of the wait back on a miss (2 s is enough), as the Gutline does when it is called off
    - Once it is winding up, help more: turn a little toward him, close the distance from further away
    - Done when: Q pressed at any moment of a string of punches fires every time, and it lands on someone who only walks
-7. **Optimize the game, a lot** (owner, by voice). It must look the same afterwards: pictures before and after, side by side. Measure first, on a slow computer too, not only a fast one, and write the numbers here before and after
+6. **Optimize the game, a lot** (owner, by voice). It must look the same afterwards: pictures before and after, side by side. Measure first, on a slow computer too, not only a fast one, and write the numbers here before and after
    - **Download:** `game.html` is 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves; it was written before the hangar model (14 MB), so weigh again. Its ways without a changed pixel come first
    - **Opening:** the wait is mostly the graphics card getting ready (same report). Only build what the hangar needs, get the arena ready while the player is choosing
    - **Frames:** last measured, a fight is 224 draw calls and 623,000 triangles, the hangar about 200 and 900,000. Try: simpler copies of far mechs and people, fewer triangles in the shadow pass, a smaller shadow picture, parts that never move joined together, no new objects every frame in `tick`, `pose` and `game_fx.js` (they make small stutters), a cap on sparks, smoke and scars
    - **Memory:** two open tabs crash the browser. Free the hangar while fighting, throw away the packed text of the models once they are unpacked
    - **Slow computers:** lower the picture size by itself when frames take too long, and get it back when they don't
    - Goal to start with: a steady 60 pictures a second on an ordinary laptop, under 25 MB, no stutter on the first punch or finisher
-8. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
-9. Balance, by hand, with the owner
-10. The Gutline as an enemy weapon
-11. **Two new people models, for later** (owner): **an engineer and a ground soldier.** Today everyone is the pilot model in the same gear. The engineer: worn overalls or work trousers, tool belt, gloves, welding mask that flips up, no armour. The soldier: helmet, plate carrier, rifle, pack, weathered. Same skeleton and joint names as `pilot.glb` (`pilot_blend.py`), so every pose and walk fits them at once. Light: they stand in the hangar by the dozen, so well under the pilot's triangles, and mind the size of the page. They also solve "everyone is in the same exact outfit"
-12. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
-13. **After all that:** Meltdown and the light mech's core
+7. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+8. Balance, by hand, with the owner
+9. The Gutline as an enemy weapon
+10. **Two new people models, for later** (owner): **an engineer and a ground soldier.** Today everyone is the pilot model in the same gear. The engineer: worn overalls or work trousers, tool belt, gloves, welding mask that flips up, no armour. The soldier: helmet, plate carrier, rifle, pack, weathered. Same skeleton and joint names as `pilot.glb` (`pilot_blend.py`), so every pose and walk fits them at once. Light: they stand in the hangar by the dozen, so well under the pilot's triangles, and mind the size of the page. They also solve "everyone is in the same exact outfit"
+11. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
+12. **After all that:** Meltdown and the light mech's core
 
 ### What kind of game this is (decided by the owner, 2026-12-24)
 
@@ -99,6 +91,8 @@ Write your name and step here and push it before you start. Clear it when you st
 - **The hangar is not the home base** (owner: "I don't want hangar to be home base"). What else happens in it, and what the main menu is, is still open
 - **Still open: how many in a team.** The owner thinks of four, maybe six, and wants to decide it later
 
+**The first mech's weight stays as it is** (owner, 2026-12-24, after first asking for a lighter one: "I changed my mind. This dude is actually like a perfect weight."). His punches, damage and grip are the measure for the medium mech. The heavy one has to be slower and harder than him
+
 ### New, no place in the order yet
 
 The owner is collecting these and decides the order afterwards. Don't start on them before that.
@@ -107,7 +101,7 @@ The owner is collecting these and decides the order afterwards. Don't start on t
   - Not a fault, the numbers are too hard: `TUG.body.light` is -.13 a second against -.04 for the first mech. In `tools/reports/balance.md` even a broken arm is lost nearly every time until you click very fast. The bot never tires, a hand does
   - Wanted: still harder than for the first mech, but a broken arm should come off at an easy 4 to 5 clicks a second, a damaged one with real effort, a whole one hardly ever. An enemy with little armour left should give in sooner as well: today `pullOf` looks only at the arm, never at `ai.hp`
   - Check that the heat doesn't end it first: .2 to grab, .022 a click, .05 a second (`Overheated`, `Grip released`)
-  - Measure with `armOdds(4)`, `armOdds(5)`, `armOdds(6)` in `tools/dev.js` as the light mech, then have the owner try it by hand. The first mech's grip goes down a little at the same time (see "The first mech is a bit too heavy"), and he should still be the better one at it
+  - Measure with `armOdds(4)`, `armOdds(5)`, `armOdds(6)` in `tools/dev.js` as the light mech, then have the owner try it by hand. The first mech's grip stays as it is
 
 - [ ] **The flap between the first mech's legs.** "Remove that thing in between the first mech's legs, or just make it shorter." It is the armoured plate that hangs from the hips: `tab` in `mech_parts.py`, under `# pelvis`, from 3.5 m down to 2.42 m, with the vent, two plates and a tow hook at 2.85 m on it
   - Shorter is the safer choice: without it you look straight at the bare frame behind. End it level with the two hip plates beside it (2.98 m), take the lower plate and the hook off it, keep the vent. Look at it standing, walking and kneeling
