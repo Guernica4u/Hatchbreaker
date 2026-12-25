@@ -110,6 +110,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - First mech: "Remove that thing in between the first mech's legs, or just make it shorter." → No long flap hanging from the hips, on any mech.
 - Choosing a mech: overview, statistics, what happens when you click one, and the move in before the fight, all "completely reworked". → Not said why. Ask before designing.
 - Finishers: an ability's own finish comes only from landing the last hit with it. On an enemy already beaten, you rip or you kick. → A finisher is a reward for how you won, not a menu.
+- The kick that ends a fight: "the kick animation sucks." → Not said why. The kick itself stays, only how it looks has to be redone.
 - Sounds: "There's nothing about the sounds really that bad. They're just not that good."
 
 ## The display and words
