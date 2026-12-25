@@ -82,6 +82,8 @@ A small hit uses 2, 3, 5 and a little of 7. A finisher uses all of it, two or th
 - Nothing looks broken unless it is
 - Heat is a row of blocks. Two round gauges were rejected
 
+**No messages in a fight any more** (owner, 2026-12-24: "remove that entirely"). Show it, sound it, or let it go. The rules below are for the few words that stay, such as key hints.
+
 **Words.** Short machine readouts about your own mech. The style: `Left arm disabled` · `Left arm grappled` · `Hull damage critical` · `Overheated` · `Guard broken` · `Grapple offline` · `Both arms lost`. At most three words, no full stop, no "you", no advice, no names of moves shouted at the player, nothing about what the enemy wants. Key hints are a key and a verb: `E  Grab the pilot`.
 
 ## Menus and other screens

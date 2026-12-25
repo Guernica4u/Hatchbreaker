@@ -115,7 +115,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 
 ## The display and words
 
-- "Why is it talking like there's a god inside of my Titan? Just say 'arm grappled'." → Short machine readouts.
+- "Why is it talking like there's a god inside of my Titan? Just say 'arm grappled'." → Short machine readouts. Later (2026-12-24): remove the messages at the top "entirely", and the hit counter on the right. → The less on the glass, the better.
 - "Only about my own mech, not the enemy's."
 - "The outline looks like there's more body parts than there are, and it doesn't match the shape of the mech." → The display must be true.
 - "The only part I really like is the thing in the bottom right that shows your character." → Keep it.
