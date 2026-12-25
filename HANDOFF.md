@@ -101,6 +101,13 @@ The owner is collecting these and decides the order afterwards. Don't start on t
   - Shorter is the safer choice: without it you look straight at the bare frame behind. End it level with the two hip plates beside it (2.98 m), take the lower plate and the hook off it, keep the vent. Look at it standing, walking and kneeling
   - This is a change to the model, so ask the owner who does it. A new export brings back the old olive paint: run `tools/repaint.py` on it, and build. `mech_blend.py` was repaired but hasn't been baked since, so compare the whole mech with the old one before you push
 
+- [ ] **Multiplayer: private fights against a friend.** "Fighting my friends would be fun. Let's add multiplayer." The owner doesn't want to pay for servers, so: one player makes a match and gets a code, the friend types it in, and the two browsers talk directly (WebRTC). No matchmaking
+  - Something still has to introduce the two browsers to each other. Look for a free way, and tell the owner what it needs (an account?) before using it. Some home networks refuse a direct line; that needs a paid relay or a clear message
+  - The biggest job on the list. You and the enemy are not built alike: you have `st`, keys and `view`, he has `ai` and `think()`. First step, useful by itself: let a second set of inputs drive `foe` in place of `think()`, two players in one browser, no network
+  - Decide who is right when the two games disagree: simplest is that one player's game counts for both. The stops at a hit (`freeze`, `slowTo`) and the click battles are the hard parts with a delay on the line
+  - The two mechs have to be fair against each other first: the first one wins 100 of 100 against the light one today
+- [ ] **Open question: what type of game is this?** The owner doesn't know yet, and nobody should decide it for them. A suggestion from their Claude, not agreed to: a career. You start with a scrapyard mech and take one fight after another, damage stays until your crew repairs it, and you take parts from the machines you beat. Private fights against friends beside it
+
 ### Experiments (owner, 2026-12-23, by voice)
 
 Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.
