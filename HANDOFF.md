@@ -87,6 +87,14 @@ Write your name and step here and push it before you start. Clear it when you st
 12. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
 13. **After all that:** Meltdown and the light mech's core
 
+### What kind of game this is (decided by the owner, 2026-12-24)
+
+"It's gonna have a story and it's gonna have a multiplayer mode, but the multiplayer mode isn't gonna be like Titanfall where you press play, then you get in a 6v6 game. It's basically just gonna be a bunch of private lobbies."
+
+- **A story mode.** Nothing about the story itself is decided. What there is: the first mech came out of a scrapyard, the light one is fresh from the factory. A suggestion nobody has agreed to: damage stays between fights until the crew repairs it, and you take parts from the machines you beat
+- **Multiplayer in private lobbies.** No quick play, no matchmaking. In the lobby you choose the map, your mech and your team: with your friend against bots, or against each other, for example 2 against 2
+- **Still open: how many in a team.** The owner thinks of four, maybe six, and wants to decide it later
+
 ### New, no place in the order yet
 
 The owner is collecting these and decides the order afterwards. Don't start on them before that.
@@ -101,13 +109,14 @@ The owner is collecting these and decides the order afterwards. Don't start on t
   - Shorter is the safer choice: without it you look straight at the bare frame behind. End it level with the two hip plates beside it (2.98 m), take the lower plate and the hook off it, keep the vent. Look at it standing, walking and kneeling
   - This is a change to the model, so ask the owner who does it. A new export brings back the old olive paint: run `tools/repaint.py` on it, and build. `mech_blend.py` was repaired but hasn't been baked since, so compare the whole mech with the old one before you push
 
-- [ ] **Multiplayer: private fights against a friend.** "Fighting my friends would be fun. Let's add multiplayer." The owner doesn't want to pay for servers, so: one player makes a match and gets a code, the friend types it in, and the two browsers talk directly (WebRTC). No matchmaking
+- [ ] **Multiplayer: private lobbies** (see "What kind of game this is"). One player opens a lobby, friends join it, everyone picks a mech and a team, somebody picks the map, bots fill the rest. The owner doesn't want to pay for servers, so the browsers talk directly (WebRTC). A code or a link to join is a suggestion
+  - **More than two mechs at once comes first.** The game knows exactly one `me` and one `foe`, in hundreds of places: who you grab, who `think()` looks at, `state`, the camera, the display. Turn that into a list of mechs, each with a target, and test it alone with bots: you and a bot against two. That is also "several enemies at once" from the roadmap
+  - **It has to be fast enough.** One mech is about 250,000 to 300,000 triangles. 4 against 4 is eight of them. See "Optimize the game, a lot", and measure with 4, 8 and 12 mechs before anybody promises a team size
+  - A finisher takes several seconds and holds two mechs: decide with the owner what happens when a third one hits them
   - Something still has to introduce the two browsers to each other. Look for a free way, and tell the owner what it needs (an account?) before using it. Some home networks refuse a direct line; that needs a paid relay or a clear message
   - The biggest job on the list. You and the enemy are not built alike: you have `st`, keys and `view`, he has `ai` and `think()`. First step, useful by itself: let a second set of inputs drive `foe` in place of `think()`, two players in one browser, no network
   - Decide who is right when the two games disagree: simplest is that one player's game counts for both. The stops at a hit (`freeze`, `slowTo`) and the click battles are the hard parts with a delay on the line
   - The two mechs have to be fair against each other first: the first one wins 100 of 100 against the light one today
-- [ ] **Open question: what type of game is this?** The owner doesn't know yet, and nobody should decide it for them. A suggestion from their Claude, not agreed to: a career. You start with a scrapyard mech and take one fight after another, damage stays until your crew repairs it, and you take parts from the machines you beat. Private fights against friends beside it
-
 ### Experiments (owner, 2026-12-23, by voice)
 
 Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.
