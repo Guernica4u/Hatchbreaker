@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hatchbreaker roadmap</title>
-<!-- The public side of HANDOFF.md. Everything on the page comes from PARTS, NEXT, NEW and TRIES in the script at the bottom:
+<!-- The public side of HANDOFF.md. Everything on the page comes from PARTS, NEXT and TRIES in the script at the bottom:
      change a number there (2 in the game, 1 needs work, 0 not started) and every meter follows. Change DATE too. -->
 <meta name="description" content="How far Hatchbreaker is, piece by piece, and what comes next.">
 <link rel="stylesheet" href="site/site.css">
@@ -33,6 +33,7 @@ h1{font-size:clamp(46px,8vw,92px);margin:34px 0 14px}
 ol,ul{list-style:none;margin:0;padding:0}
 .next li{display:grid;grid-template-columns:44px 1fr;padding:16px 0;border-top:1px solid var(--line)}
 .next li>b{font-size:26px;line-height:1.1;color:var(--work)}
+h3.step{font-size:28px;margin:40px 0 4px}
 h3{font-size:22px;margin-bottom:4px}
 li p{color:var(--dim)}
 .part{display:grid;grid-template-columns:260px 1fr;gap:18px 48px;padding:30px 0 20px;border-top:1px solid #ffffff40;margin-top:26px;scroll-margin-top:10px}
@@ -55,10 +56,8 @@ li p{color:var(--dim)}
   <p class="lead">The game is not finished. It is going to have a story mode, and private lobbies to fight with or against your friends. This is how far each part is, and what comes next. <span id="date"></span></p>
   <section class="all"><h2 id="sum"></h2><div class="meter" id="all" role="img"></div><div class="key" id="key"></div></section>
   <nav class="over" id="over" aria-label="Every part of the game"></nav>
-  <h2 class="big">Up next</h2><p class="sub">In this order.</p>
-  <ol class="next" id="next"></ol>
-  <h2 class="big">Just added</h2><p class="sub">No place in the order yet.</p>
-  <ul class="tries" id="new"></ul>
+  <h2 class="big">What comes when</h2><p class="sub">Easy and important first, big and optional last.</p>
+  <div id="next"></div>
   <h2 class="big">Every part</h2><p class="sub">Each block in a meter is one piece of the game.</p>
   <div id="parts"></div>
   <h2 class="big">Experiments</h2><p class="sub">Tried on the side. They only stay if they turn out better. Not counted above.</p>
@@ -136,28 +135,36 @@ const PARTS=[
  [2,'Automatic tests','A bot plays whole fights and reports what breaks.'],
  [1,'Speed','It should run smoothly on an ordinary laptop, without stutters.'],
  [1,'Download size','48 MB is too big.']]]];
+// one list, sorted: easy and important first, big and optional last. New wishes go straight into their place
 const NEXT=[
- ['New loading screens','Cinematic shots: two mechs in the rain. A cockpit lit up by sparks as its hatch is torn off. A pilot on the edge of a cliff with the mech standing by. An engineer repairing a machine.'],
- ['A real walk and run for LM-02','Now it takes stubby little steps, just faster when it sprints, and its arms go in and out like pistons. It should stride, lean and push off the ground.'],
- ['A better hangar crew','Different clothes for different jobs, and everyone doing something real.'],
- ['Better arms in Brace','So they stop looking stuck together.'],
+['Quick ones first','Small jobs that matter.',[
+ ['A cleaner screen','No more messages at the top, and no hit counter on the right.'],
+ ['LM-02 can tear arms off','Still harder than for FM-07, but a broken arm has to come off.'],
  ['A more reliable Ram Shot','It should fire every time you press the button.'],
+ ['Gutline finish only as the last hit','Once their armour is broken, you rip the hatch open, or kick them down if you have lost an arm.'],
+ ['Kick instead of headbutt','With both arms gone you will kick them down too.'],
+ ['Better arms in Brace','So they stop looking stuck together.'],
+ ['FM-07 without the long hip flap','The plate hanging between his legs goes, or gets a lot shorter.']]],
+['Then the bigger ones','More work, and they matter most for how the game looks and plays.',[
+ ['A real walk and run for LM-02','Now it takes stubby little steps, just faster when it sprints, and its arms go in and out like pistons. It should stride, lean and push off the ground.'],
+ ['New loading screens','Cinematic shots: two mechs in the rain. A cockpit lit up by sparks as its hatch is torn off. A pilot on the edge of a cliff with the mech standing by. An engineer repairing a machine.'],
  ['A big optimization pass','Smoother on slower computers, quicker to open, and a much smaller download than 48 MB.'],
  ['Beaten mechs that lie right','No more feet in the ground.'],
  ['Fairer fights','Tuned by hand, by playing.'],
- ['Enemies with the Gutline','If you can harpoon them, they can harpoon you.'],
- ['The last two abilities','Meltdown and the LM-02 core. After that: a heavy mech, the storm map, and engineer and soldier models.']];
-// wishes that have no place in the order yet
-const NEW=[
- ['LM-02 can tear arms off','Still harder than for FM-07, but a broken arm has to come off.'],
- ['FM-07 without the long hip flap','The plate hanging between his legs goes, or gets a lot shorter.'],
+ ['A better hangar crew','Different clothes for different jobs, and everyone doing something real.'],
  ['Choosing your mech, reworked','A new overview with new statistics, a new animation when you pick a mech, and a new way of going from the hangar into the fight.'],
- ['A cleaner screen','No more messages at the top, and no hit counter on the right.'],
  ['A Ram Shot finisher','Land the last hit with Ram Shot and it ends the fight its own way, like the Gutline does.'],
- ['Gutline finish only as the last hit','Once their armour is broken, you rip the hatch open, or kick them down if you have lost an arm.'],
- ['Kick instead of headbutt','With both arms gone you will kick them down too.'],
- ['Story mode','Fights that lead somewhere, with cinematic shots in between. The story itself is still to be written.'],
- ['Private lobbies','Open a lobby for your friends. Choose the map, your mech and your team: together against bots, or against each other. No matchmaking. How big the teams get is still open.']];
+ ['A better close-up Gutline','It hits every time now, but the animation is not there yet.'],
+ ['Enemies with the Gutline','If you can harpoon them, they can harpoon you.']]],
+['Last','Big jobs. The game works without them for now.',[
+ ['Engineer and ground soldier models',''],
+ ['Meltdown',"FM-07's core."],
+ ["LM-02's core",'Hook, fly, swing, slam, knee.'],
+ ['Several mechs in one fight','Needed before there can be teams.'],
+ ['Private lobbies','Open a lobby for your friends. Choose the map, your mech and your team: together against bots, or against each other. No matchmaking. How big the teams get is still open.'],
+ ['The storm map',''],
+ ['A heavy mech',''],
+ ['Story mode','Fights that lead somewhere, with cinematic shots in between. The story itself is still to be written.']]]];
 const TRIES=[
  ['Really inside the cockpit','A view where you sit in the machine and look out of it, with the cockpit around you.'],
  ['A complete sound redesign','Every sound in the game, made again from scratch.']];
@@ -171,10 +178,9 @@ $('date').textContent=`Updated ${DATE}.`;
 $('sum').textContent=`${count(every,2)} of ${every.length} pieces are finished`;fill($('all'),every);
 for(const s of[2,1,0])$('key').append(add(el('span','s'+s),el('b','',count(every,s)+' '),WORD[s].toLowerCase()));
 for(const[n,,L]of PARTS){const a=el('a');a.href='#'+id(n);$('over').append(add(a,el('b','',n),fill(el('div','meter'),L),el('span','',`${count(L,2)} of ${L.length}`)))}
-NEXT.forEach(([n,p],i)=>$('next').append(add(el('li'),el('b','',i+1+''),add(el('div'),el('h3','',n),el('p','',p)))));
+let no=0;for(const[g,x,L]of NEXT){const ol=el('ol','next');for(const[n,p]of L)ol.append(add(el('li'),el('b','',++no+''),add(el('div'),el('h3','',n),...p?[el('p','',p)]:[])));$('next').append(add(el('h3','step',g)),el('p','sub',x),ol)}
 for(const[n,p,L]of PARTS){const s=el('section','part'),ul=el('ul');s.id=id(n);for(const[k,t,x]of L)ul.append(add(el('li','s'+k),add(el('div'),el('h3','',t),...x?[el('p','',x)]:[]),el('div','tag s'+k,WORD[k])));
   $('parts').append(add(s,add(el('div'),el('h2','',n),fill(el('div','meter'),L),el('p','',`${count(L,2)} of ${L.length} finished. ${p}`)),ul))}
-for(const[n,p]of NEW)$('new').append(add(el('li'),el('h3','',n),el('p','',p)));
 for(const[n,p]of TRIES)$('tries').append(add(el('li'),el('h3','',n),el('p','',p)));
 </script>
 </body>
