@@ -97,6 +97,10 @@ The owner is collecting these and decides the order afterwards. Don't start on t
   - Check that the heat doesn't end it first: .2 to grab, .022 a click, .05 a second (`Overheated`, `Grip released`)
   - Measure with `armOdds(4)`, `armOdds(5)`, `armOdds(6)` in `tools/dev.js` as the light mech, then have the owner try it by hand. The first mech's odds stay as they are
 
+- [ ] **The flap between the first mech's legs.** "Remove that thing in between the first mech's legs, or just make it shorter." It is the armoured plate that hangs from the hips: `tab` in `mech_parts.py`, under `# pelvis`, from 3.5 m down to 2.42 m, with the vent, two plates and a tow hook at 2.85 m on it
+  - Shorter is the safer choice: without it you look straight at the bare frame behind. End it level with the two hip plates beside it (2.98 m), take the lower plate and the hook off it, keep the vent. Look at it standing, walking and kneeling
+  - This is a change to the model, so ask the owner who does it. A new export brings back the old olive paint: run `tools/repaint.py` on it, and build. `mech_blend.py` was repaired but hasn't been baked since, so compare the whole mech with the old one before you push
+
 ### Experiments (owner, 2026-12-23, by voice)
 
 Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.
