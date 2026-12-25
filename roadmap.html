@@ -71,9 +71,9 @@ const DATE='24 December 2026';
 // 2 = in the game, 1 = in the game but needs work, 0 = not started
 const PARTS=[
 ['Mechs','The machines you can fight in.',[
- [1,'FM-07','Slow, tough, hits hard. A little too heavy right now: punches should come a bit quicker and do a bit less damage.'],
+ [1,'FM-07','The medium one. A little too heavy right now: his punches should be quicker, feel lighter and do less damage.'],
  [1,'LM-02','Light, fast and fragile. Sprints instead of blocking, but it walks and runs badly.'],
- [0,'The next mech','With its own body, cockpit, abilities and finishers.']]],
+ [0,'A heavy mech','With its own body, cockpit, abilities and finishers.']]],
 ['Abilities','Two abilities and one big one, the core, for each mech.',[
  [2,'Jet Slam','LM-02. Up on the jets and down on top of them. A punch weakens it, a charged punch stops it.'],
  [1,'Gutline','LM-02. A harpoon you throw, or stab with up close. The close-up animation has to get better.'],
@@ -92,7 +92,8 @@ const PARTS=[
  [2,'Ripping the hatch','Then pull the pilot out.'],
  [2,'Crush','FM-07. The pilot, in your fist.'],
  [2,'Throw and punch','LM-02. Up into the sky, and a punch on the way down.'],
- [2,'Gutline finish','LM-02. Through the hatch, up close or thrown.'],
+ [1,'Gutline finish','LM-02. Through the hatch, up close or thrown. Soon only when the Gutline is your last hit.'],
+ [0,'Ram Shot finish','FM-07. When Ram Shot is your last hit.'],
  [2,'One arm left','Kick them down.'],
  [2,'No arms left','Headbutt the hatch until it gives.'],
  [2,'Losing','They do it all to you.'],
@@ -136,18 +137,20 @@ const NEXT=[
  ['New loading screens','Cinematic shots: two mechs in the rain. A cockpit lit up by sparks as its hatch is torn off. A pilot on the edge of a cliff with the mech standing by. An engineer repairing a machine.'],
  ['A real walk and run for LM-02','Now it takes stubby little steps, just faster when it sprints, and its arms go in and out like pistons. It should stride, lean and push off the ground.'],
  ['A better hangar crew','Different clothes for different jobs, and everyone doing something real.'],
- ['A slightly lighter FM-07','Quicker punches, a bit less damage.'],
+ ['A lighter FM-07','He is the medium mech. Quicker punches, less damage, and room above him for a heavy one.'],
  ['Better arms in Brace','So they stop looking stuck together.'],
  ['A more reliable Ram Shot','It should fire every time you press the button.'],
  ['A big optimization pass','Smoother on slower computers, quicker to open, and a much smaller download than 48 MB.'],
  ['Beaten mechs that lie right','No more feet in the ground.'],
  ['Fairer fights','Tuned by hand, by playing.'],
  ['Enemies with the Gutline','If you can harpoon them, they can harpoon you.'],
- ['The last two abilities','Meltdown and the LM-02 core. After that: the next mech, the storm map, and engineer and soldier models.']];
+ ['The last two abilities','Meltdown and the LM-02 core. After that: a heavy mech, the storm map, and engineer and soldier models.']];
 // wishes that have no place in the order yet
 const NEW=[
  ['LM-02 can tear arms off','Still harder than for FM-07, but a broken arm has to come off.'],
  ['FM-07 without the long hip flap','The plate hanging between his legs goes, or gets a lot shorter.'],
+ ['A Ram Shot finisher','Land the last hit with Ram Shot and it ends the fight its own way, like the Gutline does.'],
+ ['Gutline finish only as the last hit','Once their armour is broken, you rip the hatch open or kick them down.'],
  ['Story mode','Fights that lead somewhere, with cinematic shots in between. The story itself is still to be written.'],
  ['Private lobbies','Open a lobby for your friends. Choose the map, your mech and your team: together against bots, or against each other. No matchmaking. How big the teams get is still open.']];
 const TRIES=[
