@@ -109,6 +109,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - Light mech, tearing arms off: "I've literally never been able to successfully pull off an arm with a light mech. Even when both of this dude's arms are broken." → "Harder" must still be possible for a person clicking at a normal speed. A bot's odds are not a hand's.
 - First mech: "Remove that thing in between the first mech's legs, or just make it shorter." → No long flap hanging from the hips, on any mech.
 - Again on the first mech: "This is supposed to be the medium mech." → Every mech needs room on both sides of it. If the middle one already feels like the heaviest, there is nowhere left to go.
+- Choosing a mech: overview, statistics, what happens when you click one, and the move in before the fight, all "completely reworked". → Not said why. Ask before designing.
 - Finishers: an ability's own finish comes only from landing the last hit with it. On an enemy already beaten, you rip or you kick. → A finisher is a reward for how you won, not a menu.
 - Sounds: "There's nothing about the sounds really that bad. They're just not that good."
 
