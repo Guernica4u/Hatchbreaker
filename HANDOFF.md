@@ -93,6 +93,7 @@ Write your name and step here and push it before you start. Clear it when you st
 
 - **A story mode.** Nothing about the story itself is decided. What there is: the first mech came out of a scrapyard, the light one is fresh from the factory. A suggestion nobody has agreed to: damage stays between fights until the crew repairs it, and you take parts from the machines you beat
 - **Multiplayer in private lobbies.** No quick play, no matchmaking. In the lobby you choose the map, your mech and your team: with your friend against bots, or against each other, for example 2 against 2
+- **The hangar is not the home base** (owner: "I don't want hangar to be home base"). What else happens in it, and what the main menu is, is still open
 - **Still open: how many in a team.** The owner thinks of four, maybe six, and wants to decide it later
 
 ### New, no place in the order yet
