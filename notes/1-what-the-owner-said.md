@@ -112,6 +112,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - Finishers: an ability's own finish comes only from landing the last hit with it. On an enemy already beaten, you rip or you kick. → A finisher is a reward for how you won, not a menu.
 - The kick that ends a fight: "the kick animation sucks." → Not said why. The kick itself stays, only how it looks has to be redone. And: "keep headbutt for normal attacks but make the finisher a kick." → The kick ends the fight whenever an arm is missing. The headbutt is something you do during the fight.
 - The enemy's jump for your arm: "the leaping animation is bad." → Not said why. How it plays stays, how it looks has to be redone.
+- "And the armor broken animation", named as bad together with the leap. → Not said why. The moment somebody is beaten is a big one, and it has to look like it.
 - Sounds: "There's nothing about the sounds really that bad. They're just not that good."
 
 ## The display and words
