@@ -77,17 +77,23 @@ Order of 2026-12-24. The owner: "Make the easier things that are the most import
    - Aim for: weight onto the standing leg, knee pulled up to the chest, a short hold, then the hips drive the sole through the hull. He stays on it as the wreck goes over, then steps down hard with that foot in front
    - What it does stays: the wreck goes onto its back, the hatch stays shut, and that ends the round
    - Done when: the pictures from the side, the front and the cockpit look right for both mechs, and `clips` and `jumps` are fine
-6. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
+6. **A new leap.** "The leaping animation is bad" (owner, 2026-12-24). No reason given. We take it to be the enemy's jump for your arm, the only move the game calls a leap. The jet slam has its own jump: leave that alone
+   - It is `WIND`, `LEAP`, `crouch()` and `leaping()` in `game.src.html`, for both mechs. What follows is read from the code, not something the owner said: look at it first with `leapSheet('name')`, from the side and from the cockpit
+   - The whole flight is one smooth curve for hips, chest, arms and legs together (`u` from 0 to 1, .52 s), so nothing leads and nothing trails. That tends to look like a pose being slid through the air
+   - Aim for: a deep crouch that loads both legs, a hard push-off with the back leg last to leave, the body stretched out behind the grabbing hand, legs pulled in at the top, then a heavy landing on the front foot with the knees giving way and dust, straight into the grab
+   - Each mech its own: the first one throws his weight, the light one springs with the jets
+   - The play stays the same: the warning (.72 s), the time in the air (.52 s), where he lands (4.35 m), and that a dash beats it. Measure with `snatchOdds(5)` before and after
+7. **Brace: his arms look stuck together.** "It ain't bad, but the animation for it, his arms are literally like stuck together." The ability itself can stay
    - Likely cause, read from the code, not yet looked at: in `JOBS.brace` both fists go to nearly the same place, `L:[-.5,-.42,1.72]` and `R:[-.5,-.5,2.08]`. That is .36 m apart in depth, and a fist is 1.1 m thick, so they sit inside each other
    - Put one forearm clearly in front of the other, a full arm's thickness apart (about 1.2 m), or don't cross them: two arms side by side, tilted, with a gap to see through. Then the two arms need to move a little on their own: one takes a hit, the other gives later
    - Check with pictures from the side, the front and the cockpit for the whole hold, not one frame. `clips` only knows the right arm against your own hull, not arm against arm
-7. **The flap between the first mech's legs.** "Remove that thing in between the first mech's legs, or just make it shorter." It is the armoured plate that hangs from the hips: `tab` in `mech_parts.py`, under `# pelvis`, from 3.5 m down to 2.42 m, with the vent, two plates and a tow hook at 2.85 m on it
+8. **The flap between the first mech's legs.** "Remove that thing in between the first mech's legs, or just make it shorter." It is the armoured plate that hangs from the hips: `tab` in `mech_parts.py`, under `# pelvis`, from 3.5 m down to 2.42 m, with the vent, two plates and a tow hook at 2.85 m on it
    - Shorter is the safer choice: without it you look straight at the bare frame behind. End it level with the two hip plates beside it (2.98 m), take the lower plate and the hook off it, keep the vent. Look at it standing, walking and kneeling
    - This is a change to the model, so ask the owner who does it. A new export brings back the old olive paint: run `tools/repaint.py` on it, and build. `mech_blend.py` was repaired but hasn't been baked since, so compare the whole mech with the old one before you push
 
 ### Then the bigger ones that matter most
 
-8. **The light mech's walk and run.** "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." So: a walk of its own, a run of its own, and arms that swing. What eight pictures of `Sprint` from the side show (`sheet('run',[['Sprint',[1,1.1,1.2,1.3,1.4,1.5,1.6,1.7]]],4)`):
+9. **The light mech's walk and run.** "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." So: a walk of its own, a run of its own, and arms that swing. What eight pictures of `Sprint` from the side show (`sheet('run',[['Sprint',[1,1.1,1.2,1.3,1.4,1.5,1.6,1.7]]],4)`):
    - It is a fast walk: one foot is always on the ground, never both in the air. `walk()` in `game_mech.js` lifts a foot only while the other one stands (`O.u<0`), and only .5 m at most (`F.h`). It was made for walking
    - The arms stay stretched out in front and the fists go straight in and out, like pistons: `RUN` in `game_light.js` moves almost only the third number (ahead, .75 m) and hardly the height (.1 m). A real swing is an arc from the shoulder, with the elbow bending as the fist comes up and opening as it goes back. Also the swing runs on its own clock (`me.stride`), not on the feet
    - The body stays upright at one height: 11 degrees of lean in all, no bounce, no turning of the hips against the shoulders
@@ -96,37 +102,37 @@ Order of 2026-12-24. The owner: "Make the easier things that are the most import
    - From the cockpit: a fist comes up into view on each side in turn, the view dips on each landing. Not more than now, or it makes people sick
    - **The walk** is a different movement, not a slow run: long, easy steps for his long legs, the foot clearly picked up (.5 m or more, now it is .16 plus a little for speed), swung through and set down heel first, the weight rolling over it, hips swaying a little to the standing side, arms hanging loose or in guard. Fewer and longer steps than now (`F.dur`, and `er>.25` in `walk()` starts a new step far too early). The first mech uses the same `walk()`: make the numbers part of the body (`LIGHT_BODY`), so his doesn't change
    - Starting, stopping, turning and going into a punch or the jet slam from the run must be smooth. Then the same run for him as an enemy
-9. **The loading screen.** The owner again: "still really, really bad". They have said what they want now: **cinematic shots**, four of them, listed in `notes/6-the-open-jobs.md`, part G. See "The loading screen: redo the look"
-10. **Optimize the game, a lot** (owner, by voice). It must look the same afterwards: pictures before and after, side by side. Measure first, on a slow computer too, not only a fast one, and write the numbers here before and after
+10. **The loading screen.** The owner again: "still really, really bad". They have said what they want now: **cinematic shots**, four of them, listed in `notes/6-the-open-jobs.md`, part G. See "The loading screen: redo the look"
+11. **Optimize the game, a lot** (owner, by voice). It must look the same afterwards: pictures before and after, side by side. Measure first, on a slow computer too, not only a fast one, and write the numbers here before and after
    - **Download:** `game.html` is 48 MB, and GitHub warns above 50. `tools/reports/size.md` has what each way saves; it was written before the hangar model (14 MB), so weigh again. Its ways without a changed pixel come first
    - **Opening:** the wait is mostly the graphics card getting ready (same report). Only build what the hangar needs, get the arena ready while the player is choosing
    - **Frames:** last measured, a fight is 224 draw calls and 623,000 triangles, the hangar about 200 and 900,000. Try: simpler copies of far mechs and people, fewer triangles in the shadow pass, a smaller shadow picture, parts that never move joined together, no new objects every frame in `tick`, `pose` and `game_fx.js` (they make small stutters), a cap on sparks, smoke and scars
    - **Memory:** two open tabs crash the browser. Free the hangar while fighting, throw away the packed text of the models once they are unpacked
    - **Slow computers:** lower the picture size by itself when frames take too long, and get it back when they don't
    - Goal to start with: a steady 60 pictures a second on an ordinary laptop, under 25 MB, no stutter on the first punch or finisher
-11. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
-12. Balance, by hand, with the owner
-13. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
+12. Beaten mechs sinking their feet and hands into the ground (`tools/reports/clipping.md`)
+13. Balance, by hand, with the owner
+14. **The hangar crew.** The owner has seen the new hangar and named one problem: **"Everyone is in the same exact outfit, and a lot of them are just doing hoopla."**
    - Clothes by job: mechanics in worn overalls, a welder with mask and apron, signaller and driver in hi-vis, pilots in flight suits with helmets, an officer in a cap and coat, control room in shirts and headsets. Different heights and builds, some sleeves rolled up. Dull colours, nothing bright but the hi-vis
    - Go through all 22 and ask what each is doing. If you can't tell from the far camera, give them a real task with a thing in their hands that touches the mech, or take them out. Fewer people who really work beat 22 who fidget
-14. **Choosing a mech: rework all of it.** The owner wants three things "completely reworked". They didn't say what is wrong with them, so ask, and show two or three clearly different designs as pictures before building one. The hall itself and the crew are separate jobs
+15. **Choosing a mech: rework all of it.** The owner wants three things "completely reworked". They didn't say what is wrong with them, so ask, and show two or three clearly different designs as pictures before building one. The hall itself and the crew are separate jobs
    - **The overview and the statistics** (`CARD` in `game.src.html`, `#pick` in the page). Now: a name, a tag line, four plain bars judged by eye, and a list of keys. Worth trying: numbers that come from the game itself (hits to break the armour, metres a second, seconds from click to hit), the two mechs next to each other, each ability shown by the mech doing it instead of a sentence, the display's own look instead of a web form
    - **What happens when you click on a mech** (`takeIt`, `look`, `bay.focus`). Now the camera slides over and the pilot runs to the ladder. The machine itself should answer: the eye lights up, clamps let go one after the other, it lifts its head, a fist closes, steam
    - **The move in before the fight** (`bay.dive`, 1.35 s, then black and the loading screen). Now a plain push into the eye. Think of it as one shot with a beginning and an end: hatch closing over the pilot, dark, the display starting up, and that runs straight into the start-up in the arena. It must hide the loading, not add to it, and a key press skips it
-15. **A finisher for Ram Shot.** "The same way Gutline has its own finisher if you land the last shot, Ram Shot should also have that." If Ram Shot takes the last armour, it doesn't end in the normal kneeling: it goes on by itself into its own finish
+16. **A finisher for Ram Shot.** "The same way Gutline has its own finisher if you land the last shot, Ram Shot should also have that." If Ram Shot takes the last armour, it doesn't end in the normal kneeling: it goes on by itself into its own finish
    - Not decided: what happens in it. An idea to show the owner, not agreed to: the fist lands on the hatch and stays there, he leans in, the piston cocks once more in a moment of quiet, then fires right through. The hatch and the pilot go out of the back, the wreck drops off the arm
    - In the code: `JOBS.shot` at `Z.fire`, with the same kind of check as `GUT.kill`, set before `hurtFoe` puts him on his knees. Every part of `HOW_TO_MAKE_THINGS.md` about finishers counts. It must work on both bodies, up close and at the far end of its reach
    - Same rule as the Gutline: only as the last hit, never on an enemy already beaten
-16. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
-17. The Gutline as an enemy weapon
+17. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
+18. The Gutline as an enemy weapon
 
 ### Last: big, and the game is fine without them for now
 
-18. **Two new people models, for later** (owner): **an engineer and a ground soldier.** Today everyone is the pilot model in the same gear. The engineer: worn overalls or work trousers, tool belt, gloves, welding mask that flips up, no armour. The soldier: helmet, plate carrier, rifle, pack, weathered. Same skeleton and joint names as `pilot.glb` (`pilot_blend.py`), so every pose and walk fits them at once. Light: they stand in the hangar by the dozen, so well under the pilot's triangles, and mind the size of the page. They also solve "everyone is in the same exact outfit"
-19. **Meltdown,** the first mech's core. See "Build these: the abilities and cores"
-20. **The light mech's core.** Same place
-21. **Several mechs in one fight.** Needed for lobbies and teams, see the first point of the next one
-22. **Multiplayer: private lobbies** (see "What kind of game this is"). One player opens a lobby, friends join it, everyone picks a mech and a team, somebody picks the map, bots fill the rest. The owner doesn't want to pay for servers, so the browsers talk directly (WebRTC). A code or a link to join is a suggestion
+19. **Two new people models, for later** (owner): **an engineer and a ground soldier.** Today everyone is the pilot model in the same gear. The engineer: worn overalls or work trousers, tool belt, gloves, welding mask that flips up, no armour. The soldier: helmet, plate carrier, rifle, pack, weathered. Same skeleton and joint names as `pilot.glb` (`pilot_blend.py`), so every pose and walk fits them at once. Light: they stand in the hangar by the dozen, so well under the pilot's triangles, and mind the size of the page. They also solve "everyone is in the same exact outfit"
+20. **Meltdown,** the first mech's core. See "Build these: the abilities and cores"
+21. **The light mech's core.** Same place
+22. **Several mechs in one fight.** Needed for lobbies and teams, see the first point of the next one
+23. **Multiplayer: private lobbies** (see "What kind of game this is"). One player opens a lobby, friends join it, everyone picks a mech and a team, somebody picks the map, bots fill the rest. The owner doesn't want to pay for servers, so the browsers talk directly (WebRTC). A code or a link to join is a suggestion
    - **More than two mechs at once comes first.** The game knows exactly one `me` and one `foe`, in hundreds of places: who you grab, who `think()` looks at, `state`, the camera, the display. Turn that into a list of mechs, each with a target, and test it alone with bots: you and a bot against two. That is also "several enemies at once" from the roadmap
    - **It has to be fast enough.** One mech is about 250,000 to 300,000 triangles. 4 against 4 is eight of them. See "Optimize the game, a lot", and measure with 4, 8 and 12 mechs before anybody promises a team size
    - A finisher takes several seconds and holds two mechs: decide with the owner what happens when a third one hits them
@@ -134,9 +140,9 @@ Order of 2026-12-24. The owner: "Make the easier things that are the most import
    - The biggest job on the list. You and the enemy are not built alike: you have `st`, keys and `view`, he has `ai` and `think()`. First step, useful by itself: let a second set of inputs drive `foe` in place of `think()`, two players in one browser, no network
    - Decide who is right when the two games disagree: simplest is that one player's game counts for both. The stops at a hit (`freeze`, `slowTo`) and the click battles are the hard parts with a delay on the line
    - The two mechs have to be fair against each other first: the first one wins 100 of 100 against the light one today
-23. **The storm map.** See "Later"
-24. **A heavy mech.** The owner makes the model. The first mech's weight is the middle
-25. **The story mode.** See "What kind of game this is"
+24. **The storm map.** See "Later"
+25. **A heavy mech.** The owner makes the model. The first mech's weight is the middle
+26. **The story mode.** See "What kind of game this is"
 
 ### What kind of game this is (decided by the owner, 2026-12-24)
 
