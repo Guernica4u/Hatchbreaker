@@ -87,6 +87,16 @@ Write your name and step here and push it before you start. Clear it when you st
 12. **The close-up Gutline's look, for later.** The owner still doesn't like the animation: "the close up gut line animation still, I don't like it. Just don't fix it right now." They didn't say what about it. Ask, and show two or three clearly different versions as pictures before building one. It hits reliably since 2026-12-23, keep that
 13. **After all that:** Meltdown and the light mech's core
 
+### New, no place in the order yet
+
+The owner is collecting these and decides the order afterwards. Don't start on them before that.
+
+- [ ] **The light mech can never tear an arm off.** "I know I told you to make it harder for him to pull off arms, but I've literally never been able to successfully pull off an arm with a light mech. Even when both of this dude's arms are broken and he's on his last leg, I just can't do it."
+  - Not a fault, the numbers are too hard: `TUG.body.light` is -.13 a second against -.04 for the first mech. In `tools/reports/balance.md` even a broken arm is lost nearly every time until you click very fast. The bot never tires, a hand does
+  - Wanted: still harder than for the first mech, but a broken arm should come off at an easy 4 to 5 clicks a second, a damaged one with real effort, a whole one hardly ever. An enemy with little armour left should give in sooner as well: today `pullOf` looks only at the arm, never at `ai.hp`
+  - Check that the heat doesn't end it first: .2 to grab, .022 a click, .05 a second (`Overheated`, `Grip released`)
+  - Measure with `armOdds(4)`, `armOdds(5)`, `armOdds(6)` in `tools/dev.js` as the light mech, then have the owner try it by hand. The first mech's odds stay as they are
+
 ### Experiments (owner, 2026-12-23, by voice)
 
 Both are tries: build them next to what we have, behind a switch, so the owner can compare. Don't replace anything until they say so.

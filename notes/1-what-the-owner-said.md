@@ -106,6 +106,7 @@ Every piece of feedback on the game so far, sorted by subject, oldest first insi
 - Jet slam: a normal punch must not cancel it, "just make it a little bit weaker". Only a charged punch stops it. → Being hit costs you something, it doesn't take your move away.
 - Close Gutline: "Make it so the melee gut line can't miss, and if it really has to, don't say it on the screen" and give the ability back. → Never spend somebody's ability on nothing. Its animation: "I still don't like it."
 - "The light mech's running animation is beyond horrible." And: "The walk is like he's a little stubby, like slight pickup of the feet. And then the sprint, it's the same thing, but it's faster. He's pumping his arms like they're a cylinder in a car engine." → A run is not a fast walk. Both feet leave the ground, the body leans and bounces, the arms swing in an arc from the shoulder, not in and out.
+- Light mech, tearing arms off: "I've literally never been able to successfully pull off an arm with a light mech. Even when both of this dude's arms are broken." → "Harder" must still be possible for a person clicking at a normal speed. A bot's odds are not a hand's.
 - Sounds: "There's nothing about the sounds really that bad. They're just not that good."
 
 ## The display and words
